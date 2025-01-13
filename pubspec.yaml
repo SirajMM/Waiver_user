@@ -32,6 +32,7 @@ dependencies:
   geocoding: ^3.0.0
   bottom_picker: ^2.9.0
   location: ^7.0.1
+  connectivity_plus: ^6.1.1
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.2
