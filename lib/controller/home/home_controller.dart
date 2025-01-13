@@ -76,6 +76,8 @@ class HomeController extends GetxController implements GetxService {
             latitude: Rx(currentLocation?.latitude),
             longitude: Rx(currentLocation?.longitude),
             name: "".obs);
+        pickUpLocation?.longitude.value = currentLocation!.longitude;
+        pickUpLocation?.latitude.value = currentLocation!.latitude;
         googleMapController!.animateCamera(CameraUpdate.newCameraPosition(
             CameraPosition(
                 zoom: 14,
