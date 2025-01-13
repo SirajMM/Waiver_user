@@ -1,0 +1,469 @@
+import 'dart:developer';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:get/get.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:location/location.dart' as loc;
+import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:waiver_user/assets/icons.dart';
+import 'package:waiver_user/backend/api/api_services/api_services.dart';
+import 'package:waiver_user/backend/api/endpoints/urls.dart';
+import 'package:waiver_user/backend/parser/home/home_parser.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
+import 'package:waiver_user/core/constrains/get_storage_constants.dart';
+import 'package:waiver_user/helper/router.dart';
+import 'package:waiver_user/main.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+import '../../backend/model/home/home_model.dart';
+import '../../backend/model/ride_option/ride_options_model.dart';
+import '../../backend/model/ride_start/ride_start_model.dart';
+import '../../view/trip_start/trip_start_model.dart';
+
+class HomeController extends GetxController implements GetxService {
+  final HomeParser parser;
+  HomeController({required this.parser});
+
+  Position? currentLocation;
+  late Razorpay razorpay;
+
+  @override
+  void onInit() async {
+    super.onInit();
+    razorpay = Razorpay();
+    razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, handlePaymentSuccess);
+    razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, handlePaymentError);
+    razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handlePaymentExternalWallet);
+    try {
+      isLoading.value = true;
+      latestActiveRide();
+      customIcon = BitmapDescriptor.fromBytes(
+          await getBytesFromAsset(AppIcons.mapMarker, 100));
+      loc.Location location = loc.Location();
+
+      await location.getLocation().then((location) {
+        currentLocation = Position(
+          latitude: location.latitude ?? 0.0, // Default to 0.0 if null
+          longitude: location.longitude ?? 0.0, // Default to 0.0 if null
+          timestamp: DateTime.now(), // Set current timestamp
+          accuracy: location.accuracy ?? 0.0,
+          altitude: location.altitude ?? 0.0,
+          heading: location.heading ?? 0.0,
+          speed: location.speed ?? 0.0,
+          speedAccuracy: location.speedAccuracy ?? 0.0,
+          altitudeAccuracy: 0.0,
+          headingAccuracy: 0.0,
+        );
+      });
+      location.onLocationChanged.listen((newLoc) {
+        currentLocation = Position(
+          latitude: newLoc.latitude ?? 0.0, // Default to 0.0 if null
+          longitude: newLoc.longitude ?? 0.0, // Default to 0.0 if null
+          timestamp: DateTime.now(), // Set current timestamp
+          accuracy: newLoc.accuracy ?? 0.0,
+          altitude: newLoc.altitude ?? 0.0,
+          heading: newLoc.heading ?? 0.0,
+          speed: newLoc.speed ?? 0.0,
+          speedAccuracy: newLoc.speedAccuracy ?? 0.0,
+          altitudeAccuracy: 0.0,
+          headingAccuracy: 0.0,
+        );
+        pickUpLocation = TripsLocations(
+            latitude: Rx(currentLocation?.latitude),
+            longitude: Rx(currentLocation?.longitude),
+            name: "".obs);
+        googleMapController!.animateCamera(CameraUpdate.newCameraPosition(
+            CameraPosition(
+                zoom: 14,
+                target:
+                    LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0))));
+      });
+      pickUpLocation = TripsLocations(
+          latitude: Rx(currentLocation?.latitude),
+          longitude: Rx(currentLocation?.longitude),
+          name: "".obs);
+      pickUpLocation?.name.value = await getLocationDetails();
+      Uri url = Uri.parse(
+          "${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
+      WebSocketChannel channel = WebSocketChannel.connect(url);
+      channel.stream.listen((value) {
+        GetDriverPostionResponseModel response =
+            getDriverPostionResponseModelFromJson(value);
+        driverPostion.value =
+            LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
+      });
+    } catch (error) {
+      isError.value = false;
+      AppConstants.showToast(message: 'Failed to get current location');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    razorpay.clear();
+  }
+
+  void checkOut(amount) {
+    var options = {
+      'key': 'rzp_live_AGIJ73c4q0mVTI',
+      'order_id': razorpayOrderId,
+      'amount': total,
+      'name': 'waiver',
+      'prefill': {'contact': '123245', 'email': 'jho@gmail.com'},
+      'external': {
+        'wallets': ['paytm']
+      }
+    };
+    try {
+      razorpay.open(options);
+    } catch (e, stackTrace) {
+      debugPrint('Error: $e');
+      debugPrint('Stack Trace: $stackTrace');
+      print(options);
+    }
+  }
+
+  RxString paymentType = "".obs;
+  Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
+  List<PaymentMethodData> paymentOption = [
+    PaymentMethodData(
+        name: "Cash", image: "currency_rupee", subtext: "Pay with cash"),
+    PaymentMethodData(
+        name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
+  ];
+  Future<void> checkoutCashPayment() async {
+    try {
+      passengerState.value == PassengerState.loading;
+      PaymentSuccessModel response = await ApiServices.cashPayment(
+          body: {"ride_id": box.read(BoxKeys.rideId)});
+      if (response.status == 200) {
+        Get.defaultDialog(
+            middleText: "Please Confirm Your payment with the driver");
+      }
+    } finally {
+      passengerState.value == PassengerState.idle;
+    }
+  }
+
+  Future<void> changePaymentMethod() async {
+    passengerState.value = PassengerState.loading;
+    try {
+      PaymentChangeModel paymentSetResponse =
+          await ApiServices.changePaymentType(
+              body: {"ride_id": rideID, "payment_type": paymentType.value});
+      if (paymentSetResponse.status == 200) {
+        Get.back();
+        paymentType.value = paymentSetResponse.data?.paymentType ?? "";
+        print(paymentType.value);
+        print(paymentSetResponse.data?.paymentType);
+        Get.defaultDialog(middleText: "Your Payment Method Has been changed");
+        passengerState.value = PassengerState.makingPayment;
+      }
+    } catch (e) {
+      AppConstants.showToast(message: 'Oops Something went wrong');
+    }
+  }
+
+  void handlePaymentSuccess(PaymentSuccessResponse response) {
+    print(response.data);
+    razorpayPaymentId = response.paymentId ?? "";
+    razorpaySignature = response.signature ?? "";
+
+    Get.defaultDialog(middleText: "Payment Successfull ${response.paymentId}");
+    paymentSuccessful();
+  }
+
+  void handlePaymentError(PaymentFailureResponse response) {
+    getRidePayment(rideID ?? "");
+    print(response.message);
+    Get.defaultDialog(middleText: "Payment Error ${response.message}");
+  }
+
+  void handlePaymentExternalWallet(ExternalWalletResponse response) {
+    print(response);
+    Get.defaultDialog(middleText: "wallet Successfull ${response.walletName}");
+  }
+
+  Future<void> paymentSuccessful() async {
+    passengerState.value == PassengerState.loading;
+
+    PaymentSuccessModel response = await ApiServices.paymentSuccess(body: {
+      "razorpay_order_id": razorpayOrderId,
+      "razorpay_payment_id": razorpayPaymentId,
+      "razorpay_signature": razorpaySignature
+    });
+    if (response.status == 200) {
+      Get.defaultDialog(middleText: "Ride has Been completed");
+      passengerState.value == PassengerState.idle;
+      Get.until((route) => route.settings.name == AppRoutes.getHome());
+    } else {
+      getRidePayment(rideID ?? "");
+      Get.defaultDialog(middleText: "Payment Api Error ${response.message}");
+    }
+  }
+
+  BitmapDescriptor? customIcon;
+
+  Uint8List? markerIcon;
+
+  Rx<Polyline?> polyline = Rx<Polyline?>(null);
+  List<String> tipMoney = ["20", "50", "100", "Custom"];
+  Rx<String?> selectedTipMoney = Rx<String?>(null);
+  TextEditingController controllerTipMoney = TextEditingController();
+  RxBool isLoading = false.obs;
+  RxBool isError = false.obs;
+
+  GoogleMapController? googleMapController;
+
+  Future<void> onMapCreate() async {
+    try {
+      isLoading.value = true;
+
+      await googleMapController!.animateCamera(
+        CameraUpdate.newLatLng(LatLng(pickUpLocation?.latitude.value ?? 0.0,
+            pickUpLocation?.longitude.value ?? 0.0)),
+      );
+    } catch (error) {
+      isError.value = false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  TripsLocations? pickUpLocation =
+      TripsLocations(name: "".obs, latitude: 0.0.obs, longitude: 0.0.obs);
+  TripsLocations? destinationLocation =
+      TripsLocations(name: "".obs, latitude: 0.0.obs, longitude: 0.0.obs);
+
+  Future<String?> getLocationDetails() async {
+    if (passengerState.value == PassengerState.idle) {
+      GoogleLocationResponse response = await ApiServices.getCurrentLocation(
+          pickUpLocation?.latitude.value ?? 0.0,
+          pickUpLocation?.longitude.value ?? 0.0);
+
+      String? neighborhood = response.results?.firstOrNull?.addressComponents
+          ?.firstWhereOrNull(
+              (address) => ((address.types ?? []).contains("neighborhood")))
+          ?.longName;
+
+      String? political = response.results?.firstOrNull?.addressComponents
+          ?.firstWhereOrNull(
+              (address) => ((address.types ?? []).contains("political")))
+          ?.longName;
+      String? sublocality = response.results?.firstOrNull?.addressComponents
+          ?.firstWhereOrNull(
+              (address) => ((address.types ?? []).contains("sublocality")))
+          ?.longName;
+      String? locality = response.results?.firstOrNull?.addressComponents
+          ?.firstWhereOrNull(
+              (address) => ((address.types ?? []).contains("locality")))
+          ?.longName;
+      String? postalCode = response.results?.firstOrNull?.addressComponents
+          ?.firstWhereOrNull(
+              (address) => ((address.types ?? []).contains("postal_code")))
+          ?.longName;
+      String? premise = response.results?.firstOrNull?.addressComponents
+          ?.firstWhereOrNull(
+              (address) => ((address.types ?? []).contains("premise")))
+          ?.longName;
+      return ({
+        premise,
+        neighborhood,
+        political,
+        sublocality,
+        locality,
+        postalCode
+      }.toList().where((name) => name != null).join(","));
+    } else {
+      return "";
+    }
+  }
+
+  Future<void> makePhoneCall() async {
+    final Uri uri = Uri.parse('tel:$driverMobile');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    } else {
+      throw 'Could not launch $driverMobile';
+    }
+  }
+
+  Rx<RideOptionsData?> selectedRideOption = Rx<RideOptionsData?>(null);
+  List<RideOptionsData> rideOptions = <RideOptionsData>[];
+
+  RxBool isRideOptionsLoading = false.obs;
+
+  Rx<TripType?> selectedTripTypes = Rx<TripType?>(null);
+  List<TripType> tripTypes = <TripType>[
+    TripType(
+        text: "Chauffeur",
+        image: AppIcons.chauffeurIcon,
+        typeCode: DriverTypes.chauffeur),
+    TripType(text: "Cab", image: AppIcons.cabIcon, typeCode: DriverTypes.driver)
+  ];
+
+  Rx<PassengerState> passengerState = PassengerState.idle.obs;
+
+  Future<Uint8List> getBytesFromAsset(String path, int width) async {
+    ByteData data = await rootBundle.load(path);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
+        targetWidth: width);
+    ui.FrameInfo fi = await codec.getNextFrame();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
+        .buffer
+        .asUint8List();
+  }
+
+  int otp = 000000;
+
+  Future<void> getOtp({required String type, required String rideId}) async {
+    RideOtpModel response = await ApiServices.getRideOtp(
+        queryParameter: {"ride_id": rideId, "type": type});
+    if (response.status == 200) {
+      otp = response.data?.otp ?? 0;
+    }
+  }
+
+  String? driverName;
+  String? tripType;
+  int? rating;
+  String? rideType;
+  String? driverMobile;
+  String? endLocation;
+  String? passenger;
+  String? profileImage;
+  String? startLocation;
+  String? amount;
+  String? rideID;
+  String? vehicle;
+
+  Rx<LatLng?> driverPostion = Rx<LatLng?>(null);
+  Rx<RideDetailsResponseModel?> rideDetails =
+      Rx<RideDetailsResponseModel?>(null);
+
+  Future<void> getRideDetails({required String rideId}) async {
+    RideDetailsResponseModel response =
+        await ApiServices.getRideDetails(queryParameter: {"ride_id": rideId});
+    if (response.status == 200) {
+      driverName = response.data?.driverName;
+      rating = response.data?.rating;
+      driverMobile = response.data?.phone;
+      if (response.data?.location?.driverType == "CHR") {
+        tripType = "Chauffeur";
+      } else {
+        tripType = "Cab";
+      }
+      rideID = response.data?.id;
+      amount = response.data?.amount;
+      passenger = response.data?.passenger;
+      profileImage = response.data?.profileImage;
+      vehicle = response.data?.vehicle ?? "";
+      box.write(BoxKeys.rideId, response.data?.id);
+
+      selectedTripTypes.value = response.data?.rideType == DriverTypes.chauffeur
+          ? TripType(
+              text: "Chauffeur",
+              image: AppIcons.chauffeurIcon,
+              typeCode: DriverTypes.chauffeur)
+          : TripType(
+              text: "Cab",
+              image: AppIcons.cabIcon,
+              typeCode: DriverTypes.driver);
+      startLocation = response.data?.startLocation;
+      endLocation = response.data?.endLocation;
+    }
+    print("printing ride response==================");
+    print(driverName);
+    print(rating);
+    print(rideID);
+    print(amount);
+    print(passenger);
+    print(profileImage);
+    print(vehicle);
+  }
+
+  String? total;
+  String? promo;
+  String? tax;
+  String? fare;
+  String? razorpayOrderId;
+  String? razorpayPaymentId;
+  String? razorpaySignature;
+
+  Future<void> getRidePayment(String rideId) async {
+    try {
+      RidePaymentresponseModel response =
+          await ApiServices.getRidePayment(queryParameter: {"ride_id": rideId});
+      if (response.status == 200) {
+        total = response.data?.total;
+        promo = response.data?.promo;
+        tax = response.data?.tax;
+        fare = response.data?.fare;
+        razorpayOrderId = response.data?.razorpayOrderId;
+        paymentType.value = response.data?.paymentType ?? "";
+      }
+    } finally {}
+  }
+
+  Future<void> latestActiveRide() async {
+    try {
+      RideDetailsResponseModel response = await ApiServices.latestActiveRide();
+      log('status ${response.data?.rideStatus}');
+      if (response.data?.rideStatus == "ACD") {
+        Get.until((route) => route.settings.name == AppRoutes.home);
+        passengerState.value = PassengerState.loading;
+        await getRideDetails(rideId: response.data?.id ?? "");
+        passengerState.value = PassengerState.waitingForDriver;
+      } else if (response.data?.rideStatus == "RDP") {
+        passengerState.value = PassengerState.loading;
+        await getRideDetails(rideId: response.data?.id ?? "");
+        await getOtp(type: "APO", rideId: response.data?.id ?? "");
+        passengerState.value = PassengerState.driverArrived;
+        driverPostion.value = null;
+      } else if (response.data?.rideStatus == "ONG") {
+        passengerState.value = PassengerState.loading;
+        await getRideDetails(rideId: response.data?.id ?? "");
+        passengerState.value = PassengerState.goingToDestination;
+        driverPostion.value = null;
+      } else if (response.data?.rideStatus == "RDF") {
+        passengerState.value = PassengerState.loading;
+        await getRideDetails(rideId: response.data?.id ?? "");
+        await getOtp(type: "ADO", rideId: response.data?.id ?? "");
+        passengerState.value = PassengerState.reachedDestination;
+      } else if (response.data?.rideStatus == "PID") {
+        log("passengerState.value = PassengerState.loading");
+        passengerState.value = PassengerState.loading;
+        await getRideDetails(rideId: response.data?.id ?? "");
+        await getRidePayment(response.data?.id ?? "");
+        log(" await getRidePayment(response.data?.id??" ")");
+        passengerState.value = PassengerState.makingPayment;
+      } else if (response.data?.rideStatus == "CAD") {
+        passengerState.value = PassengerState.idle;
+        await getRideDetails(rideId: response.data?.id ?? "");
+        Get.defaultDialog(
+            middleText:
+                "Your driver has decided to cancel or end trip, Please contact customer support if necessary");
+      } else if (response.data?.rideStatus == "COD") {
+        passengerState.value = PassengerState.idle;
+        await getRideDetails(rideId: response.data?.id ?? "");
+      }
+      // else {
+      //   isLoading.value = false;
+      //   passengerState.value = PassengerState.idle;
+      //   Get.offAllNamed(AppRoutes.getHome());
+      // }
+    } catch (error, stackTrace) {
+      log('latestActiveRide catch <<<<>>>>>> $error',
+          error: error, stackTrace: stackTrace);
+    }
+  }
+
+// }
+}

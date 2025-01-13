@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:waiver_user/backend/model/trip_help/trip_help_model.dart';
+import 'package:waiver_user/controller/trip_help/trip_help_controller.dart';
+import 'package:waiver_user/core/widgets/app_bar.dart';
+import 'package:waiver_user/core/widgets/app_buttons.dart';
+
+class TripHelpScreen extends StatelessWidget {
+  const TripHelpScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final TripHelpController tripHelpController = Get.find();
+    return Scaffold(
+        appBar: CustomAppBar(title: "Cancel Reason"),
+        body: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            GetX<TripHelpController>(
+              builder: (controller) {
+                return Column(
+                  children: controller.tripCancelData
+                      .map((e) => RideCancelReasonWidget(
+                            item: e,
+                          ))
+                      .toList(),
+                );
+              },
+            ),
+            Padding(
+              padding: EdgeInsets.all(24.sp),
+              child: GestureDetector(
+                  onTap: () {
+                    tripHelpController.cancelRide();
+                  },
+                  child: GreenButton(text: "Submit")),
+            )
+          ],
+        ));
+  }
+}
+
+class RideCancelReasonWidget extends StatelessWidget {
+  final TripCancelData item;
+
+  RideCancelReasonWidget({super.key, required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final TripHelpController tripHelpController = Get.find();
+    return Row(
+      children: [
+        Obx(() {
+          return Radio<int?>(
+            value: item.id,
+            groupValue: tripHelpController.selectedValue.value,
+            onChanged: (value) {
+              tripHelpController.selectedValue.value = value;
+              tripHelpController.selectedId = item.id.toString();
+            },
+          );
+        }),
+        Text(
+          item.reason ?? "",
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 14.sp,
+          ),
+        ),
+      ],
+    );
+  }
+}

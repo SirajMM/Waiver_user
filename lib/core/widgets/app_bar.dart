@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+
+import 'app_buttons.dart';
+
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const CustomAppBar(
+      {super.key, this.showMenuButton, this.actions, required this.title});
+  final String title;
+  final bool? showMenuButton;
+  final List<Widget>? actions;
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      centerTitle: true,
+      backgroundColor: Get.theme.primaryColor,
+      leading: (showMenuButton ?? false)
+          ? Builder(
+              builder: (context) => GestureDetector(
+                    onTap: () {
+                      Scaffold.of(context).openEndDrawer();
+                    },
+                    child: Container(
+                      padding: EdgeInsets.only(right: 15.sp, top: 15.sp),
+                      child: Image.asset(
+                        // AppIcons.menu,
+                        "",
+                        height: 25.sp,
+                      ),
+                    ),
+                  ))
+          : Container(
+              margin: EdgeInsets.all(10.sp),
+              child: BackArrow(
+                onTap: () => Get.back(),
+              ),
+            ),
+      title: Text(
+        title,
+        style: TextStyle(fontSize: 20.sp),
+      ),
+    );
+  }
+
+  @override
+  Size get preferredSize => Size.fromHeight(kToolbarHeight);
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "369075402675",
+    "project_id": "waiver-f2ba2",
+    "storage_bucket": "waiver-f2ba2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:369075402675:android:6457ee95ee88ad73b97dc6",
+        "android_client_info": {
+          "package_name": "com.waiver.client"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAiYKVhuxwxrx5-Pkw2S3nbY5ZYJ7oAjQA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
