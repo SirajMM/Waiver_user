@@ -8,17 +8,19 @@ import 'package:waiver_user/backend/model/booking/booking_model.dart';
 import 'package:waiver_user/backend/model/coupons/coupons_model.dart';
 import 'package:waiver_user/backend/model/home/home_model.dart';
 import 'package:waiver_user/backend/model/log_in/login_model.dart';
+import 'package:waiver_user/backend/model/notification/notification_model.dart';
 import 'package:waiver_user/backend/model/otp/otp_model.dart';
 import 'package:waiver_user/backend/model/plan_ride/plan_ride_model.dart';
+import 'package:waiver_user/backend/model/preference/preferences_model.dart';
 import 'package:waiver_user/backend/model/profile/profile_model.dart';
 import 'package:waiver_user/backend/model/ride_option/ride_options_model.dart';
 import 'package:waiver_user/backend/model/ride_start/ride_start_model.dart';
+import 'package:waiver_user/backend/model/settings/settings_model.dart';
 import 'package:waiver_user/backend/model/setup_account/setup_account_model.dart';
 import 'package:waiver_user/backend/model/trip_help/trip_help_model.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
-import 'package:waiver_user/view/settings/settings_model.dart';
 import 'package:waiver_user/view/trip_start/trip_start_model.dart';
 import 'package:waiver_user/view/vehicles/vehicles_model.dart';
 
@@ -75,23 +77,23 @@ class ApiServices extends GetxService {
     // }
   }
 
-  // static Future<GetNotificationsResponseModel> getNotifications() async {
-  //   http.Response response = await http.get(
-  //     Uri.https(AppUrls.base, AppUrls.notifications),
-  //     headers: {
-  //       'Content-Type': 'application/x-www-form-urlencoded',
-  //       "Authorization": getToken()
-  //     },
-  //   );
-  //   log("${Uri.https(AppUrls.base, AppUrls.notifications)}===============>${response.statusCode}");
-  //   log("${Uri.https(AppUrls.base, AppUrls.notifications)}===============>${response.body}");
-  //   if (response.statusCode == 200) {
-  //     return getNotificationsResponseModelFromJson(response.body);
-  //   } else {
-  //     throw Exception(response.body);
-  //   }
-  // }
-  //
+  static Future<GetNotificationsResponseModel> getNotifications() async {
+    http.Response response = await http.get(
+      Uri.https(AppUrls.base, AppUrls.notifications),
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
+    );
+    log("${Uri.https(AppUrls.base, AppUrls.notifications)}===============>${response.statusCode}");
+    log("${Uri.https(AppUrls.base, AppUrls.notifications)}===============>${response.body}");
+    if (response.statusCode == 200) {
+      return getNotificationsResponseModelFromJson(response.body);
+    } else {
+      throw Exception(response.body);
+    }
+  }
+
   static Future<GetVehicles> getVehicles() async {
     http.Response response = await http.get(
       Uri.https(AppUrls.base, AppUrls.vehicles),
@@ -159,49 +161,49 @@ class ApiServices extends GetxService {
   //     throw Exception(response.body);
   //   }
   // }
-  //
-  // static Future<UpdatePreferenceResponseModel> savePreference(
-  //     {required Map<String, String> body}) async {
-  //   http.Response response = await http.put(
-  //     Uri.https(
-  //       AppUrls.base,
-  //       AppUrls.savePreference,
-  //     ),
-  //     body: body,
-  //     headers: {
-  //       'Content-Type': 'application/x-www-form-urlencoded',
-  //       "Authorization": getToken()
-  //     },
-  //   );
-  //   log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>$body");
-  //   log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>${response.statusCode}");
-  //   log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>${response.body}");
-  //   if (response.statusCode == 200) {
-  //     return updatePreferenceResponseModelFromJson(response.body);
-  //   } else {
-  //     throw Exception(response.body);
-  //   }
-  // }
-  //
-  // static Future<UpdatePreferenceResponseModel> getPreference() async {
-  //   http.Response response = await http.get(
-  //     Uri.https(
-  //       AppUrls.base,
-  //       AppUrls.savePreference,
-  //     ),
-  //     headers: {
-  //       'Content-Type': 'application/x-www-form-urlencoded',
-  //       "Authorization": getToken()
-  //     },
-  //   );
-  //   log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>${response.statusCode}");
-  //   log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>${response.body}");
-  //   if (response.statusCode == 200) {
-  //     return updatePreferenceResponseModelFromJson(response.body);
-  //   } else {
-  //     throw Exception(response.body);
-  //   }
-  // }
+
+  static Future<UpdatePreferenceResponseModel> savePreference(
+      {required Map<String, String> body}) async {
+    http.Response response = await http.put(
+      Uri.https(
+        AppUrls.base,
+        AppUrls.savePreference,
+      ),
+      body: body,
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
+    );
+    log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>$body");
+    log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>${response.statusCode}");
+    log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>${response.body}");
+    if (response.statusCode == 200) {
+      return updatePreferenceResponseModelFromJson(response.body);
+    } else {
+      throw Exception(response.body);
+    }
+  }
+
+  static Future<UpdatePreferenceResponseModel> getPreference() async {
+    http.Response response = await http.get(
+      Uri.https(
+        AppUrls.base,
+        AppUrls.savePreference,
+      ),
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
+    );
+    log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>${response.statusCode}");
+    log("${Uri.https(AppUrls.base, AppUrls.savePreference)}===============>${response.body}");
+    if (response.statusCode == 200) {
+      return updatePreferenceResponseModelFromJson(response.body);
+    } else {
+      throw Exception(response.body);
+    }
+  }
 
   static Future<LogoutResponseModel> logout(
       {required Map<String, String> body}) async {
@@ -224,26 +226,26 @@ class ApiServices extends GetxService {
     }
   }
 
-  // static Future<LogoutResponseModel> deleteAccount(
-  //     {required Map<String, String> body}) async {
-  //   http.Response response = await http.post(
-  //     Uri.https(
-  //       AppUrls.base,
-  //       AppUrls.deleteAccount,
-  //     ),
-  //     headers: {
-  //       'Content-Type': 'application/x-www-form-urlencoded',
-  //       "Authorization": getToken()
-  //     },
-  //   );
-  //   log("${Uri.https(AppUrls.base, AppUrls.deleteAccount)}===============>${response.statusCode}");
-  //   log("${Uri.https(AppUrls.base, AppUrls.deleteAccount)}===============>${response.body}");
-  //   if (response.statusCode == 200) {
-  //     return logoutResponseModelFromJson(response.body);
-  //   } else {
-  //     throw Exception(response.body);
-  //   }
-  // }
+  static Future<LogoutResponseModel> deleteAccount(
+      {required Map<String, String> body}) async {
+    http.Response response = await http.post(
+      Uri.https(
+        AppUrls.base,
+        AppUrls.deleteAccount,
+      ),
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
+    );
+    log("${Uri.https(AppUrls.base, AppUrls.deleteAccount)}===============>${response.statusCode}");
+    log("${Uri.https(AppUrls.base, AppUrls.deleteAccount)}===============>${response.body}");
+    if (response.statusCode == 200) {
+      return logoutResponseModelFromJson(response.body);
+    } else {
+      throw Exception(response.body);
+    }
+  }
 
   static Future<SetupAccountResponseModel> registerAccount(
       {required Map<String, String> body}) async {

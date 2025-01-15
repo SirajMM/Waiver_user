@@ -4,11 +4,14 @@ import 'package:waiver_user/backend/api/endpoints/urls.dart';
 import 'package:waiver_user/backend/parser/coupons/coupons_parser.dart';
 import 'package:waiver_user/backend/parser/home/home_parser.dart';
 import 'package:waiver_user/backend/parser/log_in/login_parser.dart';
+import 'package:waiver_user/backend/parser/notification/notification_parser.dart';
 import 'package:waiver_user/backend/parser/otp/otp_parser.dart';
 import 'package:waiver_user/backend/parser/plan_ride/plan_ride_parser.dart';
+import 'package:waiver_user/backend/parser/preference/preference_parser.dart';
 import 'package:waiver_user/backend/parser/profile/profile_parser.dart';
 import 'package:waiver_user/backend/parser/ride_option/ride_options_parser.dart';
 import 'package:waiver_user/backend/parser/ride_start/ride_start_parser.dart';
+import 'package:waiver_user/backend/parser/settings/settings_parser.dart';
 import 'package:waiver_user/backend/parser/setup_account/setup_account_parser.dart';
 import 'package:waiver_user/backend/parser/side_menu/side_menu_parser.dart';
 import 'package:waiver_user/backend/parser/sign_in/signin_parser.dart';
@@ -37,7 +40,10 @@ class MainBinding extends Bindings {
     Get.lazyPut(() => RideStartParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => ProfileParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => TripHelpParser(apiService: Get.find()), fenix: true);
+    Get.lazyPut(() => NotificationParser(apiService: Get.find()), fenix: true);
+    Get.lazyPut(() => SettingsParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => CouponsParser(apiService: Get.find()), fenix: true);
+    Get.lazyPut(() => PreferencesParser(apiService: Get.find()), fenix: true);
 
     Get.lazyPut(() => HomeParser(apiService: Get.find()), fenix: true);
     //   Get.lazyPut(() => ConnectivityBinding(), fenix: true);

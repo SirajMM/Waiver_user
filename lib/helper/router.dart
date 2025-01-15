@@ -3,11 +3,14 @@ import 'package:waiver_user/backend/binding/booking/booking_binding.dart';
 import 'package:waiver_user/backend/binding/coupons/coupons_binding.dart';
 import 'package:waiver_user/backend/binding/home/home_binding.dart';
 import 'package:waiver_user/backend/binding/log_in/login_binding.dart';
+import 'package:waiver_user/backend/binding/notification/notification_binding.dart';
 import 'package:waiver_user/backend/binding/otp/otp_binding.dart';
 import 'package:waiver_user/backend/binding/plan_ride/plan_ride_binding.dart';
+import 'package:waiver_user/backend/binding/preference/preference_binding.dart';
 import 'package:waiver_user/backend/binding/profile/profile_binding.dart';
 import 'package:waiver_user/backend/binding/ride_option/ride_option_binding.dart';
 import 'package:waiver_user/backend/binding/ride_start/ride_start_binding.dart';
+import 'package:waiver_user/backend/binding/settings/settings_binding.dart';
 import 'package:waiver_user/backend/binding/setup_account/setup_account_binding.dart';
 import 'package:waiver_user/backend/binding/sign_in/signin_binding.dart';
 import 'package:waiver_user/backend/binding/splash/splash_binding.dart';
@@ -15,11 +18,14 @@ import 'package:waiver_user/backend/binding/trip_help/trip_help_binding.dart';
 import 'package:waiver_user/view/booking/booking_view.dart';
 import 'package:waiver_user/view/location/location_view.dart';
 import 'package:waiver_user/view/login/login_view.dart';
+import 'package:waiver_user/view/notification/notification_view.dart';
 import 'package:waiver_user/view/otp/otp_view.dart';
 import 'package:waiver_user/view/plan_ride/plan_ride_view.dart';
+import 'package:waiver_user/view/preferences/preferences_view.dart';
 import 'package:waiver_user/view/profile/profile_view.dart';
 import 'package:waiver_user/view/ride_options/ride_options_view.dart';
 import 'package:waiver_user/view/ride_start/ride_start_view.dart';
+import 'package:waiver_user/view/settings/settings_view.dart';
 import 'package:waiver_user/view/setup_account/setup_account_view.dart';
 import 'package:waiver_user/view/sign_in/sign_in_view.dart';
 import 'package:waiver_user/view/trip_help/trip_help_view.dart';
@@ -182,10 +188,10 @@ class AppRoutes {
     //     name: AppRoutes.refer,
     //     page: () => const ReferScreen(),
     //     binding: ReferControllerBinding()),
-    // GetPage(
-    //     name: AppRoutes.notification,
-    //     page: () => const NotificationScreen(),
-    //     binding: NotificationControllerBinding()),
+    GetPage(
+        name: AppRoutes.notification,
+        page: () => const NotificationScreen(),
+        binding: NotificationBinding()),
     // GetPage(
     //     name: AppRoutes.userHelp,
     //     page: () => const UserHelpScreen(),
@@ -202,14 +208,14 @@ class AppRoutes {
     //     name: AppRoutes.faqListing,
     //     page: () => const FaqListingScreen(),
     //     binding: FaqListingControllerBinding()),
-    // GetPage(
-    //     name: AppRoutes.settings,
-    //     page: () => const SettingScreen(),
-    //     binding: SettingControllerBinding()),
-    // GetPage(
-    //     name: AppRoutes.preferences,
-    //     page: () => const PreferencesScreen(),
-    //     binding: PreferencesControllerBinding()),
+    GetPage(
+        name: AppRoutes.settings,
+        page: () => const SettingScreen(),
+        binding: SettingBinding()),
+    GetPage(
+        name: AppRoutes.preferences,
+        page: () => const PreferencesScreen(),
+        binding: PreferencesBinding()),
     // GetPage(
     //     name: AppRoutes.subscription,
     //     page: () => const SubscriptionScreen(),

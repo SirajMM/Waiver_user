@@ -79,6 +79,7 @@ class HomeScreen extends StatelessWidget {
                 body: GetX<HomeController>(builder: (controller) {
                   return GoogleMap(
                     onCameraMove: (CameraPosition position) {
+                      controller.cameraZoom.value = position.zoom;
                       if (controller.passengerState.value ==
                           PassengerState.idle) {
                         controller.pickUpLocation?.longitude.value =
@@ -129,7 +130,7 @@ class HomeScreen extends StatelessWidget {
                         controller.pickUpLocation?.latitude.value ?? 0,
                         controller.pickUpLocation?.longitude.value ?? 0,
                       ),
-                      zoom: 15,
+                      zoom: controller.cameraZoom.value,
                     ),
                     onMapCreated:
                         (GoogleMapController googleMapController) async {

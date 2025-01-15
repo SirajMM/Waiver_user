@@ -40,7 +40,7 @@ class HomeController extends GetxController implements GetxService {
     razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handlePaymentExternalWallet);
     try {
       isLoading.value = true;
-      latestActiveRide();
+      await latestActiveRide();
       customIcon = BitmapDescriptor.fromBytes(
           await getBytesFromAsset(AppIcons.mapMarker, 100));
       loc.Location location = loc.Location();
@@ -59,7 +59,9 @@ class HomeController extends GetxController implements GetxService {
           headingAccuracy: 0.0,
         );
       });
+
       location.onLocationChanged.listen((newLoc) {
+        // if (passengerState.value == PassengerState.goingToDestination) {
         currentLocation = Position(
           latitude: newLoc.latitude ?? 0.0, // Default to 0.0 if null
           longitude: newLoc.longitude ?? 0.0, // Default to 0.0 if null
@@ -72,17 +74,22 @@ class HomeController extends GetxController implements GetxService {
           altitudeAccuracy: 0.0,
           headingAccuracy: 0.0,
         );
-        pickUpLocation = TripsLocations(
-            latitude: Rx(currentLocation?.latitude),
-            longitude: Rx(currentLocation?.longitude),
-            name: "".obs);
+
         pickUpLocation?.longitude.value = currentLocation!.longitude;
         pickUpLocation?.latitude.value = currentLocation!.latitude;
-        googleMapController!.animateCamera(CameraUpdate.newCameraPosition(
-            CameraPosition(
-                zoom: 14,
-                target:
-                    LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0))));
+        if (googleMapController != null) {
+          googleMapController!.animateCamera(
+            CameraUpdate.newCameraPosition(
+              CameraPosition(
+                zoom: cameraZoom.value,
+                target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
+              ),
+            ),
+          );
+        }
+
+        update();
+        // }
       });
       pickUpLocation = TripsLocations(
           latitude: Rx(currentLocation?.latitude),
@@ -98,6 +105,7 @@ class HomeController extends GetxController implements GetxService {
         driverPostion.value =
             LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
       });
+      log("driver location ${driverPostion.value}");
     } catch (error) {
       isError.value = false;
       AppConstants.showToast(message: 'Failed to get current location');
@@ -112,6 +120,15 @@ class HomeController extends GetxController implements GetxService {
     razorpay.clear();
   }
 
+  RxString paymentType = "".obs;
+  Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
+  List<PaymentMethodData> paymentOption = [
+    PaymentMethodData(
+        name: "Cash", image: "currency_rupee", subtext: "Pay with cash"),
+    PaymentMethodData(
+        name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
+  ];
+  RxDouble cameraZoom = 14.0.obs;
   void checkOut(amount) {
     var options = {
       'key': 'rzp_live_AGIJ73c4q0mVTI',
@@ -132,14 +149,6 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  RxString paymentType = "".obs;
-  Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
-  List<PaymentMethodData> paymentOption = [
-    PaymentMethodData(
-        name: "Cash", image: "currency_rupee", subtext: "Pay with cash"),
-    PaymentMethodData(
-        name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
-  ];
   Future<void> checkoutCashPayment() async {
     try {
       passengerState.value == PassengerState.loading;
@@ -226,7 +235,7 @@ class HomeController extends GetxController implements GetxService {
 
   Future<void> onMapCreate() async {
     try {
-      isLoading.value = true;
+      // isLoading.value = true;
 
       await googleMapController!.animateCamera(
         CameraUpdate.newLatLng(LatLng(pickUpLocation?.latitude.value ?? 0.0,
@@ -455,17 +464,37 @@ class HomeController extends GetxController implements GetxService {
       } else if (response.data?.rideStatus == "COD") {
         passengerState.value = PassengerState.idle;
         await getRideDetails(rideId: response.data?.id ?? "");
+      } else {
+        passengerState.value = PassengerState.idle;
       }
-      // else {
-      //   isLoading.value = false;
-      //   passengerState.value = PassengerState.idle;
-      //   Get.offAllNamed(AppRoutes.getHome());
-      // }
     } catch (error, stackTrace) {
       log('latestActiveRide catch <<<<>>>>>> $error',
           error: error, stackTrace: stackTrace);
     }
   }
 
-// }
+  Future<void> _initializeCurrentLocation(loc.Location location) async {
+    try {
+      loc.PermissionStatus permissionGranted;
+
+      do {
+        permissionGranted = await location.hasPermission();
+        if (permissionGranted == loc.PermissionStatus.denied ||
+            permissionGranted == loc.PermissionStatus.deniedForever) {
+          permissionGranted = await location.requestPermission();
+
+          // if (permissionGranted == loc.PermissionStatus.deniedForever) {
+          //
+          // }
+        }
+      } while (permissionGranted != loc.PermissionStatus.granted);
+
+      // Get the current location
+      final locData = await location.getLocation();
+      // currentLocation = _createPositionFromLocation(locData);
+    } catch (e) {
+      AppConstants.showToast(message: 'Error initializing location: $e');
+      rethrow;
+    }
+  }
 }
