@@ -7,6 +7,8 @@ import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/profile/profile_model.dart';
 import 'package:waiver_user/backend/model/ride_option/ride_options_model.dart';
+import 'package:waiver_user/backend/model/trip_start/trip_start_model.dart';
+import 'package:waiver_user/backend/model/vehicles/vehicles_model.dart';
 import 'package:waiver_user/backend/parser/ride_option/ride_options_parser.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
@@ -15,8 +17,6 @@ import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
 import 'package:waiver_user/view/home/home_view.dart';
 import 'package:waiver_user/view/ride_options/ride_options_view.dart';
-import 'package:waiver_user/view/trip_start/trip_start_model.dart';
-import 'package:waiver_user/view/vehicles/vehicles_model.dart';
 
 import '../../backend/model/booking/booking_model.dart';
 import '../../backend/model/home/home_model.dart';

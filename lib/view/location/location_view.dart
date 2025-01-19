@@ -3,16 +3,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/assets/icons.dart';
+import 'package:waiver_user/controller/splash/splash_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
-import 'package:waiver_user/helper/router.dart';
 
 class LocationScreen extends StatelessWidget {
   const LocationScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final SplashController splashController = Get.find();
     return Scaffold(
         appBar: CustomAppBar(title: ''),
         bottomSheet: Container(
@@ -20,7 +21,7 @@ class LocationScreen extends StatelessWidget {
             height: 52.sp,
             child: GreenButton(
               text: "Allow Permission",
-              onTap: () => Get.toNamed(AppRoutes.getHome()),
+              onTap: () => splashController.requestLocPermission(),
             )),
         body: ListView(
           padding: EdgeInsets.fromLTRB(15, 25, 15, 0),

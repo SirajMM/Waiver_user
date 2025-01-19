@@ -95,14 +95,14 @@ class LeftMenu extends StatelessWidget {
           ),
           LeftMenuItem(
             item: leftMenuController.favourites,
-            onTap: () => Get.toNamed(AppRoutes.favourites),
+            onTap: () => Get.toNamed(AppRoutes.getFavourites()),
           ),
           SizedBox(
             height: 30.sp,
           ),
           LeftMenuItem(
             item: leftMenuController.myRides,
-            onTap: () => Get.toNamed(AppRoutes.myRides),
+            onTap: () => Get.toNamed(AppRoutes.getMyRides()),
           ),
           SizedBox(
             height: 30.sp,
@@ -123,21 +123,21 @@ class LeftMenu extends StatelessWidget {
           ),
           LeftMenuItem(
             item: leftMenuController.notification,
-            onTap: () => Get.toNamed(AppRoutes.notification),
+            onTap: () => Get.toNamed(AppRoutes.getNotification()),
           ),
           SizedBox(
             height: 30.sp,
           ),
           LeftMenuItem(
             item: leftMenuController.setting,
-            onTap: () => Get.toNamed(AppRoutes.settings),
+            onTap: () => Get.toNamed(AppRoutes.getSettings()),
           ),
           SizedBox(
             height: 30.sp,
           ),
           LeftMenuItem(
             item: leftMenuController.help,
-            onTap: () => Get.toNamed(AppRoutes.userHelp),
+            onTap: () => Get.toNamed(AppRoutes.getUserHelp()),
           ),
           SizedBox(
             height: 30.sp,
@@ -153,8 +153,8 @@ class LeftMenu extends StatelessWidget {
 }
 
 class LeftMenuItem extends StatelessWidget {
-  LeftMenuItemModel item;
-  void Function()? onTap;
+  final LeftMenuItemModel item;
+  final void Function()? onTap;
 
   LeftMenuItem({required this.item, required this.onTap});
 

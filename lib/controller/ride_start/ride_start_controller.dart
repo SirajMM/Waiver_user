@@ -11,7 +11,7 @@ import 'package:waiver_user/backend/model/ride_start/ride_start_model.dart';
 import 'package:waiver_user/backend/parser/ride_start/ride_start_parser.dart';
 import 'package:waiver_user/view/ride_start/ride_start_view.dart';
 
-import '../../view/trip_start/trip_start_model.dart';
+import '../../backend/model/trip_start/trip_start_model.dart';
 
 class RideStartController extends GetxController implements GetxService {
   final RideStartParser parser;

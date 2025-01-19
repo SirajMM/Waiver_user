@@ -4,6 +4,7 @@ import 'package:waiver_user/backend/api/endpoints/urls.dart';
 import 'package:waiver_user/backend/parser/coupons/coupons_parser.dart';
 import 'package:waiver_user/backend/parser/home/home_parser.dart';
 import 'package:waiver_user/backend/parser/log_in/login_parser.dart';
+import 'package:waiver_user/backend/parser/my_rides/my_rides_parser.dart';
 import 'package:waiver_user/backend/parser/notification/notification_parser.dart';
 import 'package:waiver_user/backend/parser/otp/otp_parser.dart';
 import 'package:waiver_user/backend/parser/plan_ride/plan_ride_parser.dart';
@@ -17,6 +18,9 @@ import 'package:waiver_user/backend/parser/side_menu/side_menu_parser.dart';
 import 'package:waiver_user/backend/parser/sign_in/signin_parser.dart';
 import 'package:waiver_user/backend/parser/splash/splash_parser.dart';
 import 'package:waiver_user/backend/parser/trip_help/trip_help_parser.dart';
+import 'package:waiver_user/backend/parser/trip_start/trip_start_parser.dart';
+import 'package:waiver_user/backend/parser/user_heip/user_help_parser.dart';
+import 'package:waiver_user/backend/parser/vehicles/vehicles_parser.dart';
 import 'package:waiver_user/controller/conectivity/conectivity_controller.dart';
 
 import '../backend/parser/booking/booking_parser.dart';
@@ -44,18 +48,10 @@ class MainBinding extends Bindings {
     Get.lazyPut(() => SettingsParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => CouponsParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => PreferencesParser(apiService: Get.find()), fenix: true);
-
+    Get.lazyPut(() => VehiclesParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => HomeParser(apiService: Get.find()), fenix: true);
-    //   Get.lazyPut(() => ConnectivityBinding(), fenix: true);
-    //   Get.lazyPut(
-    //       () => LoginParser(
-    //           apiService: Get.find(), sharedPreferencesManager: Get.find()),
-    //       fenix: true);
-    //
-    //   Get.lazyPut(
-    //     () => SignUpParser(
-    //         apiService: Get.find(), sharedPreferencesManager: Get.find()),
-    //   );
-    // }
+    Get.lazyPut(() => HelpParser(apiService: Get.find()), fenix: true);
+    Get.lazyPut(() => TripStartParser(apiService: Get.find()), fenix: true);
+    Get.lazyPut(() => MyRidesParser(apiService: Get.find()), fenix: true);
   }
 }

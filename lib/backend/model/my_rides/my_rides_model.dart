@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../../backend/model/booking/booking_model.dart';
+import '../booking/booking_model.dart';
 
 GetRidesResponseModel getRidesResponseModelFromJson(String str) =>
     GetRidesResponseModel.fromJson(json.decode(str));

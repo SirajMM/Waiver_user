@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -52,6 +53,7 @@ class LoginController extends GetxController {
       } on HttpException catch (e) {
         AppConstants.showToast(message: e.message);
       } catch (error) {
+        log('', error: error);
         AppConstants.showToast(message: "OOPS Something went Wrong");
       } finally {
         isButtonLoading.value = false;

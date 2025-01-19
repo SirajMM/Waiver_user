@@ -3,6 +3,7 @@ import 'package:waiver_user/backend/binding/booking/booking_binding.dart';
 import 'package:waiver_user/backend/binding/coupons/coupons_binding.dart';
 import 'package:waiver_user/backend/binding/home/home_binding.dart';
 import 'package:waiver_user/backend/binding/log_in/login_binding.dart';
+import 'package:waiver_user/backend/binding/my_rides/my_rides_binding.dart';
 import 'package:waiver_user/backend/binding/notification/notification_binding.dart';
 import 'package:waiver_user/backend/binding/otp/otp_binding.dart';
 import 'package:waiver_user/backend/binding/plan_ride/plan_ride_binding.dart';
@@ -15,9 +16,14 @@ import 'package:waiver_user/backend/binding/setup_account/setup_account_binding.
 import 'package:waiver_user/backend/binding/sign_in/signin_binding.dart';
 import 'package:waiver_user/backend/binding/splash/splash_binding.dart';
 import 'package:waiver_user/backend/binding/trip_help/trip_help_binding.dart';
+import 'package:waiver_user/backend/binding/trip_start/trip_start_binding.dart';
+import 'package:waiver_user/backend/binding/user_heip/user_heip_binding.dart';
+import 'package:waiver_user/backend/binding/vehicles/vehicles_binding.dart';
+import 'package:waiver_user/controller/trip_details/trip_details_controller.dart';
 import 'package:waiver_user/view/booking/booking_view.dart';
 import 'package:waiver_user/view/location/location_view.dart';
 import 'package:waiver_user/view/login/login_view.dart';
+import 'package:waiver_user/view/my_rides/my_rides_view.dart';
 import 'package:waiver_user/view/notification/notification_view.dart';
 import 'package:waiver_user/view/otp/otp_view.dart';
 import 'package:waiver_user/view/plan_ride/plan_ride_view.dart';
@@ -28,7 +34,11 @@ import 'package:waiver_user/view/ride_start/ride_start_view.dart';
 import 'package:waiver_user/view/settings/settings_view.dart';
 import 'package:waiver_user/view/setup_account/setup_account_view.dart';
 import 'package:waiver_user/view/sign_in/sign_in_view.dart';
+import 'package:waiver_user/view/trip_details/trip_details_view.dart';
 import 'package:waiver_user/view/trip_help/trip_help_view.dart';
+import 'package:waiver_user/view/trip_start/trip_start_view.dart';
+import 'package:waiver_user/view/user_help/user_help_view.dart';
+import 'package:waiver_user/view/vehicles/vehicles_view.dart';
 
 import '../view/coupons/coupons_view.dart';
 import '../view/home/home_view.dart';
@@ -125,6 +135,7 @@ class AppRoutes {
     GetPage(
       name: AppRoutes.location,
       page: () => const LocationScreen(),
+      binding: SplashBinding(),
     ),
 
     GetPage(
@@ -152,10 +163,10 @@ class AppRoutes {
         name: AppRoutes.tripHelp,
         page: () => const TripHelpScreen(),
         binding: TripHelpBinding()),
-    // GetPage(
-    //     name: AppRoutes.tripStart,
-    //     page: () => const TripStartScreen(),
-    //     binding: TripStartControllerBinding()),
+    GetPage(
+        name: AppRoutes.tripStart,
+        page: () => const TripStartScreen(),
+        binding: TripStartControllerBinding()),
     // GetPage(
     //     name: AppRoutes.reportIssue,
     //     page: () => const ReportIssueScreen(),
@@ -172,18 +183,18 @@ class AppRoutes {
     //     name: AppRoutes.favourites,
     //     page: () => const FavouritesScreen(),
     //     binding: FavouritesControllerBinding()),
-    // GetPage(
-    //     name: AppRoutes.vehicles,
-    //     page: () => const VehiclesScreen(),
-    //     binding: VehiclesControllerBinding()),
-    // GetPage(
-    //     name: AppRoutes.myRides,
-    //     page: () => const MyRidesScreen(),
-    //     binding: MyRidesControllerBinding()),
-    // GetPage(
-    //     name: AppRoutes.tripDetails,
-    //     page: () => const TripDetailsScreen(),
-    //     binding: TripDetailsControllerBinding()),
+    GetPage(
+        name: AppRoutes.vehicles,
+        page: () => const VehiclesScreen(),
+        binding: VehiclesBinding()),
+    GetPage(
+        name: AppRoutes.myRides,
+        page: () => const MyRidesScreen(),
+        binding: MyRidesBinding()),
+    GetPage(
+        name: AppRoutes.tripDetails,
+        page: () => const TripDetailsScreen(),
+        binding: TripDetailsControllerBinding()),
     // GetPage(
     //     name: AppRoutes.refer,
     //     page: () => const ReferScreen(),
@@ -192,10 +203,10 @@ class AppRoutes {
         name: AppRoutes.notification,
         page: () => const NotificationScreen(),
         binding: NotificationBinding()),
-    // GetPage(
-    //     name: AppRoutes.userHelp,
-    //     page: () => const UserHelpScreen(),
-    //     binding: UserHelpControllerBinding()),
+    GetPage(
+        name: AppRoutes.userHelp,
+        page: () => const UserHelpScreen(),
+        binding: UserHelBinding()),
     // GetPage(
     //     name: AppRoutes.faq,
     //     page: () => const FaqScreen(),

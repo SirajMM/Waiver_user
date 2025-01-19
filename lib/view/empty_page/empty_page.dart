@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class EmptyPage extends StatelessWidget {
-  String? text;
+  final String? text;
   EmptyPage({this.text});
 
   @override

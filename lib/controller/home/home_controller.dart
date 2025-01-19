@@ -22,7 +22,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../backend/model/home/home_model.dart';
 import '../../backend/model/ride_option/ride_options_model.dart';
 import '../../backend/model/ride_start/ride_start_model.dart';
-import '../../view/trip_start/trip_start_model.dart';
+import '../../backend/model/trip_start/trip_start_model.dart';
 
 class HomeController extends GetxController implements GetxService {
   final HomeParser parser;
@@ -61,35 +61,36 @@ class HomeController extends GetxController implements GetxService {
       });
 
       location.onLocationChanged.listen((newLoc) {
-        // if (passengerState.value == PassengerState.goingToDestination) {
-        currentLocation = Position(
-          latitude: newLoc.latitude ?? 0.0, // Default to 0.0 if null
-          longitude: newLoc.longitude ?? 0.0, // Default to 0.0 if null
-          timestamp: DateTime.now(), // Set current timestamp
-          accuracy: newLoc.accuracy ?? 0.0,
-          altitude: newLoc.altitude ?? 0.0,
-          heading: newLoc.heading ?? 0.0,
-          speed: newLoc.speed ?? 0.0,
-          speedAccuracy: newLoc.speedAccuracy ?? 0.0,
-          altitudeAccuracy: 0.0,
-          headingAccuracy: 0.0,
-        );
-
-        pickUpLocation?.longitude.value = currentLocation!.longitude;
-        pickUpLocation?.latitude.value = currentLocation!.latitude;
-        if (googleMapController != null) {
-          googleMapController!.animateCamera(
-            CameraUpdate.newCameraPosition(
-              CameraPosition(
-                zoom: cameraZoom.value,
-                target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
-              ),
-            ),
+        if (passengerState.value == PassengerState.goingToDestination) {
+          currentLocation = Position(
+            latitude: newLoc.latitude ?? 0.0, // Default to 0.0 if null
+            longitude: newLoc.longitude ?? 0.0, // Default to 0.0 if null
+            timestamp: DateTime.now(), // Set current timestamp
+            accuracy: newLoc.accuracy ?? 0.0,
+            altitude: newLoc.altitude ?? 0.0,
+            heading: newLoc.heading ?? 0.0,
+            speed: newLoc.speed ?? 0.0,
+            speedAccuracy: newLoc.speedAccuracy ?? 0.0,
+            altitudeAccuracy: 0.0,
+            headingAccuracy: 0.0,
           );
-        }
 
-        update();
-        // }
+          pickUpLocation?.longitude.value = currentLocation!.longitude;
+          pickUpLocation?.latitude.value = currentLocation!.latitude;
+          if (googleMapController != null) {
+            googleMapController!.animateCamera(
+              CameraUpdate.newCameraPosition(
+                CameraPosition(
+                  zoom: cameraZoom.value,
+                  target:
+                      LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
+                ),
+              ),
+            );
+          }
+
+          update();
+        }
       });
       pickUpLocation = TripsLocations(
           latitude: Rx(currentLocation?.latitude),

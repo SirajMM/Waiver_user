@@ -5,11 +5,13 @@ class WebSocketUrl {
 
 class AppUrls {
   /// Base
-  static String base = "waiver-api.ajmalk.com";
+  // static String base = "waiver-api.ajmalk.com";
+  static String base = "165.22.221.172";
   static String mapGoogleapisBase = "maps.googleapis.com";
 
   /// Image Base
-  static String baseUrlForImage = "https://waiver-api.ajmalk.com";
+  // static String baseUrlForImage = "https://waiver-api.ajmalk.com";
+  static String baseUrlForImage = "http://165.22.221.172";
   static String googleLocationUrl =
       "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
   static String googleApiKeyUrl =

@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
+import 'package:waiver_user/backend/model/trip_start/trip_start_model.dart';
 import 'package:waiver_user/backend/parser/booking/booking_parser.dart';
 import 'package:waiver_user/helper/router.dart';
-import 'package:waiver_user/view/trip_start/trip_start_model.dart';
 
 import '../../backend/model/booking/booking_model.dart';
 import '../../backend/model/home/home_model.dart';
 import '../../backend/model/profile/profile_model.dart';
 import '../../backend/model/ride_option/ride_options_model.dart';
-import '../../view/vehicles/vehicles_model.dart';
+import '../../backend/model/vehicles/vehicles_model.dart';
 
 class BookingController extends GetxController implements GetxService {
   final BookingParser parser;
@@ -143,7 +143,7 @@ class BookingController extends GetxController implements GetxService {
     containerWidth = (150.0).obs; // Change this value to adjust the final width
   }
 
-  getRideOption() async {
+  Future<void> getRideOption() async {
     isLoading.value = true;
     RideOptionsResponse response = await ApiServices.getRideOptions(body: {
       "start_loc_long": startLocLong.toString(),
@@ -174,7 +174,7 @@ class BookingController extends GetxController implements GetxService {
     return null; // Return null if no sublocality or subpremise is found
   }
 
-  rideConfirm() async {
+  Future<void> rideConfirm() async {
     print(pickupLocality);
     print(dropLocality);
     print("dropLocality================");
@@ -213,7 +213,7 @@ class BookingController extends GetxController implements GetxService {
   startTrip({required OrderDetailsModel data}) {
     startAnimation();
     Future.delayed(Duration(seconds: 2), () {
-      Get.toNamed(AppRoutes.tripStart, arguments: [
+      Get.toNamed(AppRoutes.getTripStart(), arguments: [
         startLocLong,
         startLocLat,
         endLocLong,
@@ -224,7 +224,7 @@ class BookingController extends GetxController implements GetxService {
     });
   }
 
-  getVehicles() async {
+  Future<void> getVehicles() async {
     try {
       isLoading.value = true;
       GetVehicles response = await ApiServices.getVehicles();
