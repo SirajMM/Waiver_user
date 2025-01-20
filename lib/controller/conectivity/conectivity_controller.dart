@@ -4,27 +4,25 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class NetworkController extends GetxController {
+class NetworkController extends GetxService {
   final Connectivity _connectivity = Connectivity();
-
   @override
   void onInit() {
-    super.onInit();
-
     _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
+    super.onInit();
   }
 
-  Future<void> _updateConnectionStatus(
+  void _updateConnectionStatus(
       List<ConnectivityResult> connectivityResult) async {
-    Get.closeAllSnackbars();
-
     if (connectivityResult.contains(ConnectivityResult.none)) {
+      Get.closeAllSnackbars();
       _showSnackbar(
         message: 'PLEASE CONNECT TO THE INTERNET',
         backgroundColor: Colors.red[400]!,
         icon: Icons.wifi_off,
       );
     } else {
+      Get.closeCurrentSnackbar();
       _showSnackbar(
         message: 'CONNECTED',
         backgroundColor: Colors.green[400]!,
@@ -32,11 +30,7 @@ class NetworkController extends GetxController {
         duration: const Duration(seconds: 1),
       );
     }
-
-    if (Get.isSnackbarOpen) {
-      Get.closeAllSnackbars();
-    }
-
+    Get.closeCurrentSnackbar();
     final isPoorConnection = await _isPoorConnection();
 
     if (isPoorConnection) {
@@ -78,7 +72,7 @@ class NetworkController extends GetxController {
       final result = await InternetAddress.lookup('google.com');
       stopwatch.stop();
       if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        return stopwatch.elapsedMilliseconds > 1000;
+        return stopwatch.elapsedMilliseconds > 800;
       }
     } catch (e) {
       return true;

@@ -1,17 +1,17 @@
 class WebSocketUrl {
-  static String base = "wss://waiver-api.ajmalk.com";
+  static String base = "wss://api.waiverapp.in";
   static String liveLocation = "/ws/live-location/?";
 }
 
 class AppUrls {
   /// Base
-  // static String base = "waiver-api.ajmalk.com";
-  static String base = "165.22.221.172";
+  static String base = "api.waiverapp.in";
+
   static String mapGoogleapisBase = "maps.googleapis.com";
 
   /// Image Base
   // static String baseUrlForImage = "https://waiver-api.ajmalk.com";
-  static String baseUrlForImage = "http://165.22.221.172";
+  static String baseUrlForImage = "https://api.waiverapp.in";
   static String googleLocationUrl =
       "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
   static String googleApiKeyUrl =

@@ -21,15 +21,12 @@ import 'package:waiver_user/backend/parser/trip_help/trip_help_parser.dart';
 import 'package:waiver_user/backend/parser/trip_start/trip_start_parser.dart';
 import 'package:waiver_user/backend/parser/user_heip/user_help_parser.dart';
 import 'package:waiver_user/backend/parser/vehicles/vehicles_parser.dart';
-import 'package:waiver_user/controller/conectivity/conectivity_controller.dart';
 
 import '../backend/parser/booking/booking_parser.dart';
 
 class MainBinding extends Bindings {
   @override
   Future<void> dependencies() async {
-    Get.put<NetworkController>(NetworkController(), permanent: true);
-
     Get.lazyPut(() => ApiServices(appBaseUrl: AppUrls.base));
 
     Get.lazyPut(() => SplashParser(apiService: Get.find()), fenix: true);

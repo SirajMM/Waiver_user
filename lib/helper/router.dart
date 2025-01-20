@@ -112,9 +112,10 @@ class AppRoutes {
 
   static List<GetPage> appPages = <GetPage>[
     GetPage(
-        name: AppRoutes.splash,
-        page: () => const SplashScreen(),
-        binding: SplashBinding()),
+      name: AppRoutes.splash,
+      page: () => const SplashScreen(),
+      binding: SplashBinding(),
+    ),
     GetPage(
         name: AppRoutes.signIn,
         page: () => const SignInScreen(),

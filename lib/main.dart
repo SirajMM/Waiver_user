@@ -57,6 +57,7 @@ class MyApp extends StatelessWidget {
           return GetMaterialApp(
             title: 'Waiver Client',
             theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
             themeMode: ThemeMode.light,
             debugShowCheckedModeBanner: false,
             initialRoute: AppRoutes.splash,
