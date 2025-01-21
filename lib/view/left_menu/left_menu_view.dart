@@ -22,20 +22,27 @@ class LeftMenu extends StatelessWidget {
       height: Get.height,
       padding: EdgeInsets.symmetric(horizontal: 25.sp),
       decoration: BoxDecoration(
-        color: Get.theme.primaryColor,
+        color: context.theme.primaryColor,
       ),
       child: ListView(
         shrinkWrap: true,
         children: [
-          SizedBox(
-            height: 20.sp,
-          ),
+          SizedBox(height: 20.sp),
           Row(
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Builder(builder: (context) {
-                return BackArrow(
-                    onTap: () => Scaffold.of(context).openEndDrawer());
-              }),
+              BackArrow(onTap: () => Scaffold.of(context).closeDrawer()),
+              // GetBuilder<LeftMenuController>(
+              //   builder: (controller) {
+              //     return IconButton(
+              //         onPressed: () {
+              //           controller.changeDarkMode();
+              //         },
+              //         icon: Icon(
+              //           Get.isDarkMode ? Icons.sunny : Icons.dark_mode,
+              //         ));
+              //   },
+              // )
             ],
           ),
           SizedBox(
@@ -51,7 +58,7 @@ class LeftMenu extends StatelessWidget {
           GestureDetector(
             onTap: () => Get.toNamed(AppRoutes.getProfile()),
             child: Container(
-              color: Get.theme.primaryColor,
+              color: context.theme.primaryColor,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -64,7 +71,7 @@ class LeftMenu extends StatelessWidget {
                         children: [
                           Image.asset(
                             AppIcons.user,
-                            color: Get.theme.indicatorColor,
+                            color: context.theme.indicatorColor,
                             height: 20.sp,
                           ),
                           SizedBox(
@@ -81,7 +88,7 @@ class LeftMenu extends StatelessWidget {
                       ),
                       SvgPicture.asset(
                         AppIcons.arrowRight,
-                        color: Get.theme.indicatorColor,
+                        color: context.theme.indicatorColor,
                         height: 18.sp,
                       )
                     ],
@@ -163,7 +170,7 @@ class LeftMenuItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        color: Get.theme.primaryColor,
+        color: context.theme.primaryColor,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -173,7 +180,7 @@ class LeftMenuItem extends StatelessWidget {
               children: [
                 Image.asset(
                   item.icon,
-                  color: Get.theme.indicatorColor,
+                  color: context.theme.indicatorColor,
                   height: 20.sp,
                 ),
                 SizedBox(
@@ -191,7 +198,7 @@ class LeftMenuItem extends StatelessWidget {
             SvgPicture.asset(
               AppIcons.arrowRight,
               height: 18.sp,
-              color: Get.theme.indicatorColor,
+              color: context.theme.indicatorColor,
             )
           ],
         ),

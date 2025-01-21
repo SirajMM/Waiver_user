@@ -231,7 +231,7 @@ class BackArrow extends StatelessWidget {
             padding: EdgeInsets.all(5.sp),
             child: SvgPicture.asset(
               AppIcons.arrowLeft,
-              color: Get.theme.indicatorColor,
+              color: context.theme.indicatorColor,
             )));
   }
 }
@@ -498,7 +498,7 @@ class BlackButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(
               (isLoading ?? false) ? 55.sp : radius ?? 8.sp,
             ),
-            color: Get.theme.primaryColor,
+            color: context.theme.primaryColor,
           ),
           child: Center(
             child: isLoading ?? false

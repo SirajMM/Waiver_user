@@ -56,7 +56,7 @@ class VehicleWidget extends StatelessWidget {
         padding: EdgeInsets.all(16.sp),
         margin: EdgeInsets.only(right: 24.sp, left: 14.sp, bottom: 16.sp),
         decoration: BoxDecoration(
-          color: Get.theme.indicatorColor.withOpacity(.5),
+          color: context.theme.indicatorColor.withOpacity(.5),
           borderRadius: BorderRadius.circular(15),
         ),
         child: Row(
@@ -103,7 +103,7 @@ class AddNewVehicle extends StatelessWidget {
         height: 57.sp,
         width: 300.sp,
         decoration: BoxDecoration(
-            color: Get.theme.primaryColor,
+            color: context.theme.primaryColor,
             border: Border.all(color: AppColors.grey229),
             borderRadius: BorderRadius.circular(10)),
         child: Row(
@@ -146,7 +146,7 @@ class AddVehicleBottomSheet extends StatelessWidget {
       width: Get.width,
       padding: EdgeInsets.all(24.sp),
       decoration: BoxDecoration(
-          color: Get.theme.primaryColor,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.circular(10)),
       child: SingleChildScrollView(
         child: Column(

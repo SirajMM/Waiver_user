@@ -109,7 +109,7 @@ class ProfileItem extends StatelessWidget {
                     padding: EdgeInsets.only(right: 8.sp),
                     child: SvgPicture.asset(
                       AppIcons.arrowRight,
-                      color: Get.theme.indicatorColor,
+                      color: context.theme.indicatorColor,
                     ))
                 : SizedBox(),
             if (item.title?.toLowerCase() == "emergency contact")
@@ -189,7 +189,7 @@ class VehicleItem extends StatelessWidget {
                 padding: EdgeInsets.only(right: 8.sp),
                 child: SvgPicture.asset(
                   AppIcons.arrowRight,
-                  color: Get.theme.indicatorColor,
+                  color: context.theme.indicatorColor,
                 ))
           ],
         ),
@@ -211,7 +211,7 @@ class EditSheet extends StatelessWidget {
       padding: EdgeInsets.all(24.sp),
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: Get.theme.primaryColor),
+          color: context.theme.primaryColor),
       child: ListView(
         shrinkWrap: true,
         children: [
@@ -261,7 +261,7 @@ class EditSheetEmail extends StatelessWidget {
       padding: EdgeInsets.all(24.sp),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        color: Get.theme.primaryColor,
+        color: context.theme.primaryColor,
       ),
       child: ListView(
         shrinkWrap: true,
@@ -312,7 +312,7 @@ class EditSheetEmailDob extends StatelessWidget {
       padding: EdgeInsets.all(24.sp),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        color: Get.theme.primaryColor,
+        color: context.theme.primaryColor,
       ),
       child: ListView(
         shrinkWrap: true,
@@ -408,7 +408,7 @@ class NameItem extends StatelessWidget {
                   padding: EdgeInsets.only(right: 8.sp),
                   child: SvgPicture.asset(
                     AppIcons.arrowRight,
-                    color: Get.theme.indicatorColor,
+                    color: context.theme.indicatorColor,
                   ))
             ],
           ),
@@ -533,7 +533,7 @@ class EmailItem extends StatelessWidget {
                   padding: EdgeInsets.only(right: 8.sp),
                   child: SvgPicture.asset(
                     AppIcons.arrowRight,
-                    color: Get.theme.indicatorColor,
+                    color: context.theme.indicatorColor,
                   ))
             ],
           ),
@@ -727,7 +727,7 @@ class DobItem extends StatelessWidget {
                   padding: EdgeInsets.only(right: 8.sp),
                   child: SvgPicture.asset(
                     AppIcons.arrowRight,
-                    color: Get.theme.indicatorColor,
+                    color: context.theme.indicatorColor,
                   ))
             ],
           ),

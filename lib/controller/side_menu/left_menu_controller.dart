@@ -1,9 +1,16 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/side_menu/left_menu_model.dart';
 import 'package:waiver_user/backend/parser/side_menu/side_menu_parser.dart';
+import 'package:waiver_user/controller/home/home_controller.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
+import 'package:waiver_user/core/constrains/get_storage_constants.dart';
+import 'package:waiver_user/core/theme/app_theme.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/core/widgets/snackbar.dart';
 import 'package:waiver_user/helper/router.dart';
@@ -56,5 +63,28 @@ class LeftMenuController extends GetxController implements GetxService {
           padding: EdgeInsets.zero,
           messageText: AppSnackBar(text: "OOPS Something went wrong")));
     }
+  }
+
+  void changeDarkMode() async {
+    final HomeController homeController = Get.find<HomeController>();
+
+    final isDarkMode = box.read(BoxKeys.darkMode) == "1";
+    log("is_dark_mode : $isDarkMode");
+    if (isDarkMode) {
+      Get.changeTheme(AppTheme.lightTheme);
+    } else {
+      Get.changeTheme(AppTheme.darkTheme);
+    }
+
+    if (!isDarkMode) {
+      homeController.googleMapController!
+          .setMapStyle(await rootBundle.loadString(AppConstants.darkMapStyle));
+    } else {
+      homeController.googleMapController!
+          .setMapStyle(await rootBundle.loadString(AppConstants.lightMapStyle));
+    }
+    box.write(BoxKeys.darkMode, isDarkMode ? "0" : "1");
+
+    update();
   }
 }

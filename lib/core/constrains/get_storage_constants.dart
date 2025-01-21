@@ -1,6 +1,6 @@
 class BoxKeys {
   static String userType = "userType";
-  static String darkMode = "0";
+  static String darkMode = "darkMode";
   static String userTypeCode = "userTypeCode";
   static String token = "token";
   static String userName = "userName";

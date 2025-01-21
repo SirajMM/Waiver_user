@@ -38,6 +38,7 @@ class HomeController extends GetxController implements GetxService {
     razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, handlePaymentSuccess);
     razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, handlePaymentError);
     razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handlePaymentExternalWallet);
+
     try {
       isLoading.value = true;
       await latestActiveRide();
@@ -237,7 +238,7 @@ class HomeController extends GetxController implements GetxService {
   Future<void> onMapCreate() async {
     try {
       // isLoading.value = true;
-
+      loadMapStyle();
       await googleMapController!.animateCamera(
         CameraUpdate.newLatLng(LatLng(pickUpLocation?.latitude.value ?? 0.0,
             pickUpLocation?.longitude.value ?? 0.0)),
@@ -496,6 +497,17 @@ class HomeController extends GetxController implements GetxService {
     } catch (e) {
       AppConstants.showToast(message: 'Error initializing location: $e');
       rethrow;
+    }
+  }
+
+  void loadMapStyle() async {
+    final isDarkMode = box.read(BoxKeys.darkMode) == "1";
+    if (isDarkMode) {
+      googleMapController!.setMapStyle(
+          await rootBundle.loadString('assets/map_theme/dark_theme.json'));
+    } else {
+      googleMapController!.setMapStyle(
+          await rootBundle.loadString('assets/map_theme/light_theme.json'));
     }
   }
 }

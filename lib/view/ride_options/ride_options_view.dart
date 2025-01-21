@@ -62,7 +62,7 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-          color: Get.theme.primaryColor,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(10.sp),
             topRight: Radius.circular(10.sp),
@@ -183,7 +183,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
     final RideOptionsController rideOptionsController = Get.find();
     return Container(
       decoration: BoxDecoration(
-          color: Get.theme.primaryColor,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(10.sp),
             topRight: Radius.circular(10.sp),
@@ -271,7 +271,7 @@ class RideOptionsListingContainer extends StatelessWidget {
         decoration: BoxDecoration(
           color: homeController.selectedRideOption.value == rideOption
               ? AppColors.yellow230
-              : Get.theme.primaryColor,
+              : context.theme.primaryColor,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AppColors.grey155),
         ),
@@ -350,7 +350,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
           color:
               rideOptionsController.selectedPaymentMethod.value == paymentOption
                   ? AppColors.yellow230
-                  : Get.theme.primaryColor,
+                  : context.theme.primaryColor,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AppColors.grey155),
         ),
@@ -407,7 +407,7 @@ class TripModeListingOptions extends StatelessWidget {
         padding: EdgeInsets.all(10.sp),
         margin: EdgeInsets.only(bottom: 20.sp),
         decoration: BoxDecoration(
-            color: Get.theme.primaryColor,
+            color: context.theme.primaryColor,
             borderRadius: BorderRadius.circular(10.sp),
             border: Border.all(color: AppColors.grey155)),
         child: Row(
@@ -432,15 +432,15 @@ class TripModeListingOptions extends StatelessWidget {
                 padding: EdgeInsets.all(2.sp),
                 decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: Get.theme.indicatorColor)),
+                    border: Border.all(color: context.theme.indicatorColor)),
                 child: Container(
                   height: 15.sp,
                   width: 15.sp,
                   decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: controller.selectedTripMode.value == tripMode
-                          ? Get.theme.indicatorColor
-                          : Get.theme.primaryColor),
+                          ? context.theme.indicatorColor
+                          : context.theme.primaryColor),
                 ),
               );
             })
@@ -460,7 +460,7 @@ class SelectVehicleBottomSheett extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 15.sp),
       decoration: BoxDecoration(
-          color: Get.theme.primaryColor,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.only(
             topRight: Radius.circular(10.sp),
             topLeft: Radius.circular(10.sp),
@@ -524,8 +524,9 @@ class VehicleListing extends StatelessWidget {
         margin: EdgeInsets.only(bottom: 16.sp),
         height: 67.sp,
         decoration: BoxDecoration(
-            color: Get.theme.primaryColor,
-            border: Border.all(color: Get.theme.indicatorColor.withOpacity(.5)),
+            color: context.theme.primaryColor,
+            border:
+                Border.all(color: context.theme.indicatorColor.withOpacity(.5)),
             borderRadius: BorderRadius.circular(10)),
         padding: EdgeInsets.symmetric(
           horizontal: 16.sp,
@@ -537,15 +538,15 @@ class VehicleListing extends StatelessWidget {
                 padding: EdgeInsets.all(2.sp),
                 decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: Get.theme.indicatorColor)),
+                    border: Border.all(color: context.theme.indicatorColor)),
                 child: Container(
                   height: 15.sp,
                   width: 15.sp,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: controller.selectedVehicle.value == vehicle
-                        ? Get.theme.indicatorColor
-                        : Get.theme.primaryColor,
+                        ? context.theme.indicatorColor
+                        : context.theme.primaryColor,
                   ),
                 ),
               );
@@ -584,7 +585,7 @@ class AddVehicleBottomSheet extends StatelessWidget {
       width: Get.width,
       padding: EdgeInsets.all(24.sp),
       decoration: BoxDecoration(
-          color: Get.theme.primaryColor,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.circular(10)),
       child: Form(
         key: rideOptionsController.addNewVehicleFormKey,
@@ -691,7 +692,7 @@ class SchedulePopUp extends StatelessWidget {
         pickerTitle: Text('Pick a Date and Time'),
         // Provide the required pickerTitle parameter
         pickerTextStyle:
-            TextStyle(fontSize: 16.sp, color: Get.theme.indicatorColor),
+            TextStyle(fontSize: 16.sp, color: context.theme.indicatorColor),
         // Optional: Style for the title
         buttonStyle: BoxDecoration(
           color: AppColors.yellow230,
@@ -720,9 +721,10 @@ class SchedulePopUp extends StatelessWidget {
             rideOptionsController.bookRide();
           }
         },
-        onClose: () {
+        onCloseButtonPressed: () {
           print('Picker closed');
         },
+
         minDateTime: DateTime.now(),
         maxDateTime: DateTime.now().add(Duration(days: 2)),
         initialDateTime: DateTime.now(),

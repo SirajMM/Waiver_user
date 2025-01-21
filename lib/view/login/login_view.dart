@@ -107,7 +107,7 @@ class MobileNumberTextField extends StatelessWidget {
         contentPadding:
             EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
         filled: true,
-        fillColor: Get.theme.primaryColor,
+        fillColor: context.theme.primaryColor,
         focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
             borderSide: BorderSide(color: AppColors.white)),
@@ -165,7 +165,7 @@ class CountrySelection extends StatelessWidget {
             contentPadding:
                 EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
             filled: true,
-            fillColor: Get.theme.primaryColor,
+            fillColor: context.theme.primaryColor,
             isDense: false,
             focusedErrorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10.sp),

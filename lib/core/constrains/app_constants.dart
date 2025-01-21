@@ -4,6 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:waiver_user/core/widgets/snackbar.dart';
 
 class AppConstants {
+  static final String lightMapStyle = 'assets/map_theme/light_theme.json';
+  static final String darkMapStyle = 'assets/map_theme/dark_theme.json';
+
   static showToast({required String message, int? duration}) {
     return Get.showSnackbar(GetSnackBar(
         duration: Duration(seconds: duration ?? 5),

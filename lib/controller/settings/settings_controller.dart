@@ -33,8 +33,8 @@ class SettingController extends GetxController {
   void changeDarkMode() {
     Get.back();
     Get.changeTheme(box.read(BoxKeys.darkMode) == "1"
-        ? AppTheme.darkTheme
-        : AppTheme.lightTheme);
+        ? AppTheme.lightTheme
+        : AppTheme.darkTheme);
 
     if (box.read(BoxKeys.darkMode) == "1") {
       box.write(BoxKeys.darkMode, "0");

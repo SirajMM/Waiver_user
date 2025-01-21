@@ -5,7 +5,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
-import 'package:waiver_user/core/colors/app_colors.dart';
 
 class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HomePageAppBar({
@@ -25,42 +24,39 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 0,
       leadingWidth: 45.sp,
       leading: Container(
-        height: 30.sp,
-        margin: EdgeInsets.only(top: 5.sp, bottom: 5.sp, left: 5.sp),
-        decoration: BoxDecoration(
-            color: Get.theme.primaryColor,
-            borderRadius: BorderRadius.circular(5.sp),
-            boxShadow: [
-              BoxShadow(
-                  color: AppColors.grey155.withOpacity(.80),
-                  offset: const Offset(0, 0),
-                  blurRadius: 15)
-            ]),
-        child: Builder(
-          builder: (context) => GestureDetector(
+          height: 30.sp,
+          margin: EdgeInsets.only(top: 5.sp, bottom: 5.sp, left: 5.sp),
+          decoration: BoxDecoration(
+              color: context.theme.primaryColor,
+              borderRadius: BorderRadius.circular(5.sp),
+              boxShadow: [
+                BoxShadow(
+                    color: context.theme.shadowColor.withValues(alpha: 0.5),
+                    offset: const Offset(0, 0),
+                    blurRadius: 1)
+              ]),
+          child: GestureDetector(
             child: IconButton(
               onPressed: () => Scaffold.of(context).openDrawer(),
               icon: SvgPicture.asset(
                 AppIcons.menu,
-                color: Get.theme.indicatorColor,
+                color: context.theme.indicatorColor,
               ),
             ),
-          ),
-        ),
-      ),
+          )),
       centerTitle: true,
       automaticallyImplyLeading: false,
       title: Container(
         margin: EdgeInsets.symmetric(vertical: 25.sp, horizontal: 15.sp),
         padding: EdgeInsets.all(10.sp),
         decoration: BoxDecoration(
-            color: Get.theme.primaryColor,
+            color: context.theme.primaryColor,
             borderRadius: BorderRadius.circular(12.sp),
             boxShadow: [
               BoxShadow(
-                  color: AppColors.grey155.withOpacity(.80),
+                  color: context.theme.shadowColor.withValues(alpha: 0.5),
                   offset: const Offset(0, 0),
-                  blurRadius: 15)
+                  blurRadius: 1)
             ]),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -70,7 +70,7 @@ class MyRideWidget extends StatelessWidget {
         DateFormat('d MMM yyyy \'at\' h:mma').format(dateTime);
     return Container(
       decoration: BoxDecoration(
-          color: Get.theme.indicatorColor.withOpacity(.5),
+          color: context.theme.indicatorColor.withOpacity(.5),
           borderRadius: BorderRadius.circular(15)),
       margin: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 10.sp),
       padding: EdgeInsets.all(16.sp),
@@ -163,12 +163,13 @@ class MyRideWidget extends StatelessWidget {
                 height: 30.sp,
                 width: 30.sp,
                 decoration: BoxDecoration(
-                    color: Get.theme.indicatorColor, shape: BoxShape.circle),
+                    color: context.theme.indicatorColor,
+                    shape: BoxShape.circle),
                 child: Center(
                   child: Icon(
                     size: 20,
                     Icons.location_on_sharp,
-                    color: Get.theme.primaryColor,
+                    color: context.theme.primaryColor,
                   ),
                 ),
               ),
@@ -190,7 +191,7 @@ class MyRideWidget extends StatelessWidget {
                   child: Icon(
                     Icons.access_time_filled_outlined,
                     size: 20,
-                    color: Get.theme.primaryColor,
+                    color: context.theme.primaryColor,
                   ),
                 ),
               ),
@@ -211,7 +212,7 @@ class MyRideWidget extends StatelessWidget {
                 child: Icon(
                   Icons.account_balance_wallet_rounded,
                   size: 20,
-                  color: Get.theme.primaryColor,
+                  color: context.theme.primaryColor,
                 ),
               ),
               SizedBox(

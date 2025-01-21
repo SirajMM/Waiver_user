@@ -200,8 +200,8 @@ class AppDatePickerFormField extends StatelessWidget {
                     EdgeInsets.symmetric(horizontal: 15.sp, vertical: 15.sp),
                 filled: true,
                 fillColor: (readOnly ?? false)
-                    ? Get.theme.indicatorColor.withOpacity(.1)
-                    : Get.theme.primaryColor,
+                    ? context.theme.indicatorColor.withOpacity(.1)
+                    : context.theme.primaryColor,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
                     borderSide: BorderSide(

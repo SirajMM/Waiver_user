@@ -21,7 +21,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
         Container(
           padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
           decoration: BoxDecoration(
-              color: Get.theme.primaryColor,
+              color: context.theme.primaryColor,
               boxShadow: [
                 BoxShadow(
                     color: AppColors.black.withOpacity(.1),
@@ -61,7 +61,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                                   color: AppColors.yellow230,
                                   borderRadius: BorderRadius.circular(5.sp),
                                   border: Border.all(
-                                      color: Get.theme.indicatorColor
+                                      color: context.theme.indicatorColor
                                           .withOpacity(.5))),
                               child: Text(e)))
                           .toList())
@@ -87,7 +87,8 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                     TextSpan(
                         text: "  ${homeController.rating ?? 0} ",
                         style: TextStyle(
-                            fontSize: 20.sp, color: Get.theme.indicatorColor)),
+                            fontSize: 20.sp,
+                            color: context.theme.indicatorColor)),
                   ])),
                   Row(
                     children: [
@@ -122,7 +123,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10.sp),
                     border: Border.all(
-                        color: Get.theme.indicatorColor.withOpacity(.5))),
+                        color: context.theme.indicatorColor.withOpacity(.5))),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -154,7 +155,8 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                               width: 250.sp,
                               margin: EdgeInsets.symmetric(vertical: 10.sp),
                               height: 1.sp,
-                              color: Get.theme.indicatorColor.withOpacity(.5)),
+                              color:
+                                  context.theme.indicatorColor.withOpacity(.5)),
                           Text(homeController.endLocation ?? "", maxLines: 1),
                         ],
                       ),
@@ -183,7 +185,8 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                         text: "Estimated price\n",
                         style: TextStyle(
                             fontSize: 12.sp,
-                            color: Get.theme.indicatorColor.withOpacity(.5))),
+                            color:
+                                context.theme.indicatorColor.withOpacity(.5))),
                     TextSpan(
                         text: "₹ ${homeController.amount ?? ""} ",
                         style:

@@ -9,6 +9,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 
 import 'backend/notification_service/notification_service.dart';
 import 'core/theme/app_theme.dart';
@@ -49,6 +50,16 @@ Future<void> main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  ThemeMode _getSavedThemeMode() {
+    final box = GetStorage();
+    final darkModeKey = box.read(BoxKeys.darkMode);
+    if (darkModeKey == null) {
+      box.write(BoxKeys.darkMode, "0");
+      return ThemeMode.light;
+    }
+    return darkModeKey == "1" ? ThemeMode.dark : ThemeMode.light;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
@@ -58,7 +69,7 @@ class MyApp extends StatelessWidget {
             title: 'Waiver Client',
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
-            themeMode: ThemeMode.light,
+            themeMode: _getSavedThemeMode(),
             debugShowCheckedModeBanner: false,
             initialRoute: AppRoutes.splash,
             getPages: AppRoutes.appPages,

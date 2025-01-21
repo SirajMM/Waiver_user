@@ -20,7 +20,7 @@ class SearchDestination extends StatelessWidget {
         Container(
           padding: EdgeInsets.symmetric(vertical: 24.sp, horizontal: 20.sp),
           decoration: BoxDecoration(
-              color: Get.theme.primaryColor,
+              color: context.theme.primaryColor,
               boxShadow: [
                 BoxShadow(
                     color: AppColors.black.withOpacity(.1),

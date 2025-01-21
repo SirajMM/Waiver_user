@@ -23,7 +23,7 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
         Container(
           padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
           decoration: BoxDecoration(
-              color: Get.theme.primaryColor,
+              color: context.theme.primaryColor,
               boxShadow: [
                 BoxShadow(
                     color: AppColors.black.withOpacity(.1),
@@ -98,7 +98,7 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10.sp),
                     border: Border.all(
-                        color: Get.theme.indicatorColor.withOpacity(.5))),
+                        color: context.theme.indicatorColor.withOpacity(.5))),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -132,7 +132,8 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                               width: 250.sp,
                               margin: EdgeInsets.symmetric(vertical: 14.sp),
                               height: 1.sp,
-                              color: Get.theme.indicatorColor.withOpacity(.5)),
+                              color:
+                                  context.theme.indicatorColor.withOpacity(.5)),
                           Text(homeController.endLocation ?? "",
                               overflow: TextOverflow.ellipsis, maxLines: 1),
                         ],
@@ -162,7 +163,8 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                         text: "Estimated price\n",
                         style: TextStyle(
                             fontSize: 12.sp,
-                            color: Get.theme.indicatorColor.withOpacity(.5))),
+                            color:
+                                context.theme.indicatorColor.withOpacity(.5))),
                     TextSpan(
                         text: "₹ ${homeController.amount ?? ""} ",
                         style:

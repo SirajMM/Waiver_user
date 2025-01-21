@@ -9,6 +9,7 @@ import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/assets/images.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/app_network_image.dart';
@@ -93,7 +94,10 @@ class HomeScreen extends StatelessWidget {
                     },
                     onCameraIdle: () async => controller.pickUpLocation?.name
                         .value = await controller.getLocationDetails(),
-                    mapType: MapType.terrain,
+                    style: Get.isDarkMode
+                        ? AppConstants.darkMapStyle
+                        : AppConstants.lightMapStyle,
+                    // mapType: MapType.terrain,
                     markers: controller.driverPostion.value != null
                         ? {
                             Marker(
@@ -163,7 +167,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
         Container(
           padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
           decoration: BoxDecoration(
-              color: Get.theme.primaryColor,
+              color: context.theme.primaryColor,
               boxShadow: [
                 BoxShadow(
                     color: AppColors.black.withOpacity(.1),
@@ -202,7 +206,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(5.sp),
                                   border: Border.all(
-                                      color: Get.theme.indicatorColor
+                                      color: context.theme.indicatorColor
                                           .withOpacity(.5))),
                               child: Text(e)))
                           .toList())
@@ -267,7 +271,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10.sp),
                     border: Border.all(
-                        color: Get.theme.indicatorColor.withOpacity(.5))),
+                        color: context.theme.indicatorColor.withOpacity(.5))),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -299,7 +303,8 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                               width: 250.sp,
                               margin: EdgeInsets.symmetric(vertical: 10.sp),
                               height: 1.sp,
-                              color: Get.theme.indicatorColor.withOpacity(.5)),
+                              color:
+                                  context.theme.indicatorColor.withOpacity(.5)),
                           Text(homeController.endLocation ?? "", maxLines: 1),
                         ],
                       ),
@@ -328,7 +333,8 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                         text: "Estimated price\n",
                         style: TextStyle(
                             fontSize: 12.sp,
-                            color: Get.theme.indicatorColor.withOpacity(.5))),
+                            color:
+                                context.theme.indicatorColor.withOpacity(.5))),
                     TextSpan(
                         text: "₹ ${homeController.amount ?? ""} ",
                         style:
@@ -356,7 +362,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
         Container(
           padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
           decoration: BoxDecoration(
-              color: Get.theme.primaryColor,
+              color: context.theme.primaryColor,
               boxShadow: [
                 BoxShadow(
                     color: AppColors.black.withOpacity(.1),
@@ -432,7 +438,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10.sp),
                     border: Border.all(
-                        color: Get.theme.indicatorColor.withOpacity(.5))),
+                        color: context.theme.indicatorColor.withOpacity(.5))),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -461,7 +467,8 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                             width: 250.sp,
                             margin: EdgeInsets.symmetric(vertical: 10.sp),
                             height: 1.sp,
-                            color: Get.theme.indicatorColor.withOpacity(.5)),
+                            color:
+                                context.theme.indicatorColor.withOpacity(.5)),
                         Text(homeController.endLocation ?? "", maxLines: 1),
                       ],
                     ),
@@ -489,7 +496,8 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                         text: "Estimated price\n",
                         style: TextStyle(
                             fontSize: 12.sp,
-                            color: Get.theme.indicatorColor.withOpacity(.5))),
+                            color:
+                                context.theme.indicatorColor.withOpacity(.5))),
                     TextSpan(
                         text: "₹ ${homeController.amount ?? ""} ",
                         style:
@@ -513,7 +521,7 @@ class LoadingBottomSheet extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
       decoration: BoxDecoration(
-          color: Get.theme.primaryColor,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(10.sp),
             topRight: Radius.circular(10.sp),
@@ -540,7 +548,7 @@ class MakingPaymentBottomSheet extends StatelessWidget {
         Container(
           margin: EdgeInsets.only(top: 60.sp),
           decoration: BoxDecoration(
-              color: Get.theme.primaryColor,
+              color: context.theme.primaryColor,
               boxShadow: [
                 BoxShadow(
                     color: AppColors.black.withOpacity(.1),
@@ -575,7 +583,7 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w400,
-                    color: Get.theme.indicatorColor.withOpacity(.5)),
+                    color: context.theme.indicatorColor.withOpacity(.5)),
               ),
 
               Container(
@@ -632,7 +640,7 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                 Text(
                   "Grand total",
                   style: TextStyle(
-                      color: Get.theme.indicatorColor.withOpacity(.5),
+                      color: context.theme.indicatorColor.withOpacity(.5),
                       fontSize: 18.sp,
                       fontWeight: FontWeight.w700),
                 ),
@@ -814,7 +822,7 @@ class OrderConfirmPopUp extends StatelessWidget {
         padding: EdgeInsets.all(10.sp),
         margin: EdgeInsets.all(10.sp),
         decoration: BoxDecoration(
-          color: Get.theme.primaryColor,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.circular(10.sp),
         ),
         child: ListView(
@@ -875,7 +883,7 @@ class Recenter extends StatelessWidget {
               margin: EdgeInsets.all(10.sp),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Get.theme.primaryColor,
+                color: context.theme.primaryColor,
                 boxShadow: [
                   BoxShadow(
                       color: AppColors.black.withOpacity(.1),
@@ -945,7 +953,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-          color: Get.theme.primaryColor,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(10.sp),
             topRight: Radius.circular(10.sp),
@@ -1014,7 +1022,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
         decoration: BoxDecoration(
           color: homeController.selectedPaymentMethod.value == paymentOption
               ? AppColors.yellow230
-              : Get.theme.primaryColor,
+              : context.theme.primaryColor,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AppColors.grey155),
         ),

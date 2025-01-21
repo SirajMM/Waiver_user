@@ -117,8 +117,8 @@ class AppTextFormField extends StatelessWidget {
             errorText: (errorText ?? "").isEmpty ? null : errorText,
             filled: true,
             fillColor: (readOnly ?? false)
-                ? Get.theme.indicatorColor.withOpacity(.1)
-                : Get.theme.primaryColor,
+                ? context.theme.indicatorColor.withOpacity(.1)
+                : context.theme.primaryColor,
             border: border ??
                 OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
@@ -220,8 +220,8 @@ class AppDropDownFormField<T> extends StatelessWidget {
                     filled: true,
                     counterText: "",
                     fillColor: (readOnly ?? false)
-                        ? Get.theme.indicatorColor.withOpacity(.1)
-                        : Get.theme.primaryColor,
+                        ? context.theme.indicatorColor.withOpacity(.1)
+                        : context.theme.primaryColor,
                     border: OutlineInputBorder(
                         borderSide: BorderSide(
                             color: (readOnly ?? false)
