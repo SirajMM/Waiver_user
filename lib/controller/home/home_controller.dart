@@ -42,6 +42,7 @@ class HomeController extends GetxController implements GetxService {
     try {
       isLoading.value = true;
       await latestActiveRide();
+
       customIcon = BitmapDescriptor.fromBytes(
           await getBytesFromAsset(AppIcons.mapMarker, 100));
       loc.Location location = loc.Location();
@@ -60,7 +61,7 @@ class HomeController extends GetxController implements GetxService {
           headingAccuracy: 0.0,
         );
       });
-
+      isLoading.value = false;
       location.onLocationChanged.listen((newLoc) {
         if (passengerState.value == PassengerState.goingToDestination) {
           currentLocation = Position(

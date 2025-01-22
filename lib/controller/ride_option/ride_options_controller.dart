@@ -135,33 +135,59 @@ class RideOptionsController extends GetxController implements GetxService {
   Future<void> bookRide() async {
     try {
       final HomeController homeController = Get.find();
-      isContinueButtonLoading.value = true;
+      log('ride option ${homeController.selectedRideOption.value}');
+      if (homeController.selectedRideOption.value != null) {
+        isContinueButtonLoading.value = true;
 
-      Map<String, dynamic> body = {
-        "start_loc_long":
-            homeController.pickUpLocation?.longitude.value?.toStringAsFixed(6),
-        "start_loc_lat":
-            homeController.pickUpLocation?.latitude.value?.toStringAsFixed(6),
-        "end_loc_long": homeController.destinationLocation?.longitude.value
-            ?.toStringAsFixed(6),
-        "end_loc_lat": homeController.destinationLocation?.latitude.value
-            ?.toStringAsFixed(6),
-        "ride_type": selectedTripMode.value?.code,
-        "start_loc": homeController.pickUpLocation?.name.value,
-        "end_loc": homeController.destinationLocation?.name.value,
-        "booking_time": isSchedule
-            ? bookingTime?.changeDateFormat(format: "yyyy-MM-dd HH:mm:ss")
-            : DateTime.now().toIso8601String(),
-        "ride_option_id": homeController.selectedRideOption.value?.id,
-        "driver_type": homeController.selectedTripTypes.value?.typeCode,
-        "vehicle_id": selectedVehicle.value?.id,
-        "schedule": isSchedule ? 1 : 0,
-        "payment_type": paymentType
-      };
-      if (homeController.selectedTripTypes.value?.typeCode ==
-          DriverTypes.chauffeur) {
-        if (selectedVehicle.value == null) {
-          AppConstants.showToast(message: 'Please Select one vehicle');
+        Map<String, dynamic> body = {
+          "start_loc_long": homeController.pickUpLocation?.longitude.value
+              ?.toStringAsFixed(6),
+          "start_loc_lat":
+              homeController.pickUpLocation?.latitude.value?.toStringAsFixed(6),
+          "end_loc_long": homeController.destinationLocation?.longitude.value
+              ?.toStringAsFixed(6),
+          "end_loc_lat": homeController.destinationLocation?.latitude.value
+              ?.toStringAsFixed(6),
+          "ride_type": selectedTripMode.value?.code,
+          "start_loc": homeController.pickUpLocation?.name.value,
+          "end_loc": homeController.destinationLocation?.name.value,
+          "booking_time": isSchedule
+              ? bookingTime?.changeDateFormat(format: "yyyy-MM-dd HH:mm:ss")
+              : DateTime.now().toIso8601String(),
+          "ride_option_id": homeController.selectedRideOption.value?.id,
+          "driver_type": homeController.selectedTripTypes.value?.typeCode,
+          "vehicle_id": selectedVehicle.value?.id,
+          "schedule": isSchedule ? 1 : 0,
+          "payment_type": paymentType
+        };
+        if (homeController.selectedTripTypes.value?.typeCode ==
+            DriverTypes.chauffeur) {
+          if (selectedVehicle.value == null) {
+            AppConstants.showToast(message: 'Please Select one vehicle');
+          } else {
+            BookRideResponse response = await ApiServices.bookRide(body: body);
+            box.write(BoxKeys.rideId, response.data?.id);
+            if (response.status == 200) {
+              // PaymentSuccessModel paymentSetResponse =
+              //     await ApiServices.setPaymentType(body: {
+              //   "ride_id": response.data?.id,
+              //   "payment_type": paymentType
+              // });
+              clearSelectedFields();
+              Get.until((route) => route.settings.name == AppRoutes.home);
+              if (!isSchedule) {
+                Get.bottomSheet(OrderConfirmPopUp(),
+                    backgroundColor: Colors.transparent,
+                    isScrollControlled: true,
+                    isDismissible: false);
+              } else {
+                Get.bottomSheet(OrderConfirmPopUp(),
+                    backgroundColor: Colors.transparent,
+                    isScrollControlled: true,
+                    isDismissible: false);
+              }
+            }
+          }
         } else {
           BookRideResponse response = await ApiServices.bookRide(body: body);
           box.write(BoxKeys.rideId, response.data?.id);
@@ -171,39 +197,21 @@ class RideOptionsController extends GetxController implements GetxService {
             //   "ride_id": response.data?.id,
             //   "payment_type": paymentType
             // });
-            Get.until((route) => route.settings.name == AppRoutes.home);
+            clearSelectedFields();
+
+            Get.until((route) => route.settings.name == AppRoutes.getHome());
             if (!isSchedule) {
               Get.bottomSheet(OrderConfirmPopUp(),
                   backgroundColor: Colors.transparent,
                   isScrollControlled: true,
                   isDismissible: false);
             } else {
-              Get.bottomSheet(OrderConfirmPopUp(),
-                  backgroundColor: Colors.transparent,
-                  isScrollControlled: true,
-                  isDismissible: false);
+              AppConstants.showToast(message: "Trip has been scheduled");
             }
           }
         }
       } else {
-        BookRideResponse response = await ApiServices.bookRide(body: body);
-        box.write(BoxKeys.rideId, response.data?.id);
-        if (response.status == 200) {
-          // PaymentSuccessModel paymentSetResponse =
-          //     await ApiServices.setPaymentType(body: {
-          //   "ride_id": response.data?.id,
-          //   "payment_type": paymentType
-          // });
-          Get.until((route) => route.settings.name == AppRoutes.getHome());
-          if (!isSchedule) {
-            Get.bottomSheet(OrderConfirmPopUp(),
-                backgroundColor: Colors.transparent,
-                isScrollControlled: true,
-                isDismissible: false);
-          } else {
-            AppConstants.showToast(message: "Trip has been scheduled");
-          }
-        }
+        AppConstants.showToast(message: "Select ride option to continue");
       }
     } catch (error, stackTrace) {
       log('$error', error: error, stackTrace: stackTrace);
@@ -247,4 +255,12 @@ class RideOptionsController extends GetxController implements GetxService {
 
   TripType driver = TripType(
       text: "CAB", image: AppIcons.cabIcon, typeCode: DriverTypes.driver);
+
+  void clearSelectedFields() {
+    homeController.selectedTripTypes.value = null;
+    homeController.selectedRideOption.value = null;
+    selectedPaymentMethod.value = null;
+    selectedTripMode.value = null;
+    paymentType = null;
+  }
 }

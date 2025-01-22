@@ -44,7 +44,8 @@ class TripHelpController extends GetxController implements GetxService {
         });
         if (response.status == 200) {
           box.remove(BoxKeys.rideId);
-
+          selectedValue.value = null;
+          selectedId = null;
           Get.until((route) => route.settings.name == AppRoutes.getHome());
           homeController.passengerState.value == PassengerState.idle;
           if (Get.isBottomSheetOpen ?? false) {
@@ -52,6 +53,8 @@ class TripHelpController extends GetxController implements GetxService {
           }
           Get.defaultDialog(middleText: "This order has been cancelled");
         }
+      } else {
+        AppConstants.showToast(message: 'Select reason to cancel ride');
       }
     } catch (e) {
       AppConstants.showToast(message: 'Something went wrong');

@@ -29,20 +29,20 @@ class LeftMenu extends StatelessWidget {
         children: [
           SizedBox(height: 20.sp),
           Row(
-            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               BackArrow(onTap: () => Scaffold.of(context).closeDrawer()),
-              // GetBuilder<LeftMenuController>(
-              //   builder: (controller) {
-              //     return IconButton(
-              //         onPressed: () {
-              //           controller.changeDarkMode();
-              //         },
-              //         icon: Icon(
-              //           Get.isDarkMode ? Icons.sunny : Icons.dark_mode,
-              //         ));
-              //   },
-              // )
+              GetBuilder<LeftMenuController>(
+                builder: (controller) {
+                  return IconButton(
+                      onPressed: () {
+                        controller.changeDarkMode();
+                      },
+                      icon: Icon(
+                        Get.isDarkMode ? Icons.sunny : Icons.dark_mode,
+                      ));
+                },
+              )
             ],
           ),
           SizedBox(

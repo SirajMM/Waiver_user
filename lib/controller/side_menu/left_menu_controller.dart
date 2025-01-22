@@ -71,20 +71,20 @@ class LeftMenuController extends GetxController implements GetxService {
     final isDarkMode = box.read(BoxKeys.darkMode) == "1";
     log("is_dark_mode : $isDarkMode");
     if (isDarkMode) {
-      Get.changeTheme(AppTheme.lightTheme);
-    } else {
-      Get.changeTheme(AppTheme.darkTheme);
-    }
-
-    if (!isDarkMode) {
-      homeController.googleMapController!
-          .setMapStyle(await rootBundle.loadString(AppConstants.darkMapStyle));
-    } else {
       homeController.googleMapController!
           .setMapStyle(await rootBundle.loadString(AppConstants.lightMapStyle));
+      Get.changeTheme(AppTheme.lightTheme);
+      Get.changeThemeMode(ThemeMode.light);
+    } else {
+      homeController.googleMapController!
+          .setMapStyle(await rootBundle.loadString(AppConstants.darkMapStyle));
+      Get.changeTheme(AppTheme.darkTheme);
+      Get.changeThemeMode(ThemeMode.dark);
     }
-    box.write(BoxKeys.darkMode, isDarkMode ? "0" : "1");
 
+    box.write(BoxKeys.darkMode, isDarkMode ? "0" : "1");
+    //
+    // Get.forceAppUpdate();
     update();
   }
 }
