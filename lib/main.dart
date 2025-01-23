@@ -34,10 +34,12 @@ Future<void> main() async {
   );
 
   FirebaseMessaging.onMessage.listen((message) async {
+    log('awsome notification called');
     NotificationService.showNotification(notification: message);
   });
 
   FirebaseMessaging.onMessageOpenedApp.listen((message) {
+    log('awsome notification called');
     NotificationService.showNotification(notification: message);
   });
 

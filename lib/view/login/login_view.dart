@@ -57,10 +57,7 @@ class LoginScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CountrySelection(),
-                    Container(
-                      height: 1,
-                      color: AppColors.grey155,
-                    ),
+                    Container(height: 1, color: AppColors.grey155),
                     MobileNumberTextField(),
                   ],
                 ),
@@ -110,22 +107,22 @@ class MobileNumberTextField extends StatelessWidget {
         fillColor: context.theme.primaryColor,
         focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
-            borderSide: BorderSide(color: AppColors.white)),
+            borderSide: BorderSide(color: Colors.transparent)),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
-            borderSide: BorderSide(color: AppColors.white)),
+            borderSide: BorderSide(color: Colors.transparent)),
         errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
-            borderSide: BorderSide(color: AppColors.white)),
+            borderSide: BorderSide(color: Colors.transparent)),
         enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
-            borderSide: BorderSide(color: AppColors.white)),
+            borderSide: BorderSide(color: Colors.transparent)),
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
-            borderSide: BorderSide(color: AppColors.white)),
+            borderSide: BorderSide(color: Colors.transparent)),
         disabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
-            borderSide: BorderSide(color: AppColors.white)),
+            borderSide: BorderSide(color: Colors.transparent)),
       ),
     );
   }
@@ -169,22 +166,22 @@ class CountrySelection extends StatelessWidget {
             isDense: false,
             focusedErrorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10.sp),
-                borderSide: BorderSide(color: AppColors.white)),
+                borderSide: BorderSide(color: Colors.transparent)),
             border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10.sp),
-                borderSide: BorderSide(color: AppColors.white)),
+                borderSide: BorderSide(color: Colors.transparent)),
             errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10.sp),
-                borderSide: BorderSide(color: AppColors.white)),
+                borderSide: BorderSide(color: Colors.transparent)),
             enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10.sp),
-                borderSide: BorderSide(color: AppColors.white)),
+                borderSide: BorderSide(color: Colors.transparent)),
             focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10.sp),
-                borderSide: BorderSide(color: AppColors.white)),
+                borderSide: BorderSide(color: Colors.transparent)),
             disabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10.sp),
-                borderSide: BorderSide(color: AppColors.white)),
+                borderSide: BorderSide(color: Colors.transparent)),
           ),
           onChanged: (country) {
             loginController.selectedCountry = country;

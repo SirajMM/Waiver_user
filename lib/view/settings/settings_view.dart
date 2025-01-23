@@ -41,13 +41,13 @@ class SettingScreen extends StatelessWidget {
               setting: settingController.preferencesItem,
               onTap: () => Get.toNamed(AppRoutes.getPreferences()),
             ),
-            SizedBox(
-              height: 15.sp,
-            ),
-            SettingListingItem(
-              setting: settingController.logoutItem,
-              onTap: () => Get.bottomSheet(LogoutBottomSheet()),
-            ),
+            // SizedBox(
+            //   height: 15.sp,
+            // ),
+            // SettingListingItem(
+            //   setting: settingController.logoutItem,
+            //   onTap: () => Get.bottomSheet(LogoutBottomSheet()),
+            // ),
             SizedBox(
               height: 15.sp,
             ),
@@ -229,7 +229,7 @@ class DeleteAccountBottomSheet extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(24.sp),
       decoration: BoxDecoration(
-          color: AppColors.white,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(8.sp),
             topRight: Radius.circular(8.sp),
@@ -240,7 +240,7 @@ class DeleteAccountBottomSheet extends StatelessWidget {
           Text(
             "Delete Account ?",
             style: TextStyle(
-                color: AppColors.black,
+                color: context.theme.textTheme.titleLarge?.color,
                 fontWeight: FontWeight.w600,
                 fontSize: 20.sp),
             textAlign: TextAlign.center,

@@ -29,20 +29,20 @@ class LeftMenu extends StatelessWidget {
         children: [
           SizedBox(height: 20.sp),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               BackArrow(onTap: () => Scaffold.of(context).closeDrawer()),
-              GetBuilder<LeftMenuController>(
-                builder: (controller) {
-                  return IconButton(
-                      onPressed: () {
-                        controller.changeDarkMode();
-                      },
-                      icon: Icon(
-                        Get.isDarkMode ? Icons.sunny : Icons.dark_mode,
-                      ));
-                },
-              )
+              // GetBuilder<LeftMenuController>(
+              //   builder: (controller) {
+              //     return IconButton(
+              //         onPressed: () {
+              //           controller.changeDarkMode();
+              //         },
+              //         icon: Icon(
+              //           Get.isDarkMode ? Icons.sunny : Icons.dark_mode,
+              //         ));
+              //   },
+              // )
             ],
           ),
           SizedBox(
@@ -216,7 +216,7 @@ class LogoutBottomSheet extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(24.sp),
       decoration: BoxDecoration(
-          color: AppColors.white,
+          color: context.theme.primaryColor,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(8.sp),
             topRight: Radius.circular(8.sp),
@@ -227,7 +227,7 @@ class LogoutBottomSheet extends StatelessWidget {
           Text(
             "Log out ?",
             style: TextStyle(
-                color: AppColors.black,
+                color: context.theme.textTheme.titleLarge?.color,
                 fontWeight: FontWeight.w600,
                 fontSize: 20.sp),
             textAlign: TextAlign.center,

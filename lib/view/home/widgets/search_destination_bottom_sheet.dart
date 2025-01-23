@@ -43,8 +43,12 @@ class SearchDestination extends StatelessWidget {
                       borderSide: BorderSide(color: AppColors.grey93)),
                   placeHolder: "Search Destination",
                   prefixIcon: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 15.sp),
-                      child: SvgPicture.asset(AppIcons.searchIcon)),
+                    padding: EdgeInsets.symmetric(horizontal: 15.sp),
+                    child: SvgPicture.asset(
+                      AppIcons.searchIcon,
+                      color: AppColors.grey93,
+                    ),
+                  ),
                   controller: TextEditingController(),
                   header: ""),
               SizedBox(
