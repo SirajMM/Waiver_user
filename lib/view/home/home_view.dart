@@ -1034,6 +1034,10 @@ class PaymentOptionsListingContainer extends StatelessWidget {
               child: paymentOption.name == "Cash"
                   ? Icon(
                       Icons.currency_rupee,
+                      color: homeController.selectedPaymentMethod.value ==
+                              paymentOption
+                          ? Colors.black
+                          : null,
                     )
                   : Icon(
                       Icons.credit_card,
@@ -1045,7 +1049,9 @@ class PaymentOptionsListingContainer extends StatelessWidget {
               children: [
                 Text(
                   paymentOption.name ?? "",
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: context.theme.textTheme.bodyLarge?.color),
                 ),
                 Text(
                   paymentOption.subtext ?? "",
@@ -1054,10 +1060,6 @@ class PaymentOptionsListingContainer extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [],
-            )
           ],
         ),
       );

@@ -359,13 +359,15 @@ class PaymentOptionsListingContainer extends StatelessWidget {
           children: [
             SizedBox(
               width: 43.sp,
-              child: paymentOption.name == "Cash"
-                  ? Icon(
-                      Icons.currency_rupee,
-                    )
-                  : Icon(
-                      Icons.credit_card,
-                    ),
+              child: Icon(
+                paymentOption.name == "Cash"
+                    ? Icons.currency_rupee
+                    : Icons.credit_card,
+                color: rideOptionsController.selectedPaymentMethod.value ==
+                        paymentOption
+                    ? Colors.black
+                    : null,
+              ),
             ),
             const SizedBox(width: 13),
             Column(
@@ -373,19 +375,27 @@ class PaymentOptionsListingContainer extends StatelessWidget {
               children: [
                 Text(
                   paymentOption.name ?? "",
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: rideOptionsController.selectedPaymentMethod.value ==
+                            paymentOption
+                        ? Colors.black
+                        : null,
+                  ),
                 ),
                 Text(
                   paymentOption.subtext ?? "",
-                  style: const TextStyle(fontSize: 12),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: rideOptionsController.selectedPaymentMethod.value ==
+                            paymentOption
+                        ? Colors.black
+                        : null,
+                  ),
                 )
               ],
             ),
             const Spacer(),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [],
-            )
           ],
         ),
       );

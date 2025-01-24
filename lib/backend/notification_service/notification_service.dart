@@ -1,13 +1,14 @@
-import 'dart:developer';
+import 'dart:math' as math;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/model/home/home_model.dart';
-import 'package:waiver_user/controller/home/home_controller.dart';
+import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
+import 'package:waiver_user/view/home/home_view.dart';
 
 class NotificationService {
   static Future<void> onInit() async {
@@ -57,8 +58,9 @@ class NotificationService {
 
   static Future<void> showNotification(
       {required RemoteMessage notification}) async {
-    HomeController homeController = Get.find();
-    log("notification.data");
+    _showNotification(notification: notification);
+    // HomeController homeController = Get.find();
+    // log("notification.data");
     print(notification.data);
     OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
     box.write(BoxKeys.paymentType, data.paymentType);
@@ -102,5 +104,20 @@ class NotificationService {
       //     middleText:
       //     "Your driver has decided to cancel or end trip, Please contact customer support if necessary");
     }
+  }
+
+  static Future<void> _showNotification(
+      {required RemoteMessage notification}) async {
+    AwesomeNotifications().createNotification(
+      content: NotificationContent(
+          notificationLayout: NotificationLayout.BigPicture,
+          icon: "assets/icons/app_icon.png",
+          id: math.Random().nextInt(100000000),
+          backgroundColor: AppColors.white,
+          channelKey: "basic_notification_channel",
+          title: notification.notification?.title ?? "",
+          body: notification.notification?.body ?? "",
+          autoDismissible: true),
+    );
   }
 }
