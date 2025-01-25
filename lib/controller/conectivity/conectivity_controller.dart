@@ -68,15 +68,15 @@ class NetworkController extends GetxService {
 
   Future<bool> _isPoorConnection() async {
     try {
-      final stopwatch = Stopwatch()..start();
-      final result = await InternetAddress.lookup('google.com');
-      stopwatch.stop();
+      List<InternetAddress> result = await InternetAddress.lookup('google.com');
+
       if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        return stopwatch.elapsedMilliseconds > 800;
+        return false;
       }
     } catch (e) {
       return true;
     }
+
     return true;
   }
 }

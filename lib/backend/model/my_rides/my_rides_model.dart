@@ -134,7 +134,7 @@ class Result {
         rideStatus: json["ride_status"],
         rideType: json["ride_type"],
         driverProfileImage: json["driver_profile_image"],
-        amount: json["amount"],
+        amount: json["amount"].toString(),
         isPaid: json["is_paid"],
         paidTime: json["paid_time"],
         created: json["created"],

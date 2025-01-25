@@ -4,11 +4,11 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/model/home/home_model.dart';
+import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
-import 'package:waiver_user/view/home/home_view.dart';
 
 class NotificationService {
   static Future<void> onInit() async {
@@ -59,7 +59,7 @@ class NotificationService {
   static Future<void> showNotification(
       {required RemoteMessage notification}) async {
     _showNotification(notification: notification);
-    // HomeController homeController = Get.find();
+    HomeController homeController = Get.find();
     // log("notification.data");
     print(notification.data);
     OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);

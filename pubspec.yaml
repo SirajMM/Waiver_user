@@ -33,6 +33,7 @@ dependencies:
   bottom_picker: ^2.9.0
   location: ^7.0.1
   connectivity_plus: ^6.1.1
+  logger:
 
 
 dev_dependencies:
