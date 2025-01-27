@@ -15,7 +15,6 @@ class LocationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final SplashController splashController = Get.find();
     return Scaffold(
-        appBar: CustomAppBar(title: ''),
         bottomSheet: Container(
             margin: EdgeInsets.fromLTRB(15.sp, 0, 15.sp, 30.sp),
             height: 52.sp,
@@ -23,38 +22,30 @@ class LocationScreen extends StatelessWidget {
               text: "Allow Permission",
               onTap: () => splashController.requestLocPermission(),
             )),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(15, 25, 15, 0),
+        body: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SvgPicture.asset(AppIcons.getLocationIcon),
-            SizedBox(
-              height: 28.sp,
+            SizedBox(height: 28.sp),
+            Text(
+              "Location not enabled",
+              style: TextStyle(
+                  color: AppColors.black,
+                  height: 1,
+                  fontSize: 24.sp,
+                  fontWeight: FontWeight.w600),
             ),
-            Center(
+            SizedBox(height: 16.sp),
+            Padding(
+              padding: EdgeInsets.only(left: 37.sp, right: 37.sp),
               child: Text(
-                "Location not enabled",
+                "Share location permission helps us improve your ride booking and pickup experience",
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: AppColors.black,
+                    color: AppColors.grey93,
+                    fontSize: 16.sp,
                     height: 1,
-                    fontSize: 24.sp,
-                    fontWeight: FontWeight.w600),
-              ),
-            ),
-            SizedBox(
-              height: 16.sp,
-            ),
-            Center(
-              child: Padding(
-                padding: EdgeInsets.only(left: 37.sp, right: 37.sp),
-                child: Text(
-                  "Share location permission helps us improve your ride booking and pickup experience",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: AppColors.grey93,
-                      fontSize: 16.sp,
-                      height: 1,
-                      fontWeight: FontWeight.w200),
-                ),
+                    fontWeight: FontWeight.w200),
               ),
             ),
           ],

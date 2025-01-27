@@ -14,22 +14,27 @@ class SplashController extends GetxController implements GetxService {
 
     await Future.delayed(Duration(seconds: 3));
 
-    String? token = box.read(BoxKeys.token);
+    final token = box.read(BoxKeys.token);
     log('Token: ${token ?? "No Token"}');
 
-    if ((token ?? "").isEmpty) {
-      Get.offAllNamed(AppRoutes.getSignInRoute());
-      return;
-    }
+    final (permissionGranted, serviceEnabled) = await (
+      location.hasPermission(),
+      location.serviceEnabled(),
+    ).wait;
 
-    final permissionGranted = await location.hasPermission();
-    final serviceEnabled = await location.serviceEnabled();
     log('Permission: $permissionGranted, Service Enabled: $serviceEnabled');
 
-    if (permissionGranted != PermissionStatus.granted || !serviceEnabled) {
-      Get.offNamed(AppRoutes.getLocation());
-    } else {
-      Get.offAllNamed(AppRoutes.getHome());
+    final route =
+        (permissionGranted != PermissionStatus.granted || !serviceEnabled)
+            ? AppRoutes.getLocation()
+            : (token?.isEmpty ?? true)
+                ? AppRoutes.getSignInRoute()
+                : AppRoutes.getHome();
+
+    final currentRoute = Get.currentRoute;
+    if (currentRoute != route) {
+      log('Navigating to: $route');
+      Get.offAllNamed(route);
     }
   }
 

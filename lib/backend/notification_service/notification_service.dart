@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:math' as math;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
@@ -59,8 +60,8 @@ class NotificationService {
   static Future<void> showNotification(
       {required RemoteMessage notification}) async {
     _showNotification(notification: notification);
-    HomeController homeController = Get.find();
-    // log("notification.data");
+    HomeController homeController = Get.put(HomeController(parser: Get.find()));
+    log("notification.data");
     print(notification.data);
     OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
     box.write(BoxKeys.paymentType, data.paymentType);
@@ -111,7 +112,7 @@ class NotificationService {
     AwesomeNotifications().createNotification(
       content: NotificationContent(
           notificationLayout: NotificationLayout.BigPicture,
-          icon: "assets/icons/app_icon.png",
+          // icon: "assets/icons/app_icon.png",
           id: math.Random().nextInt(100000000),
           backgroundColor: AppColors.white,
           channelKey: "basic_notification_channel",
