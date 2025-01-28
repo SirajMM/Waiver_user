@@ -22,7 +22,7 @@ class MyRidesController extends GetxController {
     scrollController.addListener(() {
       if (scrollController.position.maxScrollExtent ==
           scrollController.position.pixels) {
-        getRides();
+        getRides(disableLoader: true);
       }
     });
     //   isError.value = false;
@@ -37,7 +37,8 @@ class MyRidesController extends GetxController {
 
   int total = 0;
   int pageCount = 0;
-  getRides() async {
+  Future<void> getRides({bool disableLoader = false}) async {
+    if (!disableLoader) isLoading.value = true;
     GetRidesResponseModel response = await ApiServices.getRides(
         queryParameter: {"count": pageCount.toString()});
     if (response.status == 200) {
@@ -47,9 +48,10 @@ class MyRidesController extends GetxController {
     } else {
       isError.value = true;
     }
+    if (!disableLoader) isLoading.value = false;
   }
 
-  addFavorite(String driverId) async {
+  Future<void> addFavorite(String driverId) async {
     try {
       isLoading.value = true;
       isError.value = false;
@@ -68,7 +70,7 @@ class MyRidesController extends GetxController {
     }
   }
 
-  removeFavorite(String driverId) async {
+  Future<void> removeFavorite(String driverId) async {
     try {
       isLoading.value = true;
       isError.value = false;

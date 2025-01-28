@@ -11,6 +11,7 @@ import 'package:waiver_user/core/widgets/app_network_image.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/helper/router.dart';
+import 'package:waiver_user/view/empty_page/empty_page.dart';
 import 'package:waiver_user/view/error_page/error_page.dart';
 
 class UserHelpScreen extends StatelessWidget {
@@ -25,14 +26,18 @@ class UserHelpScreen extends StatelessWidget {
               ? LoadingBarsAnimation()
               : controller.isError.value
                   ? ErrorPage()
-                  : ListView(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 15.sp, vertical: 25.sp),
-                      children: controller.helpCategories
-                          .map((helpCategory) =>
-                              HelpListingItem(helpCategory: helpCategory))
-                          .toList(),
-                    );
+                  : controller.helpCategories.isNotEmpty
+                      ? ListView(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 15.sp, vertical: 25.sp),
+                          children: controller.helpCategories
+                              .map((helpCategory) =>
+                                  HelpListingItem(helpCategory: helpCategory))
+                              .toList(),
+                        )
+                      : EmptyPage(
+                          text: "No data found",
+                        );
         }));
   }
 }

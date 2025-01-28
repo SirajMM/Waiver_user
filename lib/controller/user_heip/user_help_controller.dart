@@ -22,11 +22,10 @@ class HelpController extends GetxController {
 
   RxBool isLoading = false.obs;
   RxBool isError = false.obs;
+  List<HelpCategory> helpCategories = <HelpCategory>[];
   Future<void> getHelpCategories() async {
     GetHelpCategoriesResponseModel response =
         await ApiServices.getHelpCategories();
     helpCategories = response.data ?? [];
   }
-
-  List<HelpCategory> helpCategories = <HelpCategory>[];
 }

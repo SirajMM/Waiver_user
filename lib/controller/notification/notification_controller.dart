@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
@@ -37,7 +39,12 @@ class NotificationController extends GetxController {
   Future<void> getNotifications() async {
     GetNotificationsResponseModel response =
         await ApiServices.getNotifications();
-    notification.addAll(response.data?.results ?? []);
+    if (response.data?.results != null) {
+      for (var data in response.data!.results!) {
+        notification.add(data);
+      }
+    }
+
     isListCompeted.value = response.data?.next ?? false;
   }
 }

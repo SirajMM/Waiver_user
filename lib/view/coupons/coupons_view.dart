@@ -5,6 +5,9 @@ import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/coupons/coupons_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
+import 'package:waiver_user/core/widgets/loading_animation.dart';
+import 'package:waiver_user/view/empty_page/empty_page.dart';
+import 'package:waiver_user/view/error_page/error_page.dart';
 
 import '../../backend/model/coupons/coupons_model.dart';
 
@@ -17,19 +20,27 @@ class CouponsScreen extends StatelessWidget {
         appBar: CustomAppBar(title: "Coupons"),
         body: GetX<CouponsController>(
           builder: (controller) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: controller.couponData
-                  .map((element) => CouponWidget(item: element))
-                  .toList(),
-            );
+            return controller.isLoading.value
+                ? const LoadingBarsAnimation()
+                : controller.isError.value
+                    ? ErrorPage()
+                    : controller.couponData.isNotEmpty
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: controller.couponData
+                                .map((element) => CouponWidget(item: element))
+                                .toList(),
+                          )
+                        : EmptyPage(
+                            text: "No coupons found",
+                          );
           },
         ));
   }
 }
 
 class CouponWidget extends StatelessWidget {
-  CouponData item;
+  final CouponData item;
 
   CouponWidget({super.key, required this.item});
 

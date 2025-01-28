@@ -28,7 +28,7 @@ class MyRidesScreen extends StatelessWidget {
             return const ErrorPage();
           } else if (controller.ridesData.isEmpty) {
             return EmptyPage(
-              text: "No Faq found for this session",
+              text: "Empty rides",
             );
           } else {
             return ListView(
@@ -186,7 +186,8 @@ class MyRideWidget extends StatelessWidget {
                 height: 30.sp,
                 width: 30.sp,
                 decoration: BoxDecoration(
-                    color: AppColors.black, shape: BoxShape.circle),
+                    color: context.theme.indicatorColor,
+                    shape: BoxShape.circle),
                 child: Center(
                   child: Icon(
                     Icons.access_time_filled_outlined,
@@ -208,7 +209,8 @@ class MyRideWidget extends StatelessWidget {
                 height: 30.sp,
                 width: 30.sp,
                 decoration: BoxDecoration(
-                    color: AppColors.black, shape: BoxShape.circle),
+                    color: context.theme.indicatorColor,
+                    shape: BoxShape.circle),
                 child: Icon(
                   Icons.account_balance_wallet_rounded,
                   size: 20,
