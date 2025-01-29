@@ -70,7 +70,8 @@ class MyRideWidget extends StatelessWidget {
         DateFormat('d MMM yyyy \'at\' h:mma').format(dateTime);
     return Container(
       decoration: BoxDecoration(
-          color: context.theme.indicatorColor.withOpacity(.5),
+          // color: context.theme.indicatorColor.withOpacity(.5),
+          color: context.theme.cardColor,
           borderRadius: BorderRadius.circular(15)),
       margin: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 10.sp),
       padding: EdgeInsets.all(16.sp),

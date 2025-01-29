@@ -23,6 +23,7 @@ import 'package:waiver_user/backend/parser/user_heip/user_help_parser.dart';
 import 'package:waiver_user/backend/parser/vehicles/vehicles_parser.dart';
 
 import '../backend/parser/booking/booking_parser.dart';
+import '../backend/parser/favourite/favourite_parser.dart';
 
 class MainBinding extends Bindings {
   @override
@@ -50,5 +51,6 @@ class MainBinding extends Bindings {
     Get.lazyPut(() => HelpParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => TripStartParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => MyRidesParser(apiService: Get.find()), fenix: true);
+    Get.lazyPut(() => FavouritesParser(apiService: Get.find()), fenix: true);
   }
 }

@@ -18,7 +18,7 @@ import 'helper/init.dart';
 import 'helper/router.dart';
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await GetStorage.init();
+  // await GetStorage.init();
   NotificationService.showNotification(notification: message);
   log("Handling a background message: ${message.messageId}");
 }

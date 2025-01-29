@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:waiver_user/backend/api/endpoints/urls.dart';
 import 'package:waiver_user/backend/model/booking/booking_model.dart';
 import 'package:waiver_user/backend/model/coupons/coupons_model.dart';
+import 'package:waiver_user/backend/model/favourite/favourites_model.dart';
 import 'package:waiver_user/backend/model/home/home_model.dart';
 import 'package:waiver_user/backend/model/log_in/login_model.dart';
 import 'package:waiver_user/backend/model/my_rides/my_rides_model.dart';
@@ -26,6 +27,7 @@ import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/helper/logger.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
+import 'package:waiver_user/view/subscription/subscription_model.dart';
 
 class ApiServices extends GetxService {
   final String appBaseUrl;
@@ -340,45 +342,43 @@ class ApiServices extends GetxService {
     }
   }
 
-  // static Future<GetFavoriteDriversResponseModel> getFavoriteDrivers() async {
-  //   http.Response response = await Interceptor().get(
-  //     Uri.https(
-  //       AppUrls.base,
-  //       AppUrls.favoriteDrivers,
-  //     ),
-  //     headers: {
-  //       'Content-Type': 'application/x-www-form-urlencoded',
-  //       "Authorization": getToken()
-  //     },
-  //   );
-  //
-  //
-  //   if (response.statusCode == 200) {
-  //     return getFavoriteDriversResponseModelFromJson(response.body);
-  //   } else {
-  //     throw Exception(response.body);
-  //   }
-  // }
-  //
-  // static Future<SubscriptionTypes> getSubscriptionsTypes() async {
-  //   http.Response response = await Interceptor().get(
-  //     Uri.https(
-  //       AppUrls.base,
-  //       AppUrls.subscriptionTypes,
-  //     ),
-  //     headers: {
-  //       'Content-Type': 'application/x-www-form-urlencoded',
-  //       "Authorization": getToken()
-  //     },
-  //   );
-  //
-  //
-  //   if (response.statusCode == 200) {
-  //     return subscriptionTypesFromJson(response.body);
-  //   } else {
-  //     throw Exception(response.body);
-  //   }
-  // }
+  static Future<GetFavoriteDriversResponseModel> getFavoriteDrivers() async {
+    http.Response response = await Interceptor().get(
+      Uri.https(
+        AppUrls.base,
+        AppUrls.favoriteDrivers,
+      ),
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return getFavoriteDriversResponseModelFromJson(response.body);
+    } else {
+      throw Exception(response.body);
+    }
+  }
+
+  static Future<SubscriptionTypes> getSubscriptionsTypes() async {
+    http.Response response = await Interceptor().get(
+      Uri.https(
+        AppUrls.base,
+        AppUrls.subscriptionTypes,
+      ),
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return subscriptionTypesFromJson(response.body);
+    } else {
+      throw Exception(response.body);
+    }
+  }
 
   static Future<RideDetailsResponseModel> getRideDetails(
       {required Map<String, String> queryParameter}) async {

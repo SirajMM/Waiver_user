@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:waiver_user/assets/images.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
+import 'package:waiver_user/helper/router.dart';
 
 class ErrorPage extends StatelessWidget {
   const ErrorPage({Key? key}) : super(key: key);
@@ -19,10 +21,7 @@ class ErrorPage extends StatelessWidget {
           // Image.asset(AppImages.error),
           GestureDetector(
               onTap: () {
-                // Get.offAndToNamed(
-                //     box.read(GetStorageConstants.userType) == UserType.sales
-                //         ? AppRoutes.salesManHomePage
-                //         : AppRoutes.approverHomePage);
+                Get.offAllNamed(AppRoutes.getHome());
               },
               child: const GreenButton(text: "BACK TO HOME"))
         ],

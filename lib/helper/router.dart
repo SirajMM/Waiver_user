@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/binding/booking/booking_binding.dart';
 import 'package:waiver_user/backend/binding/coupons/coupons_binding.dart';
+import 'package:waiver_user/backend/binding/favourite/favourite_binding.dart';
 import 'package:waiver_user/backend/binding/home/home_binding.dart';
 import 'package:waiver_user/backend/binding/log_in/login_binding.dart';
 import 'package:waiver_user/backend/binding/my_rides/my_rides_binding.dart';
@@ -21,6 +22,7 @@ import 'package:waiver_user/backend/binding/user_heip/user_heip_binding.dart';
 import 'package:waiver_user/backend/binding/vehicles/vehicles_binding.dart';
 import 'package:waiver_user/controller/trip_details/trip_details_controller.dart';
 import 'package:waiver_user/view/booking/booking_view.dart';
+import 'package:waiver_user/view/favourites/favourites_view.dart';
 import 'package:waiver_user/view/location/location_view.dart';
 import 'package:waiver_user/view/login/login_view.dart';
 import 'package:waiver_user/view/my_rides/my_rides_view.dart';
@@ -180,10 +182,10 @@ class AppRoutes {
         name: AppRoutes.profile,
         page: () => const ProfileScreen(),
         binding: ProfileBinding()),
-    // GetPage(
-    //     name: AppRoutes.favourites,
-    //     page: () => const FavouritesScreen(),
-    //     binding: FavouritesControllerBinding()),
+    GetPage(
+        name: AppRoutes.favourites,
+        page: () => const FavouritesScreen(),
+        binding: FavouritesBinding()),
     GetPage(
         name: AppRoutes.vehicles,
         page: () => const VehiclesScreen(),
