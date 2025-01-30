@@ -238,6 +238,7 @@ class RideOptionsController extends GetxController implements GetxService {
           "driver_type": homeController.selectedTripTypes.value?.typeCode,
         });
         homeController.rideOptions = response.data ?? [];
+        log(homeController.rideOptions.toString());
         Get.bottomSheet(ConfirmBookingBottomSheet(), isScrollControlled: true);
       } finally {
         isRideOptionsLoading.value = false;

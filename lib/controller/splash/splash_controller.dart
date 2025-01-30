@@ -51,7 +51,11 @@ class SplashController extends GetxController implements GetxService {
     }
 
     if (permissionGranted == PermissionStatus.granted) {
-      Get.offAllNamed(AppRoutes.getHome());
+      final token = box.read(BoxKeys.token);
+      final route = (token?.isEmpty ?? true)
+          ? AppRoutes.getSignInRoute()
+          : AppRoutes.getHome();
+      Get.offAllNamed(route);
     }
   }
 }

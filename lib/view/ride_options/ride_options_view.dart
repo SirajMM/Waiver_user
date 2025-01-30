@@ -731,9 +731,7 @@ class SchedulePopUp extends StatelessWidget {
             rideOptionsController.bookRide();
           }
         },
-        onCloseButtonPressed: () {
-          print('Picker closed');
-        },
+        onCloseButtonPressed: Get.back,
 
         minDateTime: DateTime.now(),
         maxDateTime: DateTime.now().add(Duration(days: 2)),
