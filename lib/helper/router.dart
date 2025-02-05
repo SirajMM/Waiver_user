@@ -149,7 +149,8 @@ class AppRoutes {
     GetPage(
         name: AppRoutes.selectLocations,
         page: () => const PlanRideScreen(),
-        binding: PlanRideBinding()),
+        binding: PlanRideBinding(),
+        transition: Transition.downToUp),
     GetPage(
         name: AppRoutes.rideOptions,
         page: () => const RideOptionsScreen(),

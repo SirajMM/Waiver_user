@@ -37,7 +37,9 @@ class SearchDestination extends StatelessWidget {
             children: [
               AppTextFormField(
                   readOnly: true,
-                  onTap: () => Get.toNamed(AppRoutes.getSelectLocations()),
+                  onTap: () => Get.toNamed(
+                        AppRoutes.getSelectLocations(),
+                      ),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(5.sp),
                       borderSide: BorderSide(color: AppColors.grey93)),

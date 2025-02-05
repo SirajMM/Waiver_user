@@ -7,9 +7,7 @@ import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 
 class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const HomePageAppBar({
-    super.key,
-  });
+  const HomePageAppBar({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +33,11 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
                     offset: const Offset(0, 0),
                     blurRadius: 1)
               ]),
-          child: GestureDetector(
-            child: IconButton(
-              onPressed: () => Scaffold.of(context).openDrawer(),
-              icon: SvgPicture.asset(
-                AppIcons.menu,
-                color: context.theme.indicatorColor,
-              ),
+          child: IconButton(
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            icon: SvgPicture.asset(
+              AppIcons.menu,
+              color: context.theme.indicatorColor,
             ),
           )),
       centerTitle: true,
