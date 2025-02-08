@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:location/location.dart' as loc;
+
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:waiver_user/assets/icons.dart';
@@ -45,37 +45,13 @@ class HomeController extends GetxController implements GetxService {
 
       customIcon = BitmapDescriptor.fromBytes(
           await getBytesFromAsset(AppIcons.mapMarker, 100));
-      loc.Location location = loc.Location();
 
-      await location.getLocation().then((location) {
-        currentLocation = Position(
-          latitude: location.latitude ?? 0.0, // Default to 0.0 if null
-          longitude: location.longitude ?? 0.0, // Default to 0.0 if null
-          timestamp: DateTime.now(), // Set current timestamp
-          accuracy: location.accuracy ?? 0.0,
-          altitude: location.altitude ?? 0.0,
-          heading: location.heading ?? 0.0,
-          speed: location.speed ?? 0.0,
-          speedAccuracy: location.speedAccuracy ?? 0.0,
-          altitudeAccuracy: 0.0,
-          headingAccuracy: 0.0,
-        );
-      });
+      currentLocation = await Geolocator.getCurrentPosition();
+
       isLoading.value = false;
-      location.onLocationChanged.listen((newLoc) {
+      Geolocator.getPositionStream().listen((position) {
         if (passengerState.value == PassengerState.goingToDestination) {
-          currentLocation = Position(
-            latitude: newLoc.latitude ?? 0.0, // Default to 0.0 if null
-            longitude: newLoc.longitude ?? 0.0, // Default to 0.0 if null
-            timestamp: DateTime.now(), // Set current timestamp
-            accuracy: newLoc.accuracy ?? 0.0,
-            altitude: newLoc.altitude ?? 0.0,
-            heading: newLoc.heading ?? 0.0,
-            speed: newLoc.speed ?? 0.0,
-            speedAccuracy: newLoc.speedAccuracy ?? 0.0,
-            altitudeAccuracy: 0.0,
-            headingAccuracy: 0.0,
-          );
+          currentLocation = position;
 
           pickUpLocation?.longitude.value = currentLocation!.longitude;
           pickUpLocation?.latitude.value = currentLocation!.latitude;
@@ -84,8 +60,7 @@ class HomeController extends GetxController implements GetxService {
               CameraUpdate.newCameraPosition(
                 CameraPosition(
                   zoom: cameraZoom.value,
-                  target:
-                      LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
+                  target: LatLng(position.latitude, position.longitude),
                 ),
               ),
             );
@@ -119,8 +94,8 @@ class HomeController extends GetxController implements GetxService {
 
   @override
   void dispose() {
-    super.dispose();
     razorpay.clear();
+    super.dispose();
   }
 
   RxString paymentType = "".obs;
@@ -473,31 +448,6 @@ class HomeController extends GetxController implements GetxService {
     } catch (error, stackTrace) {
       log('latestActiveRide catch <<<<>>>>>> $error',
           error: error, stackTrace: stackTrace);
-    }
-  }
-
-  Future<void> _initializeCurrentLocation(loc.Location location) async {
-    try {
-      loc.PermissionStatus permissionGranted;
-
-      do {
-        permissionGranted = await location.hasPermission();
-        if (permissionGranted == loc.PermissionStatus.denied ||
-            permissionGranted == loc.PermissionStatus.deniedForever) {
-          permissionGranted = await location.requestPermission();
-
-          // if (permissionGranted == loc.PermissionStatus.deniedForever) {
-          //
-          // }
-        }
-      } while (permissionGranted != loc.PermissionStatus.granted);
-
-      // Get the current location
-      final locData = await location.getLocation();
-      // currentLocation = _createPositionFromLocation(locData);
-    } catch (e) {
-      AppConstants.showToast(message: 'Error initializing location: $e');
-      rethrow;
     }
   }
 

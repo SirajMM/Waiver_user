@@ -1,4 +1,5 @@
 class WebSocketUrl {
+  // static String base = "wss://api.waiverapp.in";
   static String base = "wss://api.waiverapp.in";
   static String liveLocation = "/ws/live-location/?";
 }

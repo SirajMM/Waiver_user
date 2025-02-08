@@ -2,17 +2,21 @@ import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:location/location.dart';
+import 'package:permission_handler/permission_handler.dart' as ph;
 
 class NetworkController extends GetxService {
   final Connectivity _connectivity = Connectivity();
   @override
   void onInit() {
     _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
+    Geolocator.getServiceStatusStream().listen(_requestPermission);
     super.onInit();
   }
 
-  void _updateConnectionStatus(
+  Future<void> _updateConnectionStatus(
       List<ConnectivityResult> connectivityResult) async {
     if (connectivityResult.contains(ConnectivityResult.none)) {
       Get.closeAllSnackbars();
@@ -78,5 +82,12 @@ class NetworkController extends GetxService {
     }
 
     return true;
+  }
+
+  Future<void> _requestPermission(ServiceStatus status) async {
+    if (status == ServiceStatus.disabled) {
+      bool isEnabled = await Location().requestService();
+      if (!isEnabled) _requestPermission(status);
+    }
   }
 }

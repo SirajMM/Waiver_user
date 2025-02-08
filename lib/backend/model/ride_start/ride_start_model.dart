@@ -84,6 +84,6 @@ class RidePaymentData {
         "total": total,
         "ride": ride,
         "razorpay_order_id": razorpayOrderId,
-    "payment_type":paymentType
+        "payment_type": paymentType
       };
 }

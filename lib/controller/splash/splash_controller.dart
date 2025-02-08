@@ -1,25 +1,26 @@
 import 'dart:developer';
 
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:location/location.dart';
+
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
 
 class SplashController extends GetxController implements GetxService {
-  Location location = new Location();
   @override
   void onInit() async {
     super.onInit();
 
-    await Future.delayed(Duration(seconds: 3));
+    await Future.delayed(Duration(seconds: 2));
 
     final token = box.read(BoxKeys.token);
     log('Token: ${token ?? "No Token"}');
 
     final (permissionGranted, serviceEnabled) = await (
-      location.hasPermission(),
-      location.serviceEnabled(),
+      Location().hasPermission(),
+      Location().serviceEnabled(),
     ).wait;
 
     log('Permission: $permissionGranted, Service Enabled: $serviceEnabled');
@@ -39,15 +40,15 @@ class SplashController extends GetxController implements GetxService {
   }
 
   Future<void> requestLocPermission() async {
-    if (!await location.serviceEnabled()) {
-      if (!await location.requestService()) {
+    if (!await Location().serviceEnabled()) {
+      if (!await Location().requestService()) {
         return;
       }
     }
 
-    var permissionGranted = await location.hasPermission();
+    var permissionGranted = await Location().hasPermission();
     if (permissionGranted == PermissionStatus.denied) {
-      permissionGranted = await location.requestPermission();
+      permissionGranted = await Location().requestPermission();
     }
 
     if (permissionGranted == PermissionStatus.granted) {
