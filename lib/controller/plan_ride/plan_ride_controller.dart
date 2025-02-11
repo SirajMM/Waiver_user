@@ -25,7 +25,7 @@ class PlanRideController extends GetxController {
   RxList<Prediction> placesList = <Prediction>[].obs;
   bool isDestinationSelected = false;
 
-  selectLocation({required Prediction location}) async {
+  Future<void> selectLocation({required Prediction location}) async {
     var selectedLocation =
         await locationFromAddress(location.description ?? "");
     if (isDestinationSelected) {
@@ -56,13 +56,25 @@ class PlanRideController extends GetxController {
     }
   }
 
-  getSuggestion({required String location}) async {
-    GetPredictionsResponseModel response =
-        await ApiServices.getSuggestion(queryParameters: {
+  Future<void> getSuggestion(
+      {required String location, bool isKeralaOnly = false}) async {
+    Map<String, String> queryParams = {
       "input": location,
       "key": GoogleMapApiKeys.apiKey,
-      "sessiontoken": DateTime.now().toIso8601String()
-    });
+      "components": "country:IND",
+      "sessiontoken": DateTime.now().toIso8601String(),
+    };
+
+    if (isKeralaOnly) {
+      queryParams.addAll({
+        "location": "10.8505,76.2711",
+        "radius": "200000",
+        "strictbounds": "true"
+      });
+    }
+
+    GetPredictionsResponseModel response =
+        await ApiServices.getSuggestion(queryParameters: queryParams);
     placesList.value = response.predictions ?? [];
   }
 }

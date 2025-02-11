@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:geolocator/geolocator.dart';
+
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -18,7 +18,7 @@ import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
-
+import 'package:location/location.dart' as loc;
 import '../../backend/model/home/home_model.dart';
 import '../../backend/model/ride_option/ride_options_model.dart';
 import '../../backend/model/ride_start/ride_start_model.dart';
@@ -28,7 +28,7 @@ class HomeController extends GetxController implements GetxService {
   final HomeParser parser;
   HomeController({required this.parser});
 
-  Position? currentLocation;
+  loc.LocationData? currentLocation;
   late Razorpay razorpay;
 
   @override
@@ -38,21 +38,26 @@ class HomeController extends GetxController implements GetxService {
     razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, handlePaymentSuccess);
     razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, handlePaymentError);
     razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handlePaymentExternalWallet);
-
+    loc.Location location = loc.Location();
     try {
       isLoading.value = true;
-      await latestActiveRide();
 
-      customIcon = BitmapDescriptor.fromBytes(
-          await getBytesFromAsset(AppIcons.mapMarker, 100));
+      final results = await Future.wait([
+        latestActiveRide(),
+        getBytesFromAsset(AppIcons.mapMarker, 100),
+        location.getLocation(),
+        getBytesFromAsset(AppIcons.destinationMapMarker, 100),
+      ]);
 
-      currentLocation = await Geolocator.getCurrentPosition();
+      customIcon = BitmapDescriptor.fromBytes(results[1] as Uint8List);
+      currentLocation = results[2] as loc.LocationData;
+      destinationPositionIcon =
+          BitmapDescriptor.fromBytes(results[3] as Uint8List);
 
       isLoading.value = false;
-      Geolocator.getPositionStream().listen((position) {
+      location.onLocationChanged.listen((newLoc) {
         if (passengerState.value == PassengerState.goingToDestination) {
-          currentLocation = position;
-
+          currentLocation = newLoc;
           pickUpLocation?.longitude.value = currentLocation!.longitude;
           pickUpLocation?.latitude.value = currentLocation!.latitude;
           if (googleMapController != null) {
@@ -60,7 +65,8 @@ class HomeController extends GetxController implements GetxService {
               CameraUpdate.newCameraPosition(
                 CameraPosition(
                   zoom: cameraZoom.value,
-                  target: LatLng(position.latitude, position.longitude),
+                  target:
+                      LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
                 ),
               ),
             );
@@ -74,18 +80,11 @@ class HomeController extends GetxController implements GetxService {
           longitude: Rx(currentLocation?.longitude),
           name: "".obs);
       pickUpLocation?.name.value = await getLocationDetails();
-      Uri url = Uri.parse(
-          "${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
-      WebSocketChannel channel = WebSocketChannel.connect(url);
-      channel.stream.listen((value) {
-        GetDriverPostionResponseModel response =
-            getDriverPostionResponseModelFromJson(value);
-        driverPostion.value =
-            LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
-      });
-      log("driver location ${driverPostion.value}");
+
+      getDriverPosition();
     } catch (error) {
       isError.value = false;
+      log(error.toString(), error: error);
       AppConstants.showToast(message: 'Failed to get current location');
     } finally {
       isLoading.value = false;
@@ -124,6 +123,23 @@ class HomeController extends GetxController implements GetxService {
       debugPrint('Error: $e');
       debugPrint('Stack Trace: $stackTrace');
       print(options);
+    }
+  }
+
+  void getDriverPosition() {
+    try {
+      Uri url = Uri.parse(
+          "${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
+      WebSocketChannel channel = WebSocketChannel.connect(url);
+      channel.stream.listen((value) {
+        GetDriverPostionResponseModel response =
+            getDriverPostionResponseModelFromJson(value);
+        driverPostion.value =
+            LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
+      });
+      log("driver location ${driverPostion.value}");
+    } catch (e) {
+      AppConstants.showToast(message: 'Failed to get driver location');
     }
   }
 
@@ -200,7 +216,7 @@ class HomeController extends GetxController implements GetxService {
 
   BitmapDescriptor? customIcon;
 
-  Uint8List? markerIcon;
+  BitmapDescriptor? destinationPositionIcon;
 
   Rx<Polyline?> polyline = Rx<Polyline?>(null);
   List<String> tipMoney = ["20", "50", "100", "Custom"];
@@ -405,6 +421,12 @@ class HomeController extends GetxController implements GetxService {
     try {
       RideDetailsResponseModel response = await ApiServices.latestActiveRide();
       log('status ${response.data?.rideStatus}');
+
+      if (response.data == null ||
+          (response.data?.rideStatus?.isEmpty ?? false)) {
+        passengerState.value = PassengerState.idle;
+        return;
+      }
       if (response.data?.rideStatus == "ACD") {
         Get.until((route) => route.settings.name == AppRoutes.home);
         passengerState.value = PassengerState.loading;

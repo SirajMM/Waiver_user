@@ -90,7 +90,10 @@ class SelectedLocation extends StatelessWidget {
                     onChange: (location) {
                       homeController.pickUpLocation?.longitude.value = 0.0;
                       planRideController.isDestinationSelected = false;
-                      planRideController.getSuggestion(location: location);
+                      planRideController.getSuggestion(
+                        location: location,
+                        isKeralaOnly: true,
+                      );
                     },
                     controller: planRideController.controllerPickUp,
                     header: "",

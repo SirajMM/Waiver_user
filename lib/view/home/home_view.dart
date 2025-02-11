@@ -111,6 +111,18 @@ class HomeScreen extends StatelessWidget {
                                       0,
                                 )),
                             Marker(
+                                markerId: const MarkerId("destination"),
+                                icon: homeController.destinationPositionIcon ??
+                                    BitmapDescriptor.defaultMarker,
+                                position: LatLng(
+                                  controller.destinationLocation?.latitude
+                                          .value ??
+                                      0,
+                                  controller.destinationLocation?.longitude
+                                          .value ??
+                                      0,
+                                )),
+                            Marker(
                                 markerId: const MarkerId("Driver"),
                                 icon: homeController.customIcon ??
                                     BitmapDescriptor.defaultMarker,

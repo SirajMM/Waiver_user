@@ -148,7 +148,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           Text(
-                            homeController.startLocation ?? "",
+                            homeController.endLocation ?? "",
                             maxLines: 1,
                           ),
                           Container(
@@ -157,7 +157,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                               height: 1.sp,
                               color:
                                   context.theme.indicatorColor.withOpacity(.5)),
-                          Text(homeController.endLocation ?? "", maxLines: 1),
+                          Text(homeController.startLocation ?? "", maxLines: 1),
                         ],
                       ),
                     ),
