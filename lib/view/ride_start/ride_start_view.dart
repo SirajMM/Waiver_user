@@ -78,7 +78,7 @@ class RideStartScreen extends StatelessWidget {
                               polylines: {
                                 Polyline(
                                   polylineId: PolylineId("route"),
-                                  points: controller.polylineCoordinates.value,
+                                  points: controller.polylineCoordinates,
                                   color: Colors
                                       .blue, // Set polyline color for debugging
                                   width: 5, // Set polyline width for debugging

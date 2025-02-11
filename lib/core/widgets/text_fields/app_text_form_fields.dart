@@ -162,7 +162,7 @@ class AppDropDownFormField<T> extends StatelessWidget {
   final double? width;
   final bool? readOnly;
   final String? Function(T) label;
-  T? value;
+  final T? value;
   final String? Function(T?)? validator;
   void Function(T?)? onChange;
   final List<T> itemList;

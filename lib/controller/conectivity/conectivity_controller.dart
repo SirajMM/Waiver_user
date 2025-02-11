@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:location/location.dart';
-import 'package:permission_handler/permission_handler.dart' as ph;
 
 class NetworkController extends GetxService {
   final Connectivity _connectivity = Connectivity();

@@ -184,9 +184,7 @@ class BottomSheetWidget extends StatelessWidget {
                       ),
                       Obx(() {
                         return Text(
-                          tripStartController.rideData.value.rating
-                                  .toString() ??
-                              "4.9",
+                          tripStartController.rideData.value.rating.toString(),
                           style: TextStyle(
                               fontSize: 14.sp, fontWeight: FontWeight.w500),
                         );

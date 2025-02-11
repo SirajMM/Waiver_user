@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:location/location.dart';
 

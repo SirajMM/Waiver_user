@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/splash/splash_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
-import 'package:waiver_user/core/widgets/app_bar.dart';
+
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 
 class LocationScreen extends StatelessWidget {

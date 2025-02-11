@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:waiver_user/assets/images.dart';
+
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/helper/router.dart';
 
