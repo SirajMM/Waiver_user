@@ -14,190 +14,195 @@ class DriverArrivedBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      shrinkWrap: true,
-      children: [
-        Recenter(),
-        Container(
-          padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
-          decoration: BoxDecoration(
+    return SingleChildScrollView(
+      // Prevents boundary issues
+      child: Column(
+        mainAxisSize: MainAxisSize.min, // Prevents overflow issues
+        children: [
+          SizedBox(height: 10.sp), // Adds spacing
+          Recenter(), // Ensure this does not have unbounded height issues
+          Container(
+            padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
+            decoration: BoxDecoration(
               color: context.theme.primaryColor,
               boxShadow: [
                 BoxShadow(
-                    color: AppColors.black.withOpacity(.1),
-                    offset: Offset(3, 3),
-                    blurRadius: 5,
-                    spreadRadius: 5)
+                  color: AppColors.black.withOpacity(.1),
+                  offset: Offset(3, 3),
+                  blurRadius: 5,
+                  spreadRadius: 5,
+                ),
               ],
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(10.sp),
                 topRight: Radius.circular(10.sp),
-              )),
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SizedBox(
-                    width: 190.sp,
-                    child: Text(
-                      "Your ride otp is ",
-                      textAlign: TextAlign.start,
-                      style: TextStyle(
-                          fontSize: 16.sp, fontWeight: FontWeight.w600),
+              ),
+            ),
+            child: Column(
+              // Replaced ListView with Column
+              mainAxisSize: MainAxisSize.min, // Prevents overflow
+              children: [
+                // Ride OTP Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SizedBox(
+                      width: 190.sp,
+                      child: Text(
+                        "Your ride OTP is",
+                        textAlign: TextAlign.start,
+                        style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+                      ),
                     ),
-                  ),
-                  Row(
+                    Row(
                       children: homeController.otp
                           .toString()
                           .split("")
                           .map((e) => Container(
-                              margin: EdgeInsets.symmetric(horizontal: 2.sp),
-                              alignment: Alignment.center,
-                              width: 20.sp,
-                              height: 25.sp,
-                              decoration: BoxDecoration(
+                                margin: EdgeInsets.symmetric(horizontal: 2.sp),
+                                alignment: Alignment.center,
+                                width: 20.sp,
+                                height: 25.sp,
+                                decoration: BoxDecoration(
                                   color: AppColors.yellow230,
                                   borderRadius: BorderRadius.circular(5.sp),
-                                  border: Border.all(
-                                      color: context.theme.indicatorColor
-                                          .withOpacity(.5))),
-                              child: Text(e)))
-                          .toList())
-                ],
-              ),
-              SizedBox(
-                height: 15.sp,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  RichText(
-                      text: TextSpan(children: [
-                    TextSpan(
-                        text: "${homeController.driverName ?? " "}  ",
-                        style:
-                            TextStyle(fontSize: 20.sp, color: AppColors.black)),
-                    WidgetSpan(
-                        child: Icon(
-                      Icons.star,
-                      color: AppColors.yellow230,
-                    )),
-                    TextSpan(
-                        text: "  ${homeController.rating ?? 0} ",
-                        style: TextStyle(
-                            fontSize: 20.sp,
-                            color: context.theme.indicatorColor)),
-                  ])),
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          homeController.makePhoneCall();
-                        },
-                        child: CircleWithIcon(
+                                  border:
+                                      Border.all(color: context.theme.indicatorColor.withOpacity(.5)),
+                                ),
+                                child: Text(e),
+                              ))
+                          .toList(),
+                    )
+                  ],
+                ),
+
+                SizedBox(height: 15.sp),
+
+                // Driver Info Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      // Ensures text does not overflow
+                      child: RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "${homeController.driverName ?? " "}  ",
+                              style: TextStyle(fontSize: 20.sp, color: AppColors.black),
+                            ),
+                            WidgetSpan(child: Icon(Icons.star, color: AppColors.yellow230)),
+                            TextSpan(
+                              text: "  ${homeController.rating ?? 0} ",
+                              style: TextStyle(fontSize: 20.sp, color: context.theme.indicatorColor),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => homeController.makePhoneCall(),
+                          child: CircleWithIcon(
                             height: 40.sp,
                             padding: EdgeInsets.all(5.sp),
                             color: AppColors.yellow230,
-                            child: Icon(Icons.phone)),
-                      ),
-                      // SizedBox(
-                      //   width: 15.sp,
-                      // ),
-                      // CircleWithIcon(
-                      //     height: 40.sp,
-                      //     padding: EdgeInsets.all(5.sp),
-                      //     child: Icon(Icons.message),
-                      //     color: AppColors.yellow230),
-                    ],
-                  ),
-                ],
-              ),
-              Text("(${homeController.tripType})"),
-              SizedBox(
-                height: 20.sp,
-              ),
-              Container(
-                padding: EdgeInsets.all(10.sp),
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10.sp),
-                    border: Border.all(
-                        color: context.theme.indicatorColor.withOpacity(.5))),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      children: [
-                        SvgPicture.asset(
-                          AppIcons.pinLocationIcon,
-                          height: 30.sp,
+                            child: Icon(Icons.phone),
+                          ),
                         ),
-                        SvgPicture.asset(AppIcons.mapLine),
-                        SvgPicture.asset(
-                          AppIcons.currentLocationIcon,
-                          height: 30.sp,
-                        )
                       ],
                     ),
-                    SizedBox(
-                      width: 270.sp,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.end,
+                  ],
+                ),
+
+                SizedBox(height: 10.sp),
+                Text("(${homeController.tripType})"),
+
+                SizedBox(height: 20.sp),
+
+                // Location Box
+                Container(
+                  padding: EdgeInsets.all(10.sp),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10.sp),
+                    border: Border.all(color: context.theme.indicatorColor.withOpacity(.5)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
                         children: [
-                          Text(
-                            homeController.endLocation ?? "",
-                            maxLines: 1,
-                          ),
-                          Container(
-                              width: 250.sp,
+                          SvgPicture.asset(AppIcons.pinLocationIcon, height: 30.sp),
+                          SvgPicture.asset(AppIcons.mapLine),
+                          SvgPicture.asset(AppIcons.currentLocationIcon, height: 30.sp),
+                        ],
+                      ),
+                      SizedBox(
+                        width: 270.sp,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              homeController.endLocation ?? "",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Container(
+                              width: double.infinity,
                               margin: EdgeInsets.symmetric(vertical: 10.sp),
                               height: 1.sp,
-                              color:
-                                  context.theme.indicatorColor.withOpacity(.5)),
-                          Text(homeController.startLocation ?? "", maxLines: 1),
+                              color: context.theme.indicatorColor.withOpacity(.5),
+                            ),
+                            Text(
+                              homeController.startLocation ?? "",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: 20.sp),
+
+                // Bottom Buttons and Price
+                Row(
+                  children: [
+                    YellowButton(
+                      onTap: () => Get.toNamed(AppRoutes.getTripHelp()),
+                      text: "Help",
+                      width: 220.sp,
+                    ),
+                    SizedBox(width: 20.sp),
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: "Estimated price\n",
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: context.theme.indicatorColor.withOpacity(.5),
+                            ),
+                          ),
+                          TextSpan(
+                            text: "₹ ${homeController.amount ?? ""} ",
+                            style: TextStyle(fontSize: 18.sp, color: AppColors.black),
+                          ),
                         ],
                       ),
                     ),
                   ],
                 ),
-              ),
-              SizedBox(
-                height: 20.sp,
-              ),
-              Row(
-                children: [
-                  YellowButton(
-                    onTap: () {
-                      Get.toNamed(AppRoutes.getTripHelp());
-                    },
-                    text: "Help",
-                    width: 220.sp,
-                  ),
-                  SizedBox(
-                    width: 20.sp,
-                  ),
-                  RichText(
-                      text: TextSpan(children: [
-                    TextSpan(
-                        text: "Estimated price\n",
-                        style: TextStyle(
-                            fontSize: 12.sp,
-                            color:
-                                context.theme.indicatorColor.withOpacity(.5))),
-                    TextSpan(
-                        text: "₹ ${homeController.amount ?? ""} ",
-                        style:
-                            TextStyle(fontSize: 18.sp, color: AppColors.black))
-                  ])),
-                ],
-              )
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

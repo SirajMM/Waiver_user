@@ -21,7 +21,10 @@ import 'package:waiver_user/view/left_menu/left_menu_view.dart';
 import '../../backend/model/home/home_model.dart';
 import '../../backend/model/ride_option/ride_options_model.dart';
 import 'widgets/driver_arrived_bottom_sheet.dart';
+import 'widgets/going_to_destination_bottom_sheet.dart';
 import 'widgets/home_appbar.dart';
+import 'widgets/making_payment_bottom_sheet.dart';
+import 'widgets/reached_destination_bottom_sheet.dart';
 import 'widgets/search_destination_bottom_sheet.dart';
 import 'widgets/waiting_for_driver_bottom_sheet.dart';
 
@@ -64,6 +67,7 @@ class HomeScreen extends StatelessWidget {
                   switch (controller.passengerState.value) {
                     case PassengerState.idle:
                       return SearchDestination();
+                    // return MakingPaymentBottomSheet();
                     case PassengerState.waitingForDriver:
                       return WaitingForDriverBottomSheet();
                     case PassengerState.driverArrived:
@@ -84,64 +88,47 @@ class HomeScreen extends StatelessWidget {
                     // scrollGesturesEnabled: false,
                     onCameraMove: (CameraPosition position) {
                       controller.cameraZoom.value = position.zoom;
-                      if (controller.passengerState.value ==
-                          PassengerState.idle) {
-                        controller.pickUpLocation?.longitude.value =
-                            position.target.longitude;
-                        controller.pickUpLocation?.latitude.value =
-                            position.target.latitude;
+                      if (controller.passengerState.value == PassengerState.idle) {
+                        controller.pickUpLocation?.longitude.value = position.target.longitude;
+                        controller.pickUpLocation?.latitude.value = position.target.latitude;
                       }
                     },
-                    onCameraIdle: () async => controller.pickUpLocation?.name
-                        .value = await controller.getLocationDetails(),
-                    style: Get.isDarkMode
-                        ? AppConstants.darkMapStyle
-                        : AppConstants.lightMapStyle,
+                    onCameraIdle: () async =>
+                        controller.pickUpLocation?.name.value = await controller.getLocationDetails(),
+                    style: Get.isDarkMode ? AppConstants.darkMapStyle : AppConstants.lightMapStyle,
                     // mapType: MapType.terrain,
                     markers: controller.driverPostion.value != null
                         ? {
                             Marker(
                                 markerId: const MarkerId("pickUp"),
-                                icon: homeController.customIcon ??
-                                    BitmapDescriptor.defaultMarker,
+                                icon: homeController.customIcon ?? BitmapDescriptor.defaultMarker,
                                 position: LatLng(
-                                  controller.pickUpLocation?.latitude.value ??
-                                      0,
-                                  controller.pickUpLocation?.longitude.value ??
-                                      0,
+                                  controller.pickUpLocation?.latitude.value ?? 0,
+                                  controller.pickUpLocation?.longitude.value ?? 0,
                                 )),
                             Marker(
                                 markerId: const MarkerId("destination"),
                                 icon: homeController.destinationPositionIcon ??
                                     BitmapDescriptor.defaultMarker,
                                 position: LatLng(
-                                  controller.destinationLocation?.latitude
-                                          .value ??
-                                      0,
-                                  controller.destinationLocation?.longitude
-                                          .value ??
-                                      0,
+                                  controller.destinationLocation?.latitude.value ?? 0,
+                                  controller.destinationLocation?.longitude.value ?? 0,
                                 )),
                             Marker(
                                 markerId: const MarkerId("Driver"),
-                                icon: homeController.customIcon ??
-                                    BitmapDescriptor.defaultMarker,
+                                icon: homeController.customIcon ?? BitmapDescriptor.defaultMarker,
                                 position: LatLng(
                                   controller.driverPostion.value?.latitude ?? 0,
-                                  controller.driverPostion.value?.longitude ??
-                                      0,
+                                  controller.driverPostion.value?.longitude ?? 0,
                                 )),
                           }
                         : {
                             Marker(
                                 markerId: const MarkerId("1"),
-                                icon: homeController.customIcon ??
-                                    BitmapDescriptor.defaultMarker,
+                                icon: homeController.customIcon ?? BitmapDescriptor.defaultMarker,
                                 position: LatLng(
-                                  controller.pickUpLocation?.latitude.value ??
-                                      0,
-                                  controller.pickUpLocation?.longitude.value ??
-                                      0,
+                                  controller.pickUpLocation?.latitude.value ?? 0,
+                                  controller.pickUpLocation?.longitude.value ?? 0,
                                 )),
                           },
                     initialCameraPosition: CameraPosition(
@@ -151,376 +138,15 @@ class HomeScreen extends StatelessWidget {
                       ),
                       zoom: controller.cameraZoom.value,
                     ),
-                    onMapCreated:
-                        (GoogleMapController googleMapController) async {
+                    onMapCreated: (GoogleMapController googleMapController) async {
                       controller.googleMapController = googleMapController;
                       await controller.onMapCreate();
                     },
-                    polylines: controller.polyline.value != null
-                        ? {controller.polyline.value!}
-                        : {},
+                    polylines: controller.polyline.value != null ? {controller.polyline.value!} : {},
                   );
                 }),
               );
       }),
-    );
-  }
-}
-
-class ReachedDestinationBottomSheet extends StatelessWidget {
-  const ReachedDestinationBottomSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      shrinkWrap: true,
-      children: [
-        Recenter(),
-        Container(
-          padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
-          decoration: BoxDecoration(
-              color: context.theme.primaryColor,
-              boxShadow: [
-                BoxShadow(
-                    color: AppColors.black.withOpacity(.1),
-                    offset: Offset(3, 3),
-                    blurRadius: 5,
-                    spreadRadius: 5)
-              ],
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(10.sp),
-                topRight: Radius.circular(10.sp),
-              )),
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SizedBox(
-                    width: 190.sp,
-                    child: Text(
-                      "Your ride otp is ",
-                      textAlign: TextAlign.start,
-                      style: TextStyle(
-                          fontSize: 16.sp, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  Row(
-                      children: homeController.otp
-                          .toString()
-                          .split("")
-                          .map((e) => Container(
-                              margin: EdgeInsets.symmetric(horizontal: 2.sp),
-                              alignment: Alignment.center,
-                              width: 20.sp,
-                              height: 25.sp,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(5.sp),
-                                  border: Border.all(
-                                      color: context.theme.indicatorColor
-                                          .withOpacity(.5))),
-                              child: Text(e)))
-                          .toList())
-                ],
-              ),
-              SizedBox(
-                height: 15.sp,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  RichText(
-                      text: TextSpan(children: [
-                    TextSpan(
-                        text: "${homeController.driverName ?? " "}  ",
-                        style: TextStyle(
-                          color: AppColors.black,
-                          fontSize: 20.sp,
-                        )),
-                    WidgetSpan(
-                        child: Icon(
-                      Icons.star,
-                      color: AppColors.yellow230,
-                    )),
-                    TextSpan(
-                        text: "  ${homeController.rating ?? 0} ",
-                        style: TextStyle(
-                          color: AppColors.black,
-                          fontSize: 20.sp,
-                        )),
-                  ])),
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          homeController.makePhoneCall();
-                        },
-                        child: CircleWithIcon(
-                            height: 40.sp,
-                            padding: EdgeInsets.all(5.sp),
-                            color: AppColors.yellow230,
-                            child: Icon(Icons.phone)),
-                      ),
-                      // SizedBox(
-                      //   width: 15.sp,
-                      // ),
-                      // CircleWithIcon(
-                      //     height: 40.sp,
-                      //     padding: EdgeInsets.all(5.sp),
-                      //     child: Icon(Icons.message),
-                      //     color: AppColors.yellow230),
-                    ],
-                  ),
-                ],
-              ),
-              Text("(${homeController.tripType})"),
-              SizedBox(
-                height: 20.sp,
-              ),
-              Container(
-                padding: EdgeInsets.all(10.sp),
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10.sp),
-                    border: Border.all(
-                        color: context.theme.indicatorColor.withOpacity(.5))),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      children: [
-                        SvgPicture.asset(
-                          AppIcons.pinLocationIcon,
-                          height: 30.sp,
-                        ),
-                        SvgPicture.asset(AppIcons.mapLine),
-                        SvgPicture.asset(
-                          AppIcons.currentLocationIcon,
-                          height: 30.sp,
-                        )
-                      ],
-                    ),
-                    SizedBox(
-                      width: 270.sp,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            homeController.startLocation ?? "",
-                            maxLines: 1,
-                          ),
-                          Container(
-                              width: 250.sp,
-                              margin: EdgeInsets.symmetric(vertical: 10.sp),
-                              height: 1.sp,
-                              color:
-                                  context.theme.indicatorColor.withOpacity(.5)),
-                          Text(homeController.endLocation ?? "", maxLines: 1),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                height: 20.sp,
-              ),
-              Row(
-                children: [
-                  YellowButton(
-                    onTap: () {
-                      Get.toNamed(AppRoutes.tripHelp);
-                    },
-                    text: "Help",
-                    width: 220.sp,
-                  ),
-                  SizedBox(
-                    width: 20.sp,
-                  ),
-                  RichText(
-                      text: TextSpan(children: [
-                    TextSpan(
-                        text: "Estimated price\n",
-                        style: TextStyle(
-                            fontSize: 12.sp,
-                            color:
-                                context.theme.indicatorColor.withOpacity(.5))),
-                    TextSpan(
-                        text: "₹ ${homeController.amount ?? ""} ",
-                        style:
-                            TextStyle(fontSize: 18.sp, color: AppColors.black))
-                  ])),
-                ],
-              )
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class GoingToDestinationBottomSheet extends StatelessWidget {
-  const GoingToDestinationBottomSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      shrinkWrap: true,
-      children: [
-        Recenter(),
-        Container(
-          padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
-          decoration: BoxDecoration(
-              color: context.theme.primaryColor,
-              boxShadow: [
-                BoxShadow(
-                    color: AppColors.black.withOpacity(.1),
-                    offset: Offset(3, 3),
-                    blurRadius: 5,
-                    spreadRadius: 5)
-              ],
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(10.sp),
-                topRight: Radius.circular(10.sp),
-              )),
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Text(
-                " ${homeController.driverName} is taking you to your destination",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
-              ),
-              SizedBox(
-                height: 15.sp,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  RichText(
-                      text: TextSpan(children: [
-                    TextSpan(
-                        text: "${homeController.driverName ?? " "}  ",
-                        style:
-                            TextStyle(fontSize: 20.sp, color: AppColors.black)),
-                    WidgetSpan(
-                        child: Icon(
-                      Icons.star,
-                      color: AppColors.yellow230,
-                    )),
-                    TextSpan(
-                        text: "  ${homeController.rating ?? 0} ",
-                        style: TextStyle(
-                          fontSize: 20.sp,
-                        )),
-                  ])),
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          homeController.makePhoneCall();
-                        },
-                        child: CircleWithIcon(
-                            height: 40.sp,
-                            padding: EdgeInsets.all(5.sp),
-                            color: AppColors.yellow230,
-                            child: Icon(Icons.phone)),
-                      ),
-                      // SizedBox(
-                      //   width: 15.sp,
-                      // ),
-                      // CircleWithIcon(
-                      //     height: 40.sp,
-                      //     padding: EdgeInsets.all(5.sp),
-                      //     child: Icon(Icons.message),
-                      //     color: AppColors.yellow230),
-                    ],
-                  ),
-                ],
-              ),
-              Text("(${homeController.tripType})"),
-              SizedBox(
-                height: 20.sp,
-              ),
-              Container(
-                padding: EdgeInsets.all(10.sp),
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10.sp),
-                    border: Border.all(
-                        color: context.theme.indicatorColor.withOpacity(.5))),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      children: [
-                        SvgPicture.asset(
-                          AppIcons.pinLocationIcon,
-                          height: 30.sp,
-                        ),
-                        SvgPicture.asset(AppIcons.mapLine),
-                        SvgPicture.asset(
-                          AppIcons.currentLocationIcon,
-                          height: 30.sp,
-                        )
-                      ],
-                    ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(
-                          homeController.startLocation ?? " ",
-                          maxLines: 1,
-                        ),
-                        Container(
-                            width: 250.sp,
-                            margin: EdgeInsets.symmetric(vertical: 10.sp),
-                            height: 1.sp,
-                            color:
-                                context.theme.indicatorColor.withOpacity(.5)),
-                        Text(homeController.endLocation ?? "", maxLines: 1),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                height: 20.sp,
-              ),
-              Row(
-                children: [
-                  YellowButton(
-                    onTap: () {
-                      Get.toNamed(AppRoutes.tripHelp);
-                    },
-                    text: "Help",
-                    width: 220.sp,
-                  ),
-                  SizedBox(
-                    width: 20.sp,
-                  ),
-                  RichText(
-                      text: TextSpan(children: [
-                    TextSpan(
-                        text: "Estimated price\n",
-                        style: TextStyle(
-                            fontSize: 12.sp,
-                            color:
-                                context.theme.indicatorColor.withOpacity(.5))),
-                    TextSpan(
-                        text: "₹ ${homeController.amount ?? ""} ",
-                        style:
-                            TextStyle(fontSize: 18.sp, color: AppColors.black))
-                  ])),
-                ],
-              )
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -546,187 +172,6 @@ class LoadingBottomSheet extends StatelessWidget {
           )
         ],
       ),
-    );
-  }
-}
-
-class MakingPaymentBottomSheet extends StatelessWidget {
-  const MakingPaymentBottomSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Container(
-          margin: EdgeInsets.only(top: 60.sp),
-          decoration: BoxDecoration(
-              color: context.theme.primaryColor,
-              boxShadow: [
-                BoxShadow(
-                    color: AppColors.black.withOpacity(.1),
-                    offset: Offset(3, 3),
-                    blurRadius: 5,
-                    spreadRadius: 5)
-              ],
-              borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(10.sp),
-                  topLeft: Radius.circular(10.sp))),
-          width: Get.width,
-          child: ListView(
-            padding: EdgeInsets.all(20.sp),
-            shrinkWrap: true,
-            children: [
-              SizedBox(
-                height: 10.sp,
-              ),
-
-              SizedBox(
-                height: 12.sp,
-              ),
-              Text(
-                homeController.driverName ?? "",
-                style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w500),
-              ),
-              SizedBox(
-                height: 5.sp,
-              ),
-              Text(
-                homeController.vehicle ?? "",
-                style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w400,
-                    color: context.theme.indicatorColor.withOpacity(.5)),
-              ),
-
-              Container(
-                margin: EdgeInsets.symmetric(vertical: 16.sp),
-                color: AppColors.grey229,
-                height: 1.sp,
-              ),
-
-              Container(
-                width: Get.width,
-                color: AppColors.grey249,
-                padding: EdgeInsets.symmetric(vertical: 15.sp),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Invoice",
-                      style: TextStyle(
-                          fontWeight: FontWeight.w500, fontSize: 16.sp),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                height: 16.sp,
-              ),
-
-              InvoiceListingItem(
-                text: "Trip Fare",
-                amount: homeController.fare,
-              ),
-              SizedBox(
-                height: 15.sp,
-              ),
-              InvoiceListingItem(
-                text: "Promo",
-                amount: homeController.promo,
-              ),
-              SizedBox(
-                height: 15.sp,
-              ),
-              InvoiceListingItem(
-                text: "Tax",
-                amount: homeController.tax,
-              ),
-
-              Container(
-                margin: EdgeInsets.symmetric(vertical: 10.sp),
-                color: AppColors.grey229,
-                height: 1.sp,
-              ),
-
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Text(
-                  "Grand total",
-                  style: TextStyle(
-                      color: context.theme.indicatorColor.withOpacity(.5),
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  "₹ ${homeController.total}",
-                  style:
-                      TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
-                )
-              ]),
-              SizedBox(
-                height: 15.sp,
-              ),
-              GestureDetector(
-                  onTap: () {
-                    Get.bottomSheet(
-                      PaymentMethodBottomSheet(),
-                    );
-                  },
-                  child: CashWidget()),
-              SizedBox(
-                height: 15.sp,
-              ),
-              // Padding(
-              //   padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              //   child: Row(
-              //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //     children: [
-              //       Text(
-              //         "Your Payment",
-              //         style: TextStyle(fontSize: 14.sp),
-              //       ),
-              //       Text(
-              //         "₹" +
-              //             RideStartController.to.paymentData.value.total.toString(),
-              //         style: TextStyle(fontSize: 14.sp),
-              //       ),
-              //     ],
-              //   ),
-              // ),
-
-              GreenButton(
-                text: "Pay Now",
-                onTap: () => {
-                  if (homeController.paymentType.value == "CSH")
-                    {homeController.checkoutCashPayment()}
-                  else
-                    {
-                      homeController.checkOut(200),
-                    }
-
-                  // homeController.passengerState.value = PassengerState.idle
-                },
-              ),
-            ],
-          ),
-        ),
-        Positioned(
-          top: 0,
-          child: SizedBox(
-            width: Get.width,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AppNetworkImage(
-                  height: 100.sp,
-                  width: 100.sp,
-                  radius: 100.sp,
-                  imageUrl: homeController.profileImage ?? "",
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -810,8 +255,7 @@ class DropSuggestionWidget extends StatelessWidget {
               SizedBox(
                 child: Text(
                   item.dropAddress,
-                  style:
-                      TextStyle(fontWeight: FontWeight.w400, fontSize: 12.sp),
+                  style: TextStyle(fontWeight: FontWeight.w400, fontSize: 12.sp),
                 ),
               ),
             ],
@@ -886,8 +330,7 @@ class Recenter extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: () => homeController.googleMapController?.animateCamera(
-            CameraUpdate.newLatLng(LatLng(
-                homeController.currentLocation?.latitude ?? 0.0,
+            CameraUpdate.newLatLng(LatLng(homeController.currentLocation?.latitude ?? 0.0,
                 homeController.currentLocation?.longitude ?? 0.0)),
           ),
           child: Container(
@@ -935,9 +378,7 @@ class CashWidget extends StatelessWidget {
             children: [
               Obx(() {
                 return Text(
-                  homeController.paymentType.value == "CSH"
-                      ? "Cash"
-                      : "Online Payment",
+                  homeController.paymentType.value == "CSH" ? "Cash" : "Online Payment",
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 14.sp,
@@ -974,8 +415,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
         return controller.isRideOptionsLoading.value
             ? LoadingBarsAnimation()
             : ListView(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 shrinkWrap: true,
                 children: [
                   Row(
@@ -1046,8 +486,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
               child: paymentOption.name == "Cash"
                   ? Icon(
                       Icons.currency_rupee,
-                      color: homeController.selectedPaymentMethod.value ==
-                              paymentOption
+                      color: homeController.selectedPaymentMethod.value == paymentOption
                           ? Colors.black
                           : null,
                     )
@@ -1062,8 +501,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                 Text(
                   paymentOption.name ?? "",
                   style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: context.theme.textTheme.bodyLarge?.color),
+                      fontWeight: FontWeight.w600, color: context.theme.textTheme.bodyLarge?.color),
                 ),
                 Text(
                   paymentOption.subtext ?? "",
