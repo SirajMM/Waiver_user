@@ -85,8 +85,7 @@ class ProfileItem extends StatelessWidget {
                   children: [
                     Text(
                       item.title ?? "",
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(
                       height: 2.sp,
@@ -95,10 +94,9 @@ class ProfileItem extends StatelessWidget {
                       item.titleData ?? "",
                       style: TextStyle(
                           fontSize: 12.sp,
-                          color:
-                              item.title?.toLowerCase() == "emergency contact"
-                                  ? AppColors.red
-                                  : AppColors.grey93),
+                          color: item.title?.toLowerCase() == "emergency contact"
+                              ? AppColors.red
+                              : AppColors.grey93),
                     ),
                   ],
                 )
@@ -116,9 +114,8 @@ class ProfileItem extends StatelessWidget {
               Container(
                 height: 25.sp,
                 width: 50.sp,
-                decoration: BoxDecoration(
-                    color: AppColors.yellow230,
-                    borderRadius: BorderRadius.circular(10)),
+                decoration:
+                    BoxDecoration(color: AppColors.yellow230, borderRadius: BorderRadius.circular(10)),
                 child: Center(
                   child: Text("Add"),
                 ),
@@ -167,19 +164,14 @@ class VehicleItem extends StatelessWidget {
                   children: [
                     Text(
                       "Vehicles",
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(
                       height: 2.sp,
                     ),
                     Text(
-                      profileController.vehicleData
-                          .map((vehicle) => vehicle.name)
-                          .toList()
-                          .join(", "),
-                      style:
-                          TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                      profileController.vehicleData.map((vehicle) => vehicle.name).toList().join(", "),
+                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                     ),
                   ],
                 )
@@ -209,9 +201,8 @@ class EditSheet extends StatelessWidget {
     profileController.controllerName.text = titleData;
     return Container(
       padding: EdgeInsets.all(24.sp),
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          color: context.theme.primaryColor),
+      decoration:
+          BoxDecoration(borderRadius: BorderRadius.circular(10), color: context.theme.primaryColor),
       child: ListView(
         shrinkWrap: true,
         children: [
@@ -227,10 +218,12 @@ class EditSheet extends StatelessWidget {
             controller: profileController.controllerName,
             header: "",
             suffixIcon: GestureDetector(
-                onTap: () {
-                  profileController.controllerName.clear();
-                },
-                child: Image.asset(AppIcons.deleteIcon)),
+              onTap: () {
+                profileController.controllerName.clear();
+              },
+              // child: SvgPicture.asset(AppIcons.deleteIcon)
+              child: Icon(Icons.clear),
+            ),
           ),
           SizedBox(
             height: 16.sp,
@@ -281,7 +274,7 @@ class EditSheetEmail extends StatelessWidget {
                 onTap: () {
                   profileController.controllerEmail.clear();
                 },
-                child: Image.asset(AppIcons.deleteIcon)),
+                child: Icon(Icons.clear)),
           ),
           SizedBox(
             height: 16.sp,
@@ -327,8 +320,7 @@ class EditSheetEmailDob extends StatelessWidget {
           ),
           AppDatePickerFormField(
             placeHolder: "Select",
-            initialDate:
-                DateTime.now().subtract(const Duration(days: 365 * 23)),
+            initialDate: DateTime.now().subtract(const Duration(days: 365 * 23)),
             startDate: DateTime.now().subtract(const Duration(days: 365 * 85)),
             lastDate: DateTime.now().subtract(const Duration(days: 365 * 10)),
             controller: profileController.controllerDateOfBirth,
@@ -358,9 +350,8 @@ class NameItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final ProfileController profileController = Get.find();
     return GestureDetector(
-      onTap: () => Get.bottomSheet(EditSheet(
-          title: "Name",
-          titleData: profileController.profileData.value.fullname ?? "")),
+      onTap: () => Get.bottomSheet(
+          EditSheet(title: "Name", titleData: profileController.profileData.value.fullname ?? "")),
       child: Obx(() {
         return Container(
           margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
@@ -389,16 +380,14 @@ class NameItem extends StatelessWidget {
                     children: [
                       Text(
                         "Name",
-                        style: TextStyle(
-                            fontSize: 14.sp, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                       ),
                       SizedBox(
                         height: 2.sp,
                       ),
                       Text(
                         profileController.profileData.value.fullname ?? "",
-                        style:
-                            TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                        style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                       ),
                     ],
                   )
@@ -454,16 +443,14 @@ class MobileItem extends StatelessWidget {
                   children: [
                     Text(
                       "Phone Number",
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(
                       height: 2.sp,
                     ),
                     Text(
                       profileController.profileData.value.phone ?? "",
-                      style:
-                          TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                     ),
                   ],
                 )
@@ -483,9 +470,8 @@ class EmailItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final ProfileController profileController = Get.find();
     return GestureDetector(
-      onTap: () => Get.bottomSheet(EditSheetEmail(
-          title: "Email",
-          titleData: profileController.profileData.value.email ?? "")),
+      onTap: () => Get.bottomSheet(
+          EditSheetEmail(title: "Email", titleData: profileController.profileData.value.email ?? "")),
       child: Obx(() {
         return Container(
           margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
@@ -514,16 +500,14 @@ class EmailItem extends StatelessWidget {
                     children: [
                       Text(
                         "Email",
-                        style: TextStyle(
-                            fontSize: 14.sp, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                       ),
                       SizedBox(
                         height: 2.sp,
                       ),
                       Text(
                         profileController.profileData.value.email ?? "",
-                        style:
-                            TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                        style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                       ),
                     ],
                   )
@@ -580,8 +564,7 @@ class GenderItem extends StatelessWidget {
                   children: [
                     Text(
                       "Gender",
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(
                       height: 2.sp,
@@ -592,8 +575,7 @@ class GenderItem extends StatelessWidget {
                           : profileController.profileData.value.gender == "F"
                               ? "Female"
                               : "Other",
-                      style:
-                          TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                     ),
                   ],
                 )
@@ -643,17 +625,14 @@ class MemberItem extends StatelessWidget {
                   children: [
                     Text(
                       "Member Since",
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(
                       height: 2.sp,
                     ),
                     Text(
-                      profileController.profileData.value.createdAt
-                          .changeDateFormat(format: "MMM yyyy"),
-                      style:
-                          TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                      profileController.profileData.value.createdAt.changeDateFormat(format: "MMM yyyy"),
+                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                     ),
                   ],
                 )
@@ -677,8 +656,7 @@ class DobItem extends StatelessWidget {
     return GestureDetector(
       onTap: () => Get.bottomSheet(EditSheetEmailDob(
           title: "Date of Birth",
-          titleData:
-              (profileController.profileData.value.dob ?? "").toString())),
+          titleData: (profileController.profileData.value.dob ?? "").toString())),
       child: Obx(() {
         return Container(
           margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
@@ -707,8 +685,7 @@ class DobItem extends StatelessWidget {
                     children: [
                       Text(
                         "Date of Birth",
-                        style: TextStyle(
-                            fontSize: 14.sp, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                       ),
                       SizedBox(
                         height: 2.sp,
@@ -716,8 +693,7 @@ class DobItem extends StatelessWidget {
                       Text(
                         profileController.profileData.value.dob
                             .changeDateFormat(format: "dd / MM / yyyy"),
-                        style:
-                            TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                        style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                       ),
                     ],
                   )
@@ -774,16 +750,14 @@ class EmergencyItem extends StatelessWidget {
                   children: [
                     Text(
                       "Emergency Contact",
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(
                       height: 2.sp,
                     ),
                     Text(
                       profileController.profileData.value.toString(),
-                      style:
-                          TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                     ),
                   ],
                 ),
@@ -792,9 +766,8 @@ class EmergencyItem extends StatelessWidget {
             Container(
               height: 25.sp,
               width: 50.sp,
-              decoration: BoxDecoration(
-                  color: AppColors.yellow230,
-                  borderRadius: BorderRadius.circular(10)),
+              decoration:
+                  BoxDecoration(color: AppColors.yellow230, borderRadius: BorderRadius.circular(10)),
               child: Center(
                 child: Text("Add"),
               ),

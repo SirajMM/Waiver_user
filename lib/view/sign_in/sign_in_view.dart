@@ -6,8 +6,23 @@ import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/helper/router.dart';
 
-class SignInScreen extends StatelessWidget {
+class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
+
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen> {
+  void _preloadImage() {
+    precacheImage(AssetImage(AppImages.loginBackground), context);
+  }
+
+  @override
+  void didChangeDependencies() {
+    _preloadImage();
+    super.didChangeDependencies();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,10 +66,7 @@ class WelcomeContainer extends StatelessWidget {
           Text(
             "Welcome",
             style: TextStyle(
-                color: AppColors.black,
-                height: 1,
-                fontSize: 24.sp,
-                fontWeight: FontWeight.w600),
+                color: AppColors.black, height: 1, fontSize: 24.sp, fontWeight: FontWeight.w600),
           ),
           SizedBox(
             height: 14.sp,
@@ -62,10 +74,7 @@ class WelcomeContainer extends StatelessWidget {
           Text(
             "Hassle-free travel with Waiver. Let us simplify your journey",
             style: TextStyle(
-                color: AppColors.grey93,
-                fontSize: 16.sp,
-                height: 1,
-                fontWeight: FontWeight.w200),
+                color: AppColors.grey93, fontSize: 16.sp, height: 1, fontWeight: FontWeight.w200),
           ),
           SizedBox(
             height: 25.sp,

@@ -9,7 +9,7 @@ class AppIcons {
   static String downArrow = "assets/icons/arrow_down.svg";
   static String getLocationIcon = "assets/icons/getLocationIcon.svg";
   static String menu = "assets/icons/menu.svg";
-  static String locationMarker = "assets/icons/locationMarker.svg";
+  // static String locationMarker = "assets/icons/locationMarker.svg";
   static String searchIcon = "assets/icons/searchIcon.svg";
   static String cabIcon = "assets/icons/cabIcon.png";
   static String chauffeurIcon = "assets/icons/chauffeurIcon.png";
@@ -36,7 +36,6 @@ class AppIcons {
   static String vehicleIcon = "assets/icons/vehicle.png";
   static String emergencyIcon = "assets/icons/emergency.png";
   static String informationIcon = "assets/icons/informationIcon.png";
-  static String deleteIcon = "assets/icons/deleteIcon.png";
   static String referAndEarn = "assets/icons/refer_and_earn.png";
   static String couponIcon = "assets/icons/couponIcon.png";
   static String notification = "assets/icons/notification.png";
@@ -53,8 +52,8 @@ class AppIcons {
   static String cashYellowIcon = "assets/icons/cashYellowIcon.png";
   static String startAndStop = "assets/icons/start_and_stop.png";
   static String discountIcon = "assets/icons/discount_icon.png";
-  static String mapMarker = "assets/icons/map_marker.png";
+  // static String mapMarker = "assets/icons/map_marker.png";
+  static String mapMarker = "assets/icons/map_icon_driver.svg";
   static String driverMapMarker = "assets/icons/driver_map_marker.png";
-  static String destinationMapMarker =
-      "assets/icons/destination_map_marker.png";
+  static String destinationMapMarker = "assets/icons/destination.svg";
 }
