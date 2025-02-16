@@ -335,10 +335,16 @@ class Recenter extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         GestureDetector(
-          onTap: () => homeController.googleMapController?.animateCamera(
-            CameraUpdate.newLatLng(LatLng(homeController.currentLocation?.latitude ?? 0.0,
-                homeController.currentLocation?.longitude ?? 0.0)),
-          ),
+          onTap: () {
+            homeController.cameraZoom.value = 14.0;
+            homeController.googleMapController?.animateCamera(CameraUpdate.newCameraPosition(
+              CameraPosition(
+                zoom: homeController.cameraZoom.value,
+                target: LatLng(homeController.currentLocation?.latitude ?? 0.0,
+                    homeController.currentLocation?.longitude ?? 0.0),
+              ),
+            ));
+          },
           child: Container(
               padding: EdgeInsets.all(5.sp),
               margin: EdgeInsets.all(10.sp),

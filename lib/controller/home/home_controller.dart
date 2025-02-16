@@ -46,15 +46,14 @@ class HomeController extends GetxController implements GetxService {
 
       final results = await Future.wait([
         latestActiveRide(),
-        location.getLocation(),
+        // location.getLocation(),
         svgToBitmapDescriptor(AppIcons.mapMarker),
         svgToBitmapDescriptor(AppIcons.destinationMapMarker),
       ]);
 
-      currentLocation = results[1] as loc.LocationData;
-      customIcon = results[2] as BitmapDescriptor;
-      // destinationPositionIcon = results[3] as BitmapDescriptor;
-
+      currentLocation = AppConstants.locationData;
+      customIcon = results[1] as BitmapDescriptor;
+      destinationPositionIcon = results[2] as BitmapDescriptor;
       isLoading.value = false;
       location.onLocationChanged.listen((newLoc) {
         if (passengerState.value == PassengerState.goingToDestination) {

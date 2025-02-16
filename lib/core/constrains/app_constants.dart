@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:location/location.dart';
 import 'package:waiver_user/core/widgets/snackbar.dart';
 
 class AppConstants {
   static final String lightMapStyle = 'assets/map_theme/light_theme.json';
   static final String darkMapStyle = 'assets/map_theme/dark_theme.json';
-
+  static LocationData? locationData;
   static showToast({required String message, int? duration}) {
     return Get.showSnackbar(GetSnackBar(
         duration: Duration(seconds: duration ?? 5),
@@ -17,9 +18,8 @@ class AppConstants {
 }
 
 extension StringExtension on String {
-  String changeDateFormat({String? fromFormat, String? toFormat}) =>
-      DateFormat(toFormat ?? "yyyy-MM-dd")
-          .format(DateFormat(fromFormat ?? "dd / MMM / yyyy").parse(this));
+  String changeDateFormat({String? fromFormat, String? toFormat}) => DateFormat(toFormat ?? "yyyy-MM-dd")
+      .format(DateFormat(fromFormat ?? "dd / MMM / yyyy").parse(this));
 }
 
 extension DateTimeExtensions on DateTime? {

@@ -16,7 +16,6 @@ class PlanRideController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-
     controllerPickUp.text = homeController.pickUpLocation?.name.value ?? "";
   }
 
@@ -24,25 +23,20 @@ class PlanRideController extends GetxController {
   TextEditingController controllerDestination = TextEditingController();
   RxList<Prediction> placesList = <Prediction>[].obs;
   bool isDestinationSelected = false;
+  RxBool isSuggestionLoading = false.obs;
 
   Future<void> selectLocation({required Prediction location}) async {
-    var selectedLocation =
-        await locationFromAddress(location.description ?? "");
+    var selectedLocation = await locationFromAddress(location.description ?? "");
     if (isDestinationSelected) {
       controllerDestination.text = location.description ?? "";
-      homeController.destinationLocation?.name.value =
-          location.description ?? "";
-      homeController.destinationLocation?.latitude.value =
-          selectedLocation.first.latitude;
-      homeController.destinationLocation?.longitude.value =
-          selectedLocation.first.longitude;
+      homeController.destinationLocation?.name.value = location.description ?? "";
+      homeController.destinationLocation?.latitude.value = selectedLocation.first.latitude;
+      homeController.destinationLocation?.longitude.value = selectedLocation.first.longitude;
     } else {
       controllerPickUp.text = location.description ?? "";
       homeController.pickUpLocation?.name.value = location.description ?? "";
-      homeController.pickUpLocation?.latitude.value =
-          selectedLocation.first.latitude;
-      homeController.pickUpLocation?.longitude.value =
-          selectedLocation.first.longitude;
+      homeController.pickUpLocation?.latitude.value = selectedLocation.first.latitude;
+      homeController.pickUpLocation?.longitude.value = selectedLocation.first.longitude;
     }
     placesList.clear();
   }
@@ -56,25 +50,34 @@ class PlanRideController extends GetxController {
     }
   }
 
-  Future<void> getSuggestion(
-      {required String location, bool isKeralaOnly = false}) async {
-    Map<String, String> queryParams = {
-      "input": location,
-      "key": GoogleMapApiKeys.apiKey,
-      "components": "country:IND",
-      "sessiontoken": DateTime.now().toIso8601String(),
-    };
+  Future<void> getSuggestion({required String location, bool isKeralaOnly = false}) async {
+    try {
+      isSuggestionLoading.value = true;
+      Map<String, String> queryParams = {
+        "input": location,
+        "key": GoogleMapApiKeys.apiKey,
+        "components": "country:IND",
+        "sessiontoken": DateTime.now().toIso8601String(),
+      };
 
-    if (isKeralaOnly) {
-      queryParams.addAll({
-        "location": "10.8505,76.2711",
-        "radius": "200000",
-        "strictbounds": "true"
-      });
+      if (isKeralaOnly) {
+        queryParams.addAll({"location": "10.8505,76.2711", "radius": "200000", "strictbounds": "true"});
+      }
+
+      GetPredictionsResponseModel response =
+          await ApiServices.getSuggestion(queryParameters: queryParams);
+      if (isKeralaOnly) {
+        placesList.value = response.predictions
+                ?.where((p) => p.description?.contains(", Kerala") ?? false) // Filter Kerala cities
+                .toList() ??
+            [];
+      } else {
+        placesList.value = response.predictions ?? [];
+      }
+    } catch (e) {
+      AppConstants.showToast(message: "OOPS,Something went wrong");
+    } finally {
+      isSuggestionLoading.value = false;
     }
-
-    GetPredictionsResponseModel response =
-        await ApiServices.getSuggestion(queryParameters: queryParams);
-    placesList.value = response.predictions ?? [];
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/controller/plan_ride/plan_ride_controller.dart';
@@ -9,6 +10,8 @@ import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/text_fields/app_text_form_fields.dart';
+
+import '../../helper/debouncer.dart';
 
 class PlanRideScreen extends StatelessWidget {
   const PlanRideScreen({Key? key}) : super(key: key);
@@ -55,8 +58,21 @@ class PlanRideScreen extends StatelessWidget {
   }
 }
 
-class SelectedLocation extends StatelessWidget {
+class SelectedLocation extends StatefulWidget {
   const SelectedLocation({super.key});
+
+  @override
+  State<SelectedLocation> createState() => _SelectedLocationState();
+}
+
+final Debouncer _debouncer = Debouncer(milliseconds: 500);
+
+class _SelectedLocationState extends State<SelectedLocation> {
+  @override
+  void dispose() {
+    _debouncer.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,8 +80,7 @@ class SelectedLocation extends StatelessWidget {
     final PlanRideController planRideController = Get.find();
     return Container(
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.sp),
-            border: Border.all(color: AppColors.grey155)),
+            borderRadius: BorderRadius.circular(10.sp), border: Border.all(color: AppColors.grey155)),
         child: Row(
           children: [
             Column(
@@ -88,18 +103,21 @@ class SelectedLocation extends StatelessWidget {
                 children: [
                   AppTextFormField(
                     onChange: (location) {
-                      homeController.pickUpLocation?.longitude.value = 0.0;
-                      planRideController.isDestinationSelected = false;
-                      planRideController.getSuggestion(
-                        location: location,
-                        isKeralaOnly: true,
+                      _debouncer.run(
+                        () {
+                          homeController.pickUpLocation?.longitude.value = 0.0;
+                          planRideController.isDestinationSelected = false;
+                          planRideController.getSuggestion(
+                            location: location,
+                            isKeralaOnly: true,
+                          );
+                        },
                       );
                     },
                     controller: planRideController.controllerPickUp,
                     header: "",
                     border: OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                        borderRadius: BorderRadius.circular(10.sp)),
+                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
                   ),
                   Container(
                     color: AppColors.grey155,
@@ -108,15 +126,18 @@ class SelectedLocation extends StatelessWidget {
                   ),
                   AppTextFormField(
                     onChange: (location) {
-                      homeController.destinationLocation?.longitude.value = 0.0;
-                      planRideController.isDestinationSelected = true;
-                      planRideController.getSuggestion(location: location);
+                      _debouncer.run(
+                        () {
+                          homeController.destinationLocation?.longitude.value = 0.0;
+                          planRideController.isDestinationSelected = true;
+                          planRideController.getSuggestion(location: location);
+                        },
+                      );
                     },
                     controller: planRideController.controllerDestination,
                     header: "",
                     border: OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                        borderRadius: BorderRadius.circular(10.sp)),
+                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
                   )
                 ],
               ),
@@ -130,22 +151,51 @@ class PlacesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetX<PlanRideController>(builder: (controller) {
-      final PlanRideController planRideController = Get.find();
-      return ListView(
-        shrinkWrap: true,
-        children: planRideController.placesList
-            .map((location) => GestureDetector(
-                  onTap: () =>
-                      planRideController.selectLocation(location: location),
-                  child: Container(
-                      decoration: BoxDecoration(
-                          border: Border(
-                              bottom: BorderSide(color: AppColors.grey155))),
-                      padding: EdgeInsets.symmetric(vertical: 10.sp),
-                      child: Text(location.description ?? "")),
-                ))
-            .toList(),
-      );
+      return controller.isSuggestionLoading.value
+          ? _buildShimmerList() // Show shimmer while loading
+          : ListView(
+              shrinkWrap: true,
+              children: controller.placesList
+                  .map((location) => GestureDetector(
+                        onTap: () => controller.selectLocation(location: location),
+                        child: Container(
+                            decoration: BoxDecoration(
+                                border: Border(bottom: BorderSide(color: AppColors.grey155))),
+                            padding: EdgeInsets.symmetric(vertical: 10.sp),
+                            child: Text(location.description ?? "")),
+                      ))
+                  .toList(),
+            );
     });
+  }
+
+  Widget _buildShimmerList() {
+    return ListView.builder(
+      shrinkWrap: true,
+      itemCount: 5, // Show 5 shimmer items
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 12.sp),
+          child: Shimmer.fromColors(
+            baseColor: Colors.grey[300]!,
+            highlightColor: Colors.grey[100]!,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 16.sp,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4.sp),
+                  ),
+                ),
+                SizedBox(height: 3.sp),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
