@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart' as g_loc;
 import 'package:get/get.dart';
 import 'package:location/location.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
@@ -14,25 +15,37 @@ class SplashController extends GetxController implements GetxService {
   @override
   void onInit() async {
     super.onInit();
-    await Future.delayed(Duration(milliseconds: 500));
-
-    bool isServiceEnabled = await Location().serviceEnabled();
+    // await Future.delayed(Duration(milliseconds: 500));
+    Location location = Location();
+    bool isServiceEnabled = await location.serviceEnabled();
 
     if (!isServiceEnabled) {
-      isServiceEnabled = await Location().requestService();
+      isServiceEnabled = await location.requestService();
       if (!isServiceEnabled) {
         print("Location services are disabled.");
         closeApp();
         return;
       }
     }
-    AppConstants.locationData = await Location().getLocation().timeout(
-          Duration(seconds: 3),
-          onTimeout: () => LocationData.fromMap({}), // Return an empty LocationData instance
-        );
 
-    if (AppConstants.locationData?.latitude == null || AppConstants.locationData?.longitude == null) {
-      AppConstants.locationData = await Location().getLocation();
+    AppConstants.locationData = await g_loc.Geolocator.getLastKnownPosition();
+    // AppConstants.locationData = await location.getLocation().timeout(
+    //       Duration(seconds: 3),
+    //       onTimeout: () =>
+    //           LocationData.fromMap({}), // Return an empty LocationData instance
+
+    //     );
+    log('location data: ${AppConstants.locationData}');
+    if (AppConstants.locationData != null) {
+      await Future.delayed(Duration(milliseconds: 500));
+    }
+
+    if (AppConstants.locationData?.latitude == null ||
+        AppConstants.locationData?.longitude == null) {
+      final locationSettings =
+          g_loc.LocationSettings(accuracy: g_loc.LocationAccuracy.lowest);
+      AppConstants.locationData = await g_loc.Geolocator.getCurrentPosition(
+          locationSettings: locationSettings);
     }
 
     final token = box.read(BoxKeys.token);
@@ -45,11 +58,12 @@ class SplashController extends GetxController implements GetxService {
 
     log('Permission: $permissionGranted, Service Enabled: $serviceEnabled');
 
-    final route = (permissionGranted != PermissionStatus.granted || !serviceEnabled)
-        ? AppRoutes.getLocation()
-        : (token?.isEmpty ?? true)
-            ? AppRoutes.getSignInRoute()
-            : AppRoutes.getHome();
+    final route =
+        (permissionGranted != PermissionStatus.granted || !serviceEnabled)
+            ? AppRoutes.getLocation()
+            : (token?.isEmpty ?? true)
+                ? AppRoutes.getSignInRoute()
+                : AppRoutes.getHome();
 
     final currentRoute = Get.currentRoute;
     if (currentRoute != route) {
@@ -72,7 +86,9 @@ class SplashController extends GetxController implements GetxService {
 
     if (permissionGranted == PermissionStatus.granted) {
       final token = box.read(BoxKeys.token);
-      final route = (token?.isEmpty ?? true) ? AppRoutes.getSignInRoute() : AppRoutes.getHome();
+      final route = (token?.isEmpty ?? true)
+          ? AppRoutes.getSignInRoute()
+          : AppRoutes.getHome();
       Get.offAllNamed(route);
     }
   }

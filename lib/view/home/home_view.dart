@@ -8,6 +8,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/assets/images.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
+import 'package:waiver_user/controller/ride_option/ride_options_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
@@ -88,20 +89,26 @@ class HomeScreen extends StatelessWidget {
                     // scrollGesturesEnabled: false,
                     onCameraMove: (CameraPosition position) {
                       controller.cameraZoom.value = position.zoom;
-                      if (controller.passengerState.value == PassengerState.idle) {
-                        controller.pickUpLocation?.longitude.value = position.target.longitude;
-                        controller.pickUpLocation?.latitude.value = position.target.latitude;
+                      if (controller.passengerState.value ==
+                          PassengerState.idle) {
+                        controller.pickUpLocation?.longitude.value =
+                            position.target.longitude;
+                        controller.pickUpLocation?.latitude.value =
+                            position.target.latitude;
                       }
                     },
-                    onCameraIdle: () async =>
-                        controller.pickUpLocation?.name.value = await controller.getLocationDetails(),
-                    style: Get.isDarkMode ? AppConstants.darkMapStyle : AppConstants.lightMapStyle,
+                    onCameraIdle: () async => controller.pickUpLocation?.name
+                        .value = await controller.getLocationDetails(),
+                    style: Get.isDarkMode
+                        ? AppConstants.darkMapStyle
+                        : AppConstants.lightMapStyle,
                     // mapType: MapType.terrain,
                     markers: controller.driverPostion.value != null
                         ? {
                             Marker(
                               markerId: const MarkerId("pickUp"),
-                              icon: homeController.customIcon ?? BitmapDescriptor.defaultMarker,
+                              icon: homeController.customIcon ??
+                                  BitmapDescriptor.defaultMarker,
                               position: LatLng(
                                 controller.pickUpLocation?.latitude.value ?? 0,
                                 controller.pickUpLocation?.longitude.value ?? 0,
@@ -113,14 +120,19 @@ class HomeScreen extends StatelessWidget {
                               icon: homeController.destinationPositionIcon ??
                                   BitmapDescriptor.defaultMarker,
                               position: LatLng(
-                                controller.destinationLocation?.latitude.value ?? 0,
-                                controller.destinationLocation?.longitude.value ?? 0,
+                                controller
+                                        .destinationLocation?.latitude.value ??
+                                    0,
+                                controller
+                                        .destinationLocation?.longitude.value ??
+                                    0,
                               ),
                               anchor: Offset(0.5, 0.5),
                             ),
                             Marker(
                               markerId: const MarkerId("Driver"),
-                              icon: homeController.customIcon ?? BitmapDescriptor.defaultMarker,
+                              icon: homeController.customIcon ??
+                                  BitmapDescriptor.defaultMarker,
                               position: LatLng(
                                 controller.driverPostion.value?.latitude ?? 0,
                                 controller.driverPostion.value?.longitude ?? 0,
@@ -131,10 +143,13 @@ class HomeScreen extends StatelessWidget {
                         : {
                             Marker(
                                 markerId: const MarkerId("1"),
-                                icon: homeController.customIcon ?? BitmapDescriptor.defaultMarker,
+                                icon: homeController.customIcon ??
+                                    BitmapDescriptor.defaultMarker,
                                 position: LatLng(
-                                  controller.pickUpLocation?.latitude.value ?? 0,
-                                  controller.pickUpLocation?.longitude.value ?? 0,
+                                  controller.pickUpLocation?.latitude.value ??
+                                      0,
+                                  controller.pickUpLocation?.longitude.value ??
+                                      0,
                                 )),
                           },
                     initialCameraPosition: CameraPosition(
@@ -144,11 +159,14 @@ class HomeScreen extends StatelessWidget {
                       ),
                       zoom: controller.cameraZoom.value,
                     ),
-                    onMapCreated: (GoogleMapController googleMapController) async {
+                    onMapCreated:
+                        (GoogleMapController googleMapController) async {
                       controller.googleMapController = googleMapController;
                       await controller.onMapCreate();
                     },
-                    polylines: controller.polyline.value != null ? {controller.polyline.value!} : {},
+                    polylines: controller.polyline.value != null
+                        ? {controller.polyline.value!}
+                        : {},
                   );
                 }),
               );
@@ -261,7 +279,8 @@ class DropSuggestionWidget extends StatelessWidget {
               SizedBox(
                 child: Text(
                   item.dropAddress,
-                  style: TextStyle(fontWeight: FontWeight.w400, fontSize: 12.sp),
+                  style:
+                      TextStyle(fontWeight: FontWeight.w400, fontSize: 12.sp),
                 ),
               ),
             ],
@@ -337,7 +356,8 @@ class Recenter extends StatelessWidget {
         GestureDetector(
           onTap: () {
             homeController.cameraZoom.value = 14.0;
-            homeController.googleMapController?.animateCamera(CameraUpdate.newCameraPosition(
+            homeController.googleMapController
+                ?.animateCamera(CameraUpdate.newCameraPosition(
               CameraPosition(
                 zoom: homeController.cameraZoom.value,
                 target: LatLng(homeController.currentLocation?.latitude ?? 0.0,
@@ -390,7 +410,9 @@ class CashWidget extends StatelessWidget {
             children: [
               Obx(() {
                 return Text(
-                  homeController.paymentType.value == "CSH" ? "Cash" : "Online Payment",
+                  homeController.paymentType.value == "CSH"
+                      ? "Cash"
+                      : "Online Payment",
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 14.sp,
@@ -427,7 +449,8 @@ class PaymentMethodBottomSheet extends StatelessWidget {
         return controller.isRideOptionsLoading.value
             ? LoadingBarsAnimation()
             : ListView(
-                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding:
+                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 shrinkWrap: true,
                 children: [
                   Row(
@@ -452,6 +475,56 @@ class PaymentMethodBottomSheet extends StatelessWidget {
                     height: 20.sp,
                   ),
                 ],
+              );
+      }),
+    );
+  }
+}
+
+class TripTypeBottomSheet extends StatelessWidget {
+  const TripTypeBottomSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+          color: context.theme.primaryColor,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(10.sp),
+            topRight: Radius.circular(10.sp),
+          )),
+      child: GetX<RideOptionsController>(builder: (controller) {
+        return controller.isRideOptionsLoading.value
+            ? LoadingBarsAnimation(height: 160.h)
+            : Padding(
+                padding:
+                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        BackArrow(
+                          onTap: Get.back,
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 20.sp),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: controller.tripTypes
+                          .map(
+                            (tripType) => TripTypeListingContainer(
+                              tripType: tripType,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    SizedBox(
+                      height: 20.sp,
+                    ),
+                  ],
+                ),
               );
       }),
     );
@@ -498,7 +571,8 @@ class PaymentOptionsListingContainer extends StatelessWidget {
               child: paymentOption.name == "Cash"
                   ? Icon(
                       Icons.currency_rupee,
-                      color: homeController.selectedPaymentMethod.value == paymentOption
+                      color: homeController.selectedPaymentMethod.value ==
+                              paymentOption
                           ? Colors.black
                           : null,
                     )
@@ -513,7 +587,8 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                 Text(
                   paymentOption.name ?? "",
                   style: TextStyle(
-                      fontWeight: FontWeight.w600, color: context.theme.textTheme.bodyLarge?.color),
+                      fontWeight: FontWeight.w600,
+                      color: context.theme.textTheme.bodyLarge?.color),
                 ),
                 Text(
                   paymentOption.subtext ?? "",
@@ -526,5 +601,61 @@ class PaymentOptionsListingContainer extends StatelessWidget {
         ),
       );
     }));
+  }
+}
+
+class TripTypeListingContainer extends StatelessWidget {
+  final TripTypeModel tripType;
+
+  const TripTypeListingContainer({
+    super.key,
+    required this.tripType,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        final RideOptionsController controller = Get.find();
+        controller.tripType.value = tripType.code;
+
+        controller.getRideOptions();
+      },
+      child: GetX<RideOptionsController>(
+        builder: (controller) {
+          return Container(
+            margin: EdgeInsets.only(bottom: 20.sp),
+            width: 160.w,
+            height: 55.h,
+            padding: EdgeInsets.symmetric(vertical: 8.sp, horizontal: 16.sp),
+            decoration: BoxDecoration(
+              color: controller.tripType.value == tripType.code
+                  ? AppColors.yellow230
+                  : context.theme.primaryColor,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.grey155),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                SizedBox(
+                  width: 43.sp,
+                  child: tripType.code == 'CHR'
+                      ? Image.asset(tripType.image)
+                      : Image.asset(tripType.image),
+                ),
+                const SizedBox(width: 13),
+                Text(
+                  tripType.text,
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: context.theme.textTheme.bodyLarge?.color),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 }

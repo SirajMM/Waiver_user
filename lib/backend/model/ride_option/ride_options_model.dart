@@ -15,6 +15,18 @@ class TripsModeModel {
   });
 }
 
+class TripTypeModel {
+  String text;
+  String image;
+  String code;
+
+  TripTypeModel({
+    required this.text,
+    required this.image,
+    required this.code,
+  });
+}
+
 RideOptionsResponse rideOptionsResponseFromJson(String str) =>
     RideOptionsResponse.fromJson(json.decode(str));
 

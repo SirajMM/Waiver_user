@@ -378,77 +378,69 @@ class YellowButton extends StatelessWidget {
 
 class SolidButton extends StatelessWidget {
   final String text;
-  final double? height;
-  final double? width;
-  final double? fontSize;
-  final double? radius;
-  final Color? buttonColor;
-  final Color? borderColor;
+  final double? height, width, fontSize, radius;
+  final Color? buttonColor, borderColor;
   final TextStyle? style;
+  final VoidCallback? onTap;
+  final bool isLoading;
+  final Widget? prefixIcon, suffixIcon;
 
-  final void Function()? onTap;
-  final bool? isLoading;
-  final Widget? prefixIcon;
-  final Widget? suffixIcon;
   const SolidButton({
     super.key,
     required this.text,
     this.height,
-    this.fontSize,
-    this.onTap,
     this.width,
+    this.fontSize,
     this.radius,
+    this.buttonColor,
     this.borderColor,
     this.style,
-    this.buttonColor,
-    this.isLoading,
+    this.onTap,
+    this.isLoading = false,
     this.prefixIcon,
     this.suffixIcon,
   });
 
   @override
   Widget build(BuildContext context) {
+    final defaultHeight = height ?? 52.sp;
+    final defaultWidth = width ?? 370.sp;
+    final defaultRadius = radius ?? 8.sp;
+
     return SizedBox(
-      height: height,
-      width: width,
+      height: defaultHeight,
+      width: defaultWidth,
       child: GestureDetector(
-        onTap: (isLoading ?? false) ? null : onTap,
+        onTap: isLoading ? null : onTap,
         child: Center(
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
-            height: (isLoading ?? false) ? height ?? 60.sp : height ?? 52.sp,
-            width: (isLoading ?? false) ? height ?? 60.sp : width ?? 370.sp,
+            height: isLoading ? 60.sp : defaultHeight,
+            width: isLoading ? 60.sp : defaultWidth,
             decoration: BoxDecoration(
               border: Border.all(color: borderColor ?? Colors.transparent),
-              borderRadius: BorderRadius.circular(
-                (isLoading ?? false) ? 55.sp : radius ?? 8.sp,
-              ),
+              borderRadius:
+                  BorderRadius.circular(isLoading ? 55.sp : defaultRadius),
               color: buttonColor ?? AppColors.yellow230,
             ),
             child: Center(
-              child: isLoading ?? false
-                  ? CircularProgressIndicator(
-                      color: AppColors.black,
-                    )
+              child: isLoading
+                  ? CircularProgressIndicator(color: AppColors.black)
                   : Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        prefixIcon ??
-                            SizedBox(
-                              width: 0.sp,
-                            ),
-                        Text(
-                          text,
-                          style: style ??
-                              TextStyle(
-                                fontSize: fontSize ?? 16.sp,
-                                color: AppColors.black,
-                              ),
+                        if (prefixIcon != null) prefixIcon!,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: Text(
+                            text,
+                            style: style ??
+                                TextStyle(
+                                    fontSize: fontSize ?? 16.sp,
+                                    color: AppColors.black),
+                          ),
                         ),
-                        suffixIcon ??
-                            SizedBox(
-                              width: 0.sp,
-                            ),
+                        if (suffixIcon != null) suffixIcon!,
                       ],
                     ),
             ),

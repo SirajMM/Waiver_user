@@ -60,7 +60,7 @@ class VehiclesController extends GetxController {
     vehicleTypes = response.data ?? [];
   }
 
-  addVehicle() async {
+  Future<void> addVehicle() async {
     try {
       isLoading.value = true;
       AddvehicleResponseModel response = await ApiServices.addVehicle(body: {

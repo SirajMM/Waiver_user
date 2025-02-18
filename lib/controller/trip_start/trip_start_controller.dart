@@ -83,7 +83,7 @@ class TripStartController extends GetxController {
   void getPolyPoints() async {
     // try {
     isLoading.value = true;
-    PolylinePoints polylinePoints = PolylinePoints();
+    // PolylinePoints polylinePoints = PolylinePoints();
     //   PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
     //       GoogleMapApiKeys.apiKey,
     //       PointLatLng(driverLocation.value?.latitude ?? 0.0,

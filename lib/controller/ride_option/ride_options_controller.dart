@@ -29,8 +29,11 @@ class RideOptionsController extends GetxController implements GetxService {
     super.onInit();
     try {
       isLoading.value = true;
-      await Future.wait(
-          [getVehicles(), getVehicleTypes(), getTransmissionTypes()]);
+      await Future.wait([
+        getVehicles(),
+        getVehicleTypes(),
+        getTransmissionTypes(),
+      ]);
     } catch (error) {
       isError.value = false;
     } finally {
@@ -40,6 +43,7 @@ class RideOptionsController extends GetxController implements GetxService {
 
   RxList<RideOptionsData>? rideOptionData = <RideOptionsData>[].obs;
   String? paymentType;
+  RxString tripType = ''.obs;
   Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
   List<PaymentMethodData> paymentOption = [
     PaymentMethodData(
@@ -58,6 +62,15 @@ class RideOptionsController extends GetxController implements GetxService {
         text: "Round Trip",
         subText: "Return Journey in Same Vehicle",
         code: TripMode.roundTrip),
+  ];
+
+  List<TripTypeModel> tripTypes = [
+    TripTypeModel(
+        text: "Chauffeur",
+        code: DriverTypes.chauffeur,
+        image: AppIcons.chauffeurIcon),
+    TripTypeModel(
+        text: "Cab", code: DriverTypes.driver, image: AppIcons.cabIcon),
   ];
 
   RxBool isLoading = false.obs;
@@ -217,6 +230,7 @@ class RideOptionsController extends GetxController implements GetxService {
       log('$error', error: error, stackTrace: stackTrace);
       AppConstants.showToast(message: "Oops Something went wrong");
     } finally {
+      await Future.delayed(Duration(milliseconds: 200));
       isContinueButtonLoading.value = false;
     }
   }
@@ -235,10 +249,12 @@ class RideOptionsController extends GetxController implements GetxService {
           "end_loc_lat": homeController.destinationLocation?.latitude.value
               ?.toStringAsFixed(6),
           "ride_type": selectedTripMode.value?.code,
-          "driver_type": homeController.selectedTripTypes.value?.typeCode,
+          "driver_type": tripType.value,
+          // "driver_type": homeController.selectedTripTypes.value?.typeCode,
         });
-        homeController.rideOptions = response.data ?? [];
+        homeController.rideOptions.value = response.data ?? [];
         log(homeController.rideOptions.toString());
+
         Get.bottomSheet(ConfirmBookingBottomSheet(), isScrollControlled: true);
       } finally {
         isRideOptionsLoading.value = false;
@@ -260,6 +276,7 @@ class RideOptionsController extends GetxController implements GetxService {
   void clearSelectedFields() {
     homeController.selectedTripTypes.value = null;
     homeController.selectedRideOption.value = null;
+    selectedVehicle.value = null;
     selectedPaymentMethod.value = null;
     selectedTripMode.value = null;
     paymentType = null;

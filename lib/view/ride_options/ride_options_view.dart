@@ -13,6 +13,7 @@ import 'package:waiver_user/core/widgets/circle_with_icon.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/core/widgets/text_fields/app_text_form_fields.dart';
 import 'package:waiver_user/helper/validators.dart';
+import 'package:waiver_user/view/home/home_view.dart';
 
 import '../../backend/model/profile/profile_model.dart';
 import '../../controller/home/home_controller.dart';
@@ -88,16 +89,18 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
                   Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: controller.rideOptions
-                            .map(
-                              (rideOption) => RideOptionsListingContainer(
-                                rideOption: rideOption,
-                              ),
-                            )
-                            .toList(),
-                      ),
+                      Obx(() {
+                        return Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: controller.rideOptions
+                              .map(
+                                (rideOption) => RideOptionsListingContainer(
+                                  rideOption: rideOption,
+                                ),
+                              )
+                              .toList(),
+                        );
+                      }),
                       // SizedBox(
                       //   height: 10.sp,
                       // ),
@@ -341,7 +344,9 @@ class PaymentOptionsListingContainer extends StatelessWidget {
       }
       print(rideOptionsController.paymentType);
       rideOptionsController.selectedPaymentMethod.value = paymentOption;
-      rideOptionsController.getRideOptions();
+      Get.back();
+      Get.bottomSheet(TripTypeBottomSheet());
+      // rideOptionsController.getRideOptions();
     }, child: GetX<HomeController>(builder: (controller) {
       return Container(
         margin: EdgeInsets.only(bottom: 20.sp),
