@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart' as g_loc;
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:location/location.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
@@ -28,26 +29,25 @@ class SplashController extends GetxController implements GetxService {
       }
     }
 
-    AppConstants.locationData = await g_loc.Geolocator.getLastKnownPosition();
+    // AppConstants.locationData = await g_loc.Geolocator.getLastKnownPosition();
     // AppConstants.locationData = await location.getLocation().timeout(
     //       Duration(seconds: 3),
     //       onTimeout: () =>
     //           LocationData.fromMap({}), // Return an empty LocationData instance
 
     //     );
-    log('location data: ${AppConstants.locationData}');
-    if (AppConstants.locationData != null) {
-      await Future.delayed(Duration(milliseconds: 500));
-    }
 
-    if (AppConstants.locationData?.latitude == null ||
-        AppConstants.locationData?.longitude == null) {
-      final locationSettings =
-          g_loc.LocationSettings(accuracy: g_loc.LocationAccuracy.lowest);
-      AppConstants.locationData = await g_loc.Geolocator.getCurrentPosition(
-          locationSettings: locationSettings);
-    }
+    await Future.delayed(Duration(milliseconds: 800));
 
+    // if (AppConstants.locationData?.latitude == null ||
+    //     AppConstants.locationData?.longitude == null) {
+    //   final locationSettings =
+    //       g_loc.LocationSettings(accuracy: g_loc.LocationAccuracy.lowest);
+    //   AppConstants.locationData = await g_loc.Geolocator.getCurrentPosition(
+    //       locationSettings: locationSettings);
+    // }
+
+    AppConstants.locationData = getLocationData();
     final token = box.read(BoxKeys.token);
     log('Token: ${token ?? "No Token"}');
 
@@ -99,5 +99,22 @@ class SplashController extends GetxController implements GetxService {
     } else if (Platform.isIOS) {
       exit(0); // Close app on iOS
     }
+  }
+
+  LocationData? getLocationData() {
+    final data = box.read(BoxKeys.lastLocation);
+    if (data != null) {
+      return LocationData.fromMap({
+        'latitude': data['latitude'],
+        'longitude': data['longitude'],
+        'accuracy': data['accuracy'],
+        'altitude': data['altitude'],
+        'speed': data['speed'],
+        'speedAccuracy': data['speedAccuracy'],
+        'heading': data['heading'],
+        'time': data['time'],
+      });
+    }
+    return null;
   }
 }

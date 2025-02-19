@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -87,16 +88,7 @@ class HomeScreen extends StatelessWidget {
                 body: GetX<HomeController>(builder: (controller) {
                   return GoogleMap(
                     // scrollGesturesEnabled: false,
-                    onCameraMove: (CameraPosition position) {
-                      controller.cameraZoom.value = position.zoom;
-                      if (controller.passengerState.value ==
-                          PassengerState.idle) {
-                        controller.pickUpLocation?.longitude.value =
-                            position.target.longitude;
-                        controller.pickUpLocation?.latitude.value =
-                            position.target.latitude;
-                      }
-                    },
+                    onCameraMove: controller.onCameraMove,
                     onCameraIdle: () async => controller.pickUpLocation?.name
                         .value = await controller.getLocationDetails(),
                     style: Get.isDarkMode
@@ -353,33 +345,29 @@ class Recenter extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        GestureDetector(
-          onTap: () {
-            homeController.cameraZoom.value = 14.0;
-            homeController.googleMapController
-                ?.animateCamera(CameraUpdate.newCameraPosition(
-              CameraPosition(
-                zoom: homeController.cameraZoom.value,
-                target: LatLng(homeController.currentLocation?.latitude ?? 0.0,
-                    homeController.currentLocation?.longitude ?? 0.0),
-              ),
-            ));
+        GetX<HomeController>(
+          builder: (controller) {
+            return GestureDetector(
+              onTap: controller.recenter,
+              child: Container(
+                  padding: EdgeInsets.all(5.sp),
+                  margin: EdgeInsets.all(10.sp),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: context.theme.primaryColor,
+                    boxShadow: [
+                      BoxShadow(
+                          color: AppColors.black.withOpacity(.1),
+                          offset: Offset(3, 3),
+                          blurRadius: 5,
+                          spreadRadius: 5)
+                    ],
+                  ),
+                  child: controller.recenterLoading.value
+                      ? CupertinoActivityIndicator(radius: 12)
+                      : Icon(Icons.location_searching)),
+            );
           },
-          child: Container(
-              padding: EdgeInsets.all(5.sp),
-              margin: EdgeInsets.all(10.sp),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: context.theme.primaryColor,
-                boxShadow: [
-                  BoxShadow(
-                      color: AppColors.black.withOpacity(.1),
-                      offset: Offset(3, 3),
-                      blurRadius: 5,
-                      spreadRadius: 5)
-                ],
-              ),
-              child: Icon(Icons.location_searching)),
         ),
       ],
     );

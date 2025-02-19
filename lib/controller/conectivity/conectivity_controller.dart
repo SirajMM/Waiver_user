@@ -5,14 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:location/location.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
 
 class NetworkController extends GetxService {
   final Connectivity _connectivity = Connectivity();
   @override
-  void onInit() {
+  void onInit() async {
+    super.onInit();
     _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
     Geolocator.getServiceStatusStream().listen(_requestPermission);
-    super.onInit();
+    AppConstants.locationData = await Location().getLocation();
   }
 
   Future<void> _updateConnectionStatus(

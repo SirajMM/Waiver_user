@@ -27,7 +27,7 @@ class HomeController extends GetxController implements GetxService {
   final HomeParser parser;
   HomeController({required this.parser});
 
-  Position? currentLocation;
+  loc.LocationData? currentLocation;
   late Razorpay razorpay;
 
   @override
@@ -40,54 +40,60 @@ class HomeController extends GetxController implements GetxService {
     // loc.Location location = loc.Location();
     try {
       isLoading.value = true;
-
-      final results = await Future.wait([
+      currentLocation = AppConstants.locationData;
+      log("currect location $currentLocation");
+      List<Future> apis = [
         latestActiveRide(),
-        // location.getLocation(),
         svgToBitmapDescriptor(AppIcons.mapMarker),
         svgToBitmapDescriptor(AppIcons.destinationMapMarker),
-      ]);
+      ];
+      if (currentLocation == null) apis.add(loc.Location().getLocation());
 
-      currentLocation = AppConstants.locationData;
+      final results = await Future.wait(apis);
+
       customIcon = results[1] as BitmapDescriptor;
       destinationPositionIcon = results[2] as BitmapDescriptor;
+      if (currentLocation == null)
+        currentLocation = results[3] as loc.LocationData;
       pickUpLocation = TripsLocations(
           latitude: Rx(currentLocation?.latitude),
           longitude: Rx(currentLocation?.longitude),
           name: "".obs);
       isLoading.value = false;
-      // location.onLocationChanged.listen((newLoc) {
-      //   if (passengerState.value == PassengerState.goingToDestination) {
-      //     currentLocation = newLoc;
-      //     pickUpLocation?.longitude.value = currentLocation!.longitude;
-      //     pickUpLocation?.latitude.value = currentLocation!.latitude;
-      //     if (googleMapController != null) {
-      //       googleMapController!.animateCamera(
-      //         CameraUpdate.newCameraPosition(
-      //           CameraPosition(
-      //             zoom: cameraZoom.value,
-      //             target:
-      //                 LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
-      //           ),
-      //         ),
-      //       );
-      //     }
-      //
-      //     update();
-      //   }
-      // });
+      loc.Location().onLocationChanged.listen((newLoc) {
+        saveLocationData(newLoc);
+        if (passengerState.value == PassengerState.goingToDestination) {
+          currentLocation = newLoc;
+          pickUpLocation?.longitude.value = currentLocation!.longitude;
+          pickUpLocation?.latitude.value = currentLocation!.latitude;
+          if (googleMapController != null) {
+            googleMapController!.animateCamera(
+              CameraUpdate.newCameraPosition(
+                CameraPosition(
+                  zoom: cameraZoom.value,
+                  target:
+                      LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
+                ),
+              ),
+            );
+          }
+
+          update();
+        }
+      });
 
       pickUpLocation?.name.value = await getLocationDetails();
 
       getDriverPosition();
-      final newPosition = await Geolocator.getCurrentPosition();
-      if (newPosition != currentLocation) {
-        pickUpLocation = TripsLocations(
-            latitude: Rx(newPosition.latitude),
-            longitude: Rx(newPosition.longitude),
-            name: "".obs);
-        pickUpLocation?.name.value = await getLocationDetails();
-      }
+      // final newPosition = await loc.Location().getLocation();
+      // if (newPosition != currentLocation) {
+      //   pickUpLocation = TripsLocations(
+      //       latitude: Rx(newPosition.latitude),
+      //       longitude: Rx(newPosition.longitude),
+      //       name: "".obs);
+      //   pickUpLocation?.name.value = await getLocationDetails();
+      // }
+      saveLocationData(currentLocation!);
     } catch (error, s) {
       isError.value = false;
       log(error.toString(), error: error, stackTrace: s);
@@ -112,6 +118,7 @@ class HomeController extends GetxController implements GetxService {
         name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
   ];
   RxDouble cameraZoom = 14.0.obs;
+  RxBool recenterLoading = false.obs;
   void checkOut(amount) {
     var options = {
       'key': 'rzp_live_AGIJ73c4q0mVTI',
@@ -245,6 +252,15 @@ class HomeController extends GetxController implements GetxService {
       isError.value = false;
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  void onCameraMove(CameraPosition position) {
+    cameraZoom.value = position.zoom;
+
+    if (passengerState.value == PassengerState.idle) {
+      pickUpLocation?.longitude.value = position.target.longitude;
+      pickUpLocation?.latitude.value = position.target.latitude;
     }
   }
 
@@ -521,5 +537,37 @@ class HomeController extends GetxController implements GetxService {
     image.dispose();
 
     return BitmapDescriptor.bytes(imageBytes);
+  }
+
+  void recenter() {
+    if (!recenterLoading.value) {
+      recenterLoading.value = true;
+      loc.Location().getLocation().then(
+        (newLoc) {
+          recenterLoading.value = false;
+          saveLocationData(newLoc);
+          googleMapController?.animateCamera(CameraUpdate.newCameraPosition(
+            CameraPosition(
+              zoom: cameraZoom.value,
+              target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
+            ),
+          ));
+        },
+      );
+      cameraZoom.value = 14.0;
+    }
+  }
+
+  void saveLocationData(loc.LocationData locationData) {
+    box.write(BoxKeys.lastLocation, {
+      'latitude': locationData.latitude,
+      'longitude': locationData.longitude,
+      'accuracy': locationData.accuracy,
+      'altitude': locationData.altitude,
+      'speed': locationData.speed,
+      'speedAccuracy': locationData.speedAccuracy,
+      'heading': locationData.heading,
+      'time': locationData.time, // `time` is already an integer (milliseconds)
+    });
   }
 }

@@ -12,6 +12,7 @@ class BoxKeys {
   static String rideId = "rideId";
   static String paymentMethod = "paymentMethod";
   static String paymentType = "paymentType";
+  static String lastLocation = "lastLocation";
 }
 
 enum ShowTimerState { timer, text, loading }
