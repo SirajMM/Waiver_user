@@ -10,12 +10,14 @@ import 'package:waiver_user/backend/binding/otp/otp_binding.dart';
 import 'package:waiver_user/backend/binding/plan_ride/plan_ride_binding.dart';
 import 'package:waiver_user/backend/binding/preference/preference_binding.dart';
 import 'package:waiver_user/backend/binding/profile/profile_binding.dart';
+import 'package:waiver_user/backend/binding/refer/refer_binding.dart';
 import 'package:waiver_user/backend/binding/ride_option/ride_option_binding.dart';
 import 'package:waiver_user/backend/binding/ride_start/ride_start_binding.dart';
 import 'package:waiver_user/backend/binding/settings/settings_binding.dart';
 import 'package:waiver_user/backend/binding/setup_account/setup_account_binding.dart';
 import 'package:waiver_user/backend/binding/sign_in/signin_binding.dart';
 import 'package:waiver_user/backend/binding/splash/splash_binding.dart';
+import 'package:waiver_user/backend/binding/subscrption/subscription_binding.dart';
 import 'package:waiver_user/backend/binding/trip_help/trip_help_binding.dart';
 import 'package:waiver_user/backend/binding/trip_start/trip_start_binding.dart';
 import 'package:waiver_user/backend/binding/user_heip/user_heip_binding.dart';
@@ -31,11 +33,13 @@ import 'package:waiver_user/view/otp/otp_view.dart';
 import 'package:waiver_user/view/plan_ride/plan_ride_view.dart';
 import 'package:waiver_user/view/preferences/preferences_view.dart';
 import 'package:waiver_user/view/profile/profile_view.dart';
+import 'package:waiver_user/view/refer/refer_view.dart';
 import 'package:waiver_user/view/ride_options/ride_options_view.dart';
 import 'package:waiver_user/view/ride_start/ride_start_view.dart';
 import 'package:waiver_user/view/settings/settings_view.dart';
 import 'package:waiver_user/view/setup_account/setup_account_view.dart';
 import 'package:waiver_user/view/sign_in/sign_in_view.dart';
+import 'package:waiver_user/view/subscription/subscription_view.dart';
 import 'package:waiver_user/view/trip_details/trip_details_view.dart';
 import 'package:waiver_user/view/trip_help/trip_help_view.dart';
 import 'package:waiver_user/view/trip_start/trip_start_view.dart';
@@ -199,10 +203,10 @@ class AppRoutes {
         name: AppRoutes.tripDetails,
         page: () => const TripDetailsScreen(),
         binding: TripDetailsControllerBinding()),
-    // GetPage(
-    //     name: AppRoutes.refer,
-    //     page: () => const ReferScreen(),
-    //     binding: ReferControllerBinding()),
+    GetPage(
+        name: AppRoutes.refer,
+        page: () => const ReferScreen(),
+        binding: ReferBinding()),
     GetPage(
         name: AppRoutes.notification,
         page: () => const NotificationScreen(),
@@ -231,10 +235,10 @@ class AppRoutes {
         name: AppRoutes.preferences,
         page: () => const PreferencesScreen(),
         binding: PreferencesBinding()),
-    // GetPage(
-    //     name: AppRoutes.subscription,
-    //     page: () => const SubscriptionScreen(),
-    //     binding: SubscriptionControllerBinding()),
+    GetPage(
+        name: AppRoutes.subscription,
+        page: () => const SubscriptionScreen(),
+        binding: SubscriptionBinding()),
     GetPage(
         name: AppRoutes.coupons,
         page: () => const CouponsScreen(),

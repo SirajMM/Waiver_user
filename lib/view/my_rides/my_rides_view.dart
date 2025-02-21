@@ -68,228 +68,166 @@ class MyRideWidget extends StatelessWidget {
     DateTime dateTime = DateTime.parse(item.startTime.toString());
     String formattedDate =
         DateFormat('d MMM yyyy \'at\' h:mma').format(dateTime);
-    return Container(
-      decoration: BoxDecoration(
-          // color: context.theme.indicatorColor.withOpacity(.5),
-          color: context.theme.cardColor,
-          borderRadius: BorderRadius.circular(15)),
-      margin: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 10.sp),
-      padding: EdgeInsets.all(16.sp),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        double width = constraints.maxWidth;
+        double padding = width * 0.05;
+        double imageSize = width * 0.12;
+        return Container(
+          decoration: BoxDecoration(
+              color: context.theme.cardColor,
+              borderRadius: BorderRadius.circular(15)),
+          margin: EdgeInsets.symmetric(horizontal: padding, vertical: 10.sp),
+          padding: EdgeInsets.all(padding),
+          child: Column(
             children: [
-              AppNetworkImage(
-                imageUrl: item.driverProfileImage ?? "",
-                height: 50.sp,
-              ),
-              SizedBox(
-                width: 20.sp,
-              ),
-              Column(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        item.driver ?? "No Driver Assigned",
-                        style: TextStyle(
-                            fontSize: 16.sp, fontWeight: FontWeight.w500),
-                      ),
-                      Icon(
-                        Icons.star_rate_rounded,
-                        color: AppColors.yellow,
-                      ),
-                      Text(
-                        (0.0).toString(),
-                        style: TextStyle(
-                            fontSize: 14.sp, fontWeight: FontWeight.w500),
-                      ),
-                    ],
+                  AppNetworkImage(
+                    imageUrl: item.driverProfileImage ?? "",
+                    height: imageSize,
                   ),
-                  Text(
-                    item.rideType ?? "",
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                    ),
-                  ),
-                ],
-              ),
-
-              // GestureDetector(
-              //   onTap: () {
-              //     if (item..value == true) {
-              //       MyRidesController.to.removeFavorite(item.driver ?? "");
-              //     } else {
-              //       MyRidesController.to.addFavorite(item.driver ?? "");
-              //     }
-              //     item.isFavourite.toggle(); // Toggle the value
-              //   },
-              //   child: Container(
-              //     height: 30.sp,
-              //     width: 30.sp,
-              //     decoration: BoxDecoration(
-              //       shape: BoxShape.circle,
-              //       color: AppColors.yellow230,
-              //     ),
-              //     child: Center(
-              //       child: Obx(
-              //         () => Icon(
-              //           item.isFavourite.value == true
-              //               ? Icons.check
-              //               : Icons.add,
-              //         ),
-              //       ),
-              //     ),
-              //   ),
-              // )
-            ],
-          ),
-          SizedBox(
-            height: 16.sp,
-          ),
-          Divider(
-            color: AppColors.grey229,
-          ),
-          SizedBox(
-            height: 16.sp,
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                height: 30.sp,
-                width: 30.sp,
-                decoration: BoxDecoration(
-                    color: context.theme.indicatorColor,
-                    shape: BoxShape.circle),
-                child: Center(
-                  child: Icon(
-                    size: 20,
-                    Icons.location_on_sharp,
-                    color: context.theme.primaryColor,
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 8.sp,
-              ),
-              Text(
-                item.distance.toString() + "km",
-              ),
-              SizedBox(
-                width: 8.sp,
-              ),
-              Container(
-                height: 30.sp,
-                width: 30.sp,
-                decoration: BoxDecoration(
-                    color: context.theme.indicatorColor,
-                    shape: BoxShape.circle),
-                child: Center(
-                  child: Icon(
-                    Icons.access_time_filled_outlined,
-                    size: 20,
-                    color: context.theme.primaryColor,
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 8.sp,
-              ),
-              Text(
-                '${(item.duration! ~/ 60)} mins', // Ensure item.duration is in seconds and convert to minutes
-              ),
-              SizedBox(
-                width: 8.sp,
-              ),
-              Container(
-                height: 30.sp,
-                width: 30.sp,
-                decoration: BoxDecoration(
-                    color: context.theme.indicatorColor,
-                    shape: BoxShape.circle),
-                child: Icon(
-                  Icons.account_balance_wallet_rounded,
-                  size: 20,
-                  color: context.theme.primaryColor,
-                ),
-              ),
-              SizedBox(
-                width: 8.sp,
-              ),
-              Text(
-                "₹${item.amount}",
-              ),
-            ],
-          ),
-          SizedBox(
-            height: 16.sp,
-          ),
-          Row(
-            children: [const Text("Date & Time : "), Text(formattedDate)],
-          ),
-          SizedBox(
-            height: 16.sp,
-          ),
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8.sp),
-              border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-            ),
-            padding: EdgeInsets.symmetric(horizontal: 8.sp, vertical: 15.sp),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Image.asset(
-                  AppIcons.startAndStop,
-                  height: 100.sp,
-                ),
-                // Use Expanded to make the Text widgets more flexible
-                Expanded(
-                  child: Container(
-                    height: 80.sp,
+                  SizedBox(width: 20.sp),
+                  Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                (item.driver?.isEmpty ?? false)
+                                    ? "Driver Name Not Available"
+                                    : item.driver ?? '',
+                                style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w500),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Icon(
+                              Icons.star_rate_rounded,
+                              color: AppColors.yellow,
+                            ),
+                            Text(
+                              (0.0).toString(),
+                              style: TextStyle(
+                                  fontSize: 14.sp, fontWeight: FontWeight.w500),
+                            ),
+                          ],
+                        ),
                         Text(
-                          item.startLocation ?? "",
-                          maxLines: 1,
-                          style: TextStyle(fontSize: 14.sp),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        SizedBox(
-                          height: 14.sp,
-                        ),
-                        Container(
-                          height: 1.5.sp,
-                          width: double
-                              .infinity, // Use double.infinity to take full width
-                          color: AppColors.grey155.withOpacity(0.5),
-                        ),
-                        SizedBox(
-                          height: 14.sp,
-                        ),
-                        Text(
-                          item.endLocation ?? "",
-                          maxLines: 1,
-                          style: TextStyle(fontSize: 14.sp),
-                          overflow: TextOverflow.ellipsis,
+                          item.rideType ?? "",
+                          style: TextStyle(fontSize: 12.sp),
                         ),
                       ],
                     ),
                   ),
+                ],
+              ),
+              SizedBox(height: 16.sp),
+              Divider(color: AppColors.grey229),
+              SizedBox(height: 16.sp),
+              Wrap(
+                spacing: 8.sp,
+                runSpacing: 8.sp,
+                runAlignment: WrapAlignment.spaceBetween,
+                children: [
+                  _buildInfoIcon(
+                      Icons.location_on_sharp, item.distance.toString() + "km"),
+                  _buildInfoIcon(Icons.access_time_filled_outlined,
+                      '${(item.duration! ~/ 60)} mins'),
+                  _buildInfoIcon(
+                      Icons.account_balance_wallet_rounded, "₹${item.amount}"),
+                ],
+              ),
+              SizedBox(height: 16.sp),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      "Date & Time : $formattedDate",
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 16.sp),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8.sp),
+                  border: Border.all(color: AppColors.grey155, width: 1.5.sp),
                 ),
-              ],
+                padding:
+                    EdgeInsets.symmetric(horizontal: 8.sp, vertical: 15.sp),
+                child: Row(
+                  children: [
+                    Image.asset(
+                      AppIcons.startAndStop,
+                      height: 80.sp,
+                    ),
+                    SizedBox(width: 8.sp),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.startLocation ?? "",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          SizedBox(height: 14.sp),
+                          Container(
+                            height: 1.5.sp,
+                            width: double.infinity,
+                            color: AppColors.grey155.withOpacity(0.5),
+                          ),
+                          SizedBox(height: 14.sp),
+                          Text(
+                            item.endLocation ?? "",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildInfoIcon(IconData icon, String text) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          height: 25.sp,
+          width: 25.sp,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade300,
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Icon(
+              icon,
+              size: 20,
+              color: Get.context!.theme.primaryColor,
             ),
-          )
-        ],
-      ),
+          ),
+        ),
+        SizedBox(width: 6.sp),
+        Text(text, overflow: TextOverflow.ellipsis),
+      ],
     );
   }
 }

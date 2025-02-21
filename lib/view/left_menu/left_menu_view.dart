@@ -14,9 +14,9 @@ class LeftMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Get.put(LeftMenuController(parser: Get.find()));
+    final LeftMenuController leftMenuController =
+        Get.put(LeftMenuController(parser: Get.find()));
 
-    final LeftMenuController leftMenuController = Get.find();
     return Container(
       width: Get.width * .7,
       height: Get.height,
@@ -25,7 +25,6 @@ class LeftMenu extends StatelessWidget {
         color: context.theme.primaryColor,
       ),
       child: ListView(
-        shrinkWrap: true,
         children: [
           SizedBox(height: 20.sp),
           Row(
@@ -55,47 +54,9 @@ class LeftMenu extends StatelessWidget {
           SizedBox(
             height: 25.sp,
           ),
-          GestureDetector(
+          LeftMenuItem(
+            item: leftMenuController.myProfile,
             onTap: () => Get.toNamed(AppRoutes.getProfile()),
-            child: Container(
-              color: context.theme.primaryColor,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Image.asset(
-                            AppIcons.user,
-                            color: context.theme.indicatorColor,
-                            height: 20.sp,
-                          ),
-                          SizedBox(
-                            width: 10.sp,
-                          ),
-                          Text(
-                            "My Profile",
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              height: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SvgPicture.asset(
-                        AppIcons.arrowRight,
-                        color: context.theme.indicatorColor,
-                        height: 18.sp,
-                      )
-                    ],
-                  ),
-                ],
-              ),
-            ),
           ),
           SizedBox(
             height: 30.sp,
@@ -103,6 +64,13 @@ class LeftMenu extends StatelessWidget {
           LeftMenuItem(
             item: leftMenuController.favourites,
             onTap: () => Get.toNamed(AppRoutes.getFavourites()),
+          ),
+          SizedBox(
+            height: 30.sp,
+          ),
+          LeftMenuItem(
+            item: leftMenuController.subscription,
+            onTap: () => Get.toNamed(AppRoutes.getSubscription()),
           ),
           SizedBox(
             height: 30.sp,
@@ -116,14 +84,14 @@ class LeftMenu extends StatelessWidget {
           ),
           LeftMenuItem(
             item: leftMenuController.referAndEarn,
-            onTap: () => Get.toNamed(AppRoutes.refer),
+            onTap: () => Get.toNamed(AppRoutes.getRefer()),
           ),
           SizedBox(
             height: 30.sp,
           ),
           LeftMenuItem(
             item: leftMenuController.coupons,
-            onTap: () => Get.toNamed(AppRoutes.coupons),
+            onTap: () => Get.toNamed(AppRoutes.getCoupons()),
           ),
           SizedBox(
             height: 30.sp,
@@ -161,45 +129,47 @@ class LeftMenu extends StatelessWidget {
 
 class LeftMenuItem extends StatelessWidget {
   final LeftMenuItemModel item;
-  final void Function()? onTap;
+  final VoidCallback? onTap;
 
-  LeftMenuItem({required this.item, required this.onTap});
+  const LeftMenuItem({Key? key, required this.item, required this.onTap})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        color: context.theme.primaryColor,
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor,
+          borderRadius: BorderRadius.circular(8.sp),
+        ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Image.asset(
                   item.icon,
-                  color: context.theme.indicatorColor,
+                  color: Theme.of(context).indicatorColor,
                   height: 20.sp,
                 ),
-                SizedBox(
-                  width: 10.sp,
-                ),
+                SizedBox(width: 10.sp),
                 Text(
                   item.text,
                   style: TextStyle(
                     fontSize: 16.sp,
-                    height: 1,
+                    height: 1.2,
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
             SvgPicture.asset(
               AppIcons.arrowRight,
               height: 18.sp,
-              color: context.theme.indicatorColor,
-            )
+              color: Theme.of(context).indicatorColor,
+            ),
           ],
         ),
       ),
