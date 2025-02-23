@@ -14,8 +14,6 @@ import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
-import 'package:waiver_user/core/widgets/app_network_image.dart';
-import 'package:waiver_user/core/widgets/circle_with_icon.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/view/left_menu/left_menu_view.dart';

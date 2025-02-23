@@ -26,7 +26,6 @@ class ProfileController extends GetxController implements GetxService {
     }
   }
 
-  List<ProfileModel> profileItemList = <ProfileModel>[];
   RxBool isLoading = false.obs;
   RxBool isError = false.obs;
   TextEditingController controllerProfile = TextEditingController();

@@ -192,6 +192,7 @@ class AppDatePickerFormField extends StatelessWidget {
                   child: icon ??
                       Image.asset(
                         AppIcons.calender,
+                        color: context.theme.dividerColor,
                       ),
                 ),
                 hintText: placeHolder ?? "Select",

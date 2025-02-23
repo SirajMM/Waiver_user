@@ -1,9 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:flutter/services.dart';
-import 'package:geolocator/geolocator.dart' as g_loc;
-import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:location/location.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';

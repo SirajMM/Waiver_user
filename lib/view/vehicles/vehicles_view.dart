@@ -18,29 +18,38 @@ class VehiclesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        bottomSheet: AddNewVehicle(),
-        appBar: CustomAppBar(title: "Vehicles"),
-        body: Container(
-          child: GetX<VehiclesController>(
-            builder: (controller) {
-              return controller.isLoading.value
-                  ? LoadingBarsAnimation()
-                  : controller.isError.value
-                      ? ErrorPage()
-                      : GetX<VehiclesController>(
-                          builder: (logic) {
-                            return Column(
-                              children: controller.vehicleData
-                                  .map((element) => VehicleWidget(
-                                        item: element,
-                                      ))
-                                  .toList(),
-                            );
-                          },
-                        );
-            },
-          ),
-        ));
+      appBar: CustomAppBar(title: "Vehicles"),
+      body: SafeArea(
+        child: Obx(() {
+          final controller = Get.find<VehiclesController>();
+
+          if (controller.isLoading.value) {
+            return const LoadingBarsAnimation();
+          }
+
+          if (controller.isError.value) {
+            return const ErrorPage();
+          }
+
+          return Column(
+            children: [
+              Expanded(
+                child: controller.vehicleData.isEmpty
+                    ? const Center(child: Text("Add Vehicle"))
+                    : ListView.builder(
+                        itemCount: controller.vehicleData.length,
+                        itemBuilder: (context, index) {
+                          return VehicleWidget(
+                              item: controller.vehicleData[index]);
+                        },
+                      ),
+              ),
+              const AddNewVehicle(),
+            ],
+          );
+        }),
+      ),
+    );
   }
 }
 

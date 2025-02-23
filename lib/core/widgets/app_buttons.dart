@@ -226,7 +226,8 @@ class BackArrow extends StatelessWidget {
         onTap: onTap,
         child: Container(
             decoration: BoxDecoration(
-                border: Border.all(color: AppColors.grey155, width: 1.5.sp),
+                border: Border.all(
+                    color: context.theme.dividerColor, width: 1.5.sp),
                 shape: BoxShape.circle),
             padding: EdgeInsets.all(5.sp),
             child: SvgPicture.asset(

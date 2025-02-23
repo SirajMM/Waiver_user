@@ -7,6 +7,7 @@ class AppTheme {
       primaryColor: AppColors.black10,
       canvasColor: AppColors.black10,
       indicatorColor: AppColors.grey155,
+      dividerColor: Color(0xFF35383F),
       dropdownMenuTheme: DropdownMenuThemeData(
           inputDecorationTheme:
               InputDecorationTheme(filled: true, fillColor: AppColors.black10)),
@@ -42,6 +43,7 @@ class AppTheme {
       primaryColor: AppColors.white,
       canvasColor: AppColors.white,
       indicatorColor: AppColors.black10,
+      dividerColor: AppColors.grey155,
       expansionTileTheme: ExpansionTileThemeData(
           collapsedTextColor: AppColors.black,
           iconColor: AppColors.grey93,

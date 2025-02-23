@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 import 'dart:ui';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -98,7 +97,7 @@ class RideStartController extends GetxController implements GetxService {
   }
 
   void getPolyPoints() async {
-    PolylinePoints polylinePoints = PolylinePoints();
+    // PolylinePoints polylinePoints = PolylinePoints();
     // PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
     //     GoogleMapApiKeys.apiKey,
     //     PointLatLng(currentPosition.value?.latitude ?? 0.0,
@@ -118,18 +117,19 @@ class RideStartController extends GetxController implements GetxService {
   }
 
   Future<void> getRideDetails() async {
-    RideDetailsResponseModel response =
-        await ApiServices.getRideDetails(queryParameter: {"ride_id": rideId ?? ""});
+    RideDetailsResponseModel response = await ApiServices.getRideDetails(
+        queryParameter: {"ride_id": rideId ?? ""});
     if (response.status == 200) {
       rideData.value = response.data ?? RideData();
-      destination.value = LatLng(double.tryParse(response.data?.endLocationLat ?? "") ?? 0.0,
+      destination.value = LatLng(
+          double.tryParse(response.data?.endLocationLat ?? "") ?? 0.0,
           double.tryParse(response.data?.endLocationLong ?? "") ?? 0.0);
     }
   }
 
   Future<void> getRideOtp() async {
-    RideOtpModel otpResponse =
-        await ApiServices.getRideOtp(queryParameter: {"ride_id": rideId ?? "", "type": "ADO"});
+    RideOtpModel otpResponse = await ApiServices.getRideOtp(
+        queryParameter: {"ride_id": rideId ?? "", "type": "ADO"});
     if (otpResponse.status == 200) {
       rideOtp.value = otpResponse.data?.otp ?? 0;
     }
@@ -138,11 +138,12 @@ class RideStartController extends GetxController implements GetxService {
   getRidePayment() async {
     try {
       isLoading.value = true;
-      RidePaymentresponseModel response =
-          await ApiServices.getRidePayment(queryParameter: {"ride_id": rideId ?? ""});
+      RidePaymentresponseModel response = await ApiServices.getRidePayment(
+          queryParameter: {"ride_id": rideId ?? ""});
       if (response.status == 200) {
         paymentData.value = response.data ?? RidePaymentData();
-        Get.bottomSheet(InvoiceBottomSheet(), isScrollControlled: true, isDismissible: false);
+        Get.bottomSheet(InvoiceBottomSheet(),
+            isScrollControlled: true, isDismissible: false);
       }
     } finally {
       isLoading.value = false;
@@ -151,9 +152,12 @@ class RideStartController extends GetxController implements GetxService {
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {
     ByteData data = await rootBundle.load(path);
-    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: width);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
+        targetWidth: width);
     ui.FrameInfo fi = await codec.getNextFrame();
-    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
+        .buffer
+        .asUint8List();
   }
 
   void sendLiveLocation() {
@@ -163,10 +167,12 @@ class RideStartController extends GetxController implements GetxService {
     });
   }
 
-  Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName, {int size = 40}) async {
+  Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName,
+      {int size = 40}) async {
     String svgString = await rootBundle.loadString(assetName);
 
-    final PictureInfo pictureInfo = await vg.loadPicture(SvgStringLoader(svgString), null);
+    final PictureInfo pictureInfo =
+        await vg.loadPicture(SvgStringLoader(svgString), null);
 
     final double scaleFactor = .9;
     final int scaledSize = (size * scaleFactor).toInt();
@@ -181,7 +187,8 @@ class RideStartController extends GetxController implements GetxService {
     final ui.Picture picture = recorder.endRecording();
     final ui.Image image = await picture.toImage(scaledSize, scaledSize);
 
-    final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    final ByteData? byteData =
+        await image.toByteData(format: ui.ImageByteFormat.png);
     if (byteData == null) throw Exception("Failed to convert SVG to ByteData");
 
     final Uint8List imageBytes = byteData.buffer.asUint8List();

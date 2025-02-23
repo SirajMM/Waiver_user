@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
@@ -85,15 +84,8 @@ class HomeController extends GetxController implements GetxService {
       pickUpLocation?.name.value = await getLocationDetails();
 
       getDriverPosition();
-      // final newPosition = await loc.Location().getLocation();
-      // if (newPosition != currentLocation) {
-      //   pickUpLocation = TripsLocations(
-      //       latitude: Rx(newPosition.latitude),
-      //       longitude: Rx(newPosition.longitude),
-      //       name: "".obs);
-      //   pickUpLocation?.name.value = await getLocationDetails();
-      // }
-      saveLocationData(currentLocation!);
+      recenter();
+      // saveLocationData(currentLocation!);
     } catch (error, s) {
       isError.value = false;
       log(error.toString(), error: error, stackTrace: s);
@@ -144,12 +136,17 @@ class HomeController extends GetxController implements GetxService {
       Uri url = Uri.parse(
           "${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
       WebSocketChannel channel = WebSocketChannel.connect(url);
-      channel.stream.listen((value) {
-        GetDriverPostionResponseModel response =
-            getDriverPostionResponseModelFromJson(value);
-        driverPostion.value =
-            LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
-      });
+      channel.stream.listen(
+        (value) {
+          GetDriverPostionResponseModel response =
+              getDriverPostionResponseModelFromJson(value);
+          driverPostion.value =
+              LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
+        },
+        onError: (error, s) {
+          log("WebSocket error: $error", error: error, stackTrace: s);
+        },
+      );
       log("driver location ${driverPostion.value}");
     } catch (e) {
       AppConstants.showToast(message: 'Failed to get driver location');

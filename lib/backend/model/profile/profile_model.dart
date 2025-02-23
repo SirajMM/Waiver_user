@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 // To parse this JSON data, do
 //
 //     final getProfileResponseModel = getProfileResponseModelFromJson(jsonString);
@@ -78,17 +79,18 @@ class ProfileData {
       };
 }
 
-class ProfileModel {
+class ProfileItemModel {
   String? title;
   String? titleData;
   String? icon;
   bool? isEditable;
-
-  ProfileModel({
+  VoidCallback? onTap;
+  ProfileItemModel({
     this.title,
     this.icon,
     this.titleData,
     this.isEditable,
+    this.onTap,
   });
 }
 

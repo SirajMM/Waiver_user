@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/api/endpoints/urls.dart';
-import 'package:waiver_user/backend/binding/refer/refer_binding.dart';
 import 'package:waiver_user/backend/parser/coupons/coupons_parser.dart';
 import 'package:waiver_user/backend/parser/home/home_parser.dart';
 import 'package:waiver_user/backend/parser/log_in/login_parser.dart';

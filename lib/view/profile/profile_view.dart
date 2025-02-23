@@ -14,6 +14,7 @@ import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/core/widgets/text_fields/app_test_form_field_calender.dart';
 import 'package:waiver_user/core/widgets/text_fields/app_text_form_fields.dart';
 import 'package:waiver_user/helper/router.dart';
+import 'package:waiver_user/view/profile/widgets/profile_item_widget.dart';
 
 import '../error_page/error_page.dart';
 
@@ -33,158 +34,68 @@ class ProfileScreen extends StatelessWidget {
                   : Column(
                       children: [
                         SizedBox(height: 40.sp),
-                        NameItem(),
-                        MobileItem(),
-                        EmailItem(),
-                        GenderItem(),
-                        DobItem(),
-                        MemberItem(),
-                        VehicleItem(),
+                        ProfileItemWidget(
+                          title: "Name",
+                          data: controller.profileData.value.fullname ?? "",
+                          onTap: () => Get.bottomSheet(EditSheet(
+                              title: "Name",
+                              titleData:
+                                  controller.profileData.value.fullname ?? "")),
+                          icon: AppIcons.profileIcon,
+                        ),
+                        ProfileItemWidget(
+                          title: 'Phone Number',
+                          data: controller.profileData.value.phone ?? "",
+                          icon: AppIcons.phoneIcon,
+                          isEditable: false,
+                        ),
+                        ProfileItemWidget(
+                          title: 'Email',
+                          onTap: () => Get.bottomSheet(
+                            EditSheetEmail(
+                                title: "Email",
+                                titleData:
+                                    controller.profileData.value.email ?? ""),
+                          ),
+                          data: controller.profileData.value.email ?? "",
+                          icon: AppIcons.emailIcon,
+                        ),
+                        ProfileItemWidget(
+                          title: 'Gender',
+                          data: controller.profileData.value.gender == 'M'
+                              ? 'Male'
+                              : 'Female',
+                          icon: AppIcons.genderIcon,
+                          isEditable: false,
+                        ),
+                        ProfileItemWidget(
+                          title: 'Date of Birth',
+                          onTap: () => Get.bottomSheet(EditSheetEmailDob(
+                              title: "Date of Birth",
+                              titleData:
+                                  (controller.profileData.value.dob ?? "")
+                                      .toString())),
+                          data: (controller.profileData.value.dob ?? "")
+                              .toString(),
+                          icon: AppIcons.calender,
+                        ),
+                        ProfileItemWidget(
+                          title: 'Member Since',
+                          data: controller.profileData.value.createdAt
+                              .changeDateFormat(format: "MMM yyyy"),
+                          icon: AppIcons.favouritesIcon,
+                          isEditable: false,
+                        ),
+                        ProfileItemWidget(
+                          title: 'Vehicle',
+                          onTap: () => Get.toNamed(AppRoutes.getVehicles()),
+                          data: '',
+                          icon: AppIcons.vehicleIcon,
+                        ),
                         // EmergencyItem(),
                       ],
                     );
         },
-      ),
-    );
-  }
-}
-
-class ProfileItem extends StatelessWidget {
-  final ProfileModel item;
-
-  ProfileItem({required this.item});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      // onTap: () => Get.toNamed(AppRoute.faq, arguments: helpCategory.id),
-      child: Container(
-        margin: EdgeInsets.only(bottom: 20.sp),
-        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
-        decoration: BoxDecoration(
-            border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-            borderRadius: BorderRadius.circular(8.sp)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                CircleWithIcon(
-                    height: 43.sp,
-                    color: AppColors.grey249,
-                    child: Image.asset(
-                      item.icon ?? "",
-                      height: 25,
-                      width: 25,
-                    )),
-                SizedBox(
-                  width: 12.sp,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title ?? "",
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(
-                      height: 2.sp,
-                    ),
-                    Text(
-                      item.titleData ?? "",
-                      style: TextStyle(
-                          fontSize: 12.sp,
-                          color: item.title?.toLowerCase() == "emergency contact"
-                              ? AppColors.red
-                              : AppColors.grey93),
-                    ),
-                  ],
-                )
-              ],
-            ),
-            item.isEditable ?? false
-                ? Container(
-                    padding: EdgeInsets.only(right: 8.sp),
-                    child: SvgPicture.asset(
-                      AppIcons.arrowRight,
-                      color: context.theme.indicatorColor,
-                    ))
-                : SizedBox(),
-            if (item.title?.toLowerCase() == "emergency contact")
-              Container(
-                height: 25.sp,
-                width: 50.sp,
-                decoration:
-                    BoxDecoration(color: AppColors.yellow230, borderRadius: BorderRadius.circular(10)),
-                child: Center(
-                  child: Text("Add"),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class VehicleItem extends StatelessWidget {
-  VehicleItem({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ProfileController profileController = Get.find();
-    return GestureDetector(
-      onTap: () => Get.toNamed(AppRoutes.getVehicles()),
-      child: Container(
-        margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
-        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
-        decoration: BoxDecoration(
-            border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-            borderRadius: BorderRadius.circular(8.sp)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                CircleWithIcon(
-                    height: 43.sp,
-                    color: AppColors.grey249,
-                    child: Image.asset(
-                      AppIcons.vehicleIcon,
-                      height: 25,
-                      width: 25,
-                    )),
-                SizedBox(
-                  width: 12.sp,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Vehicles",
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(
-                      height: 2.sp,
-                    ),
-                    Text(
-                      profileController.vehicleData.map((vehicle) => vehicle.name).toList().join(", "),
-                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
-                    ),
-                  ],
-                )
-              ],
-            ),
-            Container(
-                padding: EdgeInsets.only(right: 8.sp),
-                child: SvgPicture.asset(
-                  AppIcons.arrowRight,
-                  color: context.theme.indicatorColor,
-                ))
-          ],
-        ),
       ),
     );
   }
@@ -201,8 +112,9 @@ class EditSheet extends StatelessWidget {
     profileController.controllerName.text = titleData;
     return Container(
       padding: EdgeInsets.all(24.sp),
-      decoration:
-          BoxDecoration(borderRadius: BorderRadius.circular(10), color: context.theme.primaryColor),
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: context.theme.primaryColor),
       child: ListView(
         shrinkWrap: true,
         children: [
@@ -320,7 +232,8 @@ class EditSheetEmailDob extends StatelessWidget {
           ),
           AppDatePickerFormField(
             placeHolder: "Select",
-            initialDate: DateTime.now().subtract(const Duration(days: 365 * 23)),
+            initialDate:
+                DateTime.now().subtract(const Duration(days: 365 * 23)),
             startDate: DateTime.now().subtract(const Duration(days: 365 * 85)),
             lastDate: DateTime.now().subtract(const Duration(days: 365 * 10)),
             controller: profileController.controllerDateOfBirth,
@@ -337,378 +250,6 @@ class EditSheetEmailDob extends StatelessWidget {
               child: const GreenButton(text: "Save Changes")),
         ],
       ),
-    );
-  }
-}
-
-class NameItem extends StatelessWidget {
-  NameItem({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ProfileController profileController = Get.find();
-    return GestureDetector(
-      onTap: () => Get.bottomSheet(
-          EditSheet(title: "Name", titleData: profileController.profileData.value.fullname ?? "")),
-      child: Obx(() {
-        return Container(
-          margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
-          padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
-          decoration: BoxDecoration(
-              border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-              borderRadius: BorderRadius.circular(8.sp)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  CircleWithIcon(
-                      height: 43.sp,
-                      color: AppColors.grey249,
-                      child: Image.asset(
-                        AppIcons.profileIcon,
-                        height: 25,
-                        width: 25,
-                      )),
-                  SizedBox(
-                    width: 12.sp,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Name",
-                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(
-                        height: 2.sp,
-                      ),
-                      Text(
-                        profileController.profileData.value.fullname ?? "",
-                        style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
-                      ),
-                    ],
-                  )
-                ],
-              ),
-              Container(
-                  padding: EdgeInsets.only(right: 8.sp),
-                  child: SvgPicture.asset(
-                    AppIcons.arrowRight,
-                    color: context.theme.indicatorColor,
-                  ))
-            ],
-          ),
-        );
-      }),
-    );
-  }
-}
-
-class MobileItem extends StatelessWidget {
-  MobileItem({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ProfileController profileController = Get.find();
-    return GestureDetector(
-      child: Container(
-        margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
-        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
-        decoration: BoxDecoration(
-            border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-            borderRadius: BorderRadius.circular(8.sp)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                CircleWithIcon(
-                    height: 43.sp,
-                    color: AppColors.grey249,
-                    child: Image.asset(
-                      AppIcons.phoneIcon,
-                      height: 25,
-                      width: 25,
-                    )),
-                SizedBox(
-                  width: 12.sp,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Phone Number",
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(
-                      height: 2.sp,
-                    ),
-                    Text(
-                      profileController.profileData.value.phone ?? "",
-                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
-                    ),
-                  ],
-                )
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class EmailItem extends StatelessWidget {
-  EmailItem({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final ProfileController profileController = Get.find();
-    return GestureDetector(
-      onTap: () => Get.bottomSheet(
-          EditSheetEmail(title: "Email", titleData: profileController.profileData.value.email ?? "")),
-      child: Obx(() {
-        return Container(
-          margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
-          padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
-          decoration: BoxDecoration(
-              border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-              borderRadius: BorderRadius.circular(8.sp)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  CircleWithIcon(
-                      height: 43.sp,
-                      color: AppColors.grey249,
-                      child: Image.asset(
-                        AppIcons.emailIcon,
-                        height: 25,
-                        width: 25,
-                      )),
-                  SizedBox(
-                    width: 12.sp,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Email",
-                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(
-                        height: 2.sp,
-                      ),
-                      Text(
-                        profileController.profileData.value.email ?? "",
-                        style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
-                      ),
-                    ],
-                  )
-                ],
-              ),
-              Container(
-                  padding: EdgeInsets.only(right: 8.sp),
-                  child: SvgPicture.asset(
-                    AppIcons.arrowRight,
-                    color: context.theme.indicatorColor,
-                  ))
-            ],
-          ),
-        );
-      }),
-    );
-  }
-}
-
-class GenderItem extends StatelessWidget {
-  GenderItem({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ProfileController profileController = Get.find();
-    return GestureDetector(
-      // onTap: () => Get.toNamed(AppRoute.faq, arguments: helpCategory.id),
-      child: Container(
-        margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
-        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
-        decoration: BoxDecoration(
-            border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-            borderRadius: BorderRadius.circular(8.sp)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                CircleWithIcon(
-                    height: 43.sp,
-                    color: AppColors.grey249,
-                    child: Image.asset(
-                      AppIcons.genderIcon,
-                      height: 25,
-                      width: 25,
-                    )),
-                SizedBox(
-                  width: 12.sp,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Gender",
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(
-                      height: 2.sp,
-                    ),
-                    Text(
-                      profileController.profileData.value.gender == "M"
-                          ? "Male"
-                          : profileController.profileData.value.gender == "F"
-                              ? "Female"
-                              : "Other",
-                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
-                    ),
-                  ],
-                )
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class MemberItem extends StatelessWidget {
-  MemberItem({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ProfileController profileController = Get.find();
-    return GestureDetector(
-      // onTap: () => Get.toNamed(AppRoute.faq, arguments: helpCategory.id),
-      child: Container(
-        margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
-        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
-        decoration: BoxDecoration(
-            border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-            borderRadius: BorderRadius.circular(8.sp)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                CircleWithIcon(
-                    height: 43.sp,
-                    color: AppColors.grey249,
-                    child: Image.asset(
-                      AppIcons.favouritesIcon,
-                      height: 25,
-                      width: 25,
-                    )),
-                SizedBox(
-                  width: 12.sp,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Member Since",
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(
-                      height: 2.sp,
-                    ),
-                    Text(
-                      profileController.profileData.value.createdAt.changeDateFormat(format: "MMM yyyy"),
-                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
-                    ),
-                  ],
-                )
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class DobItem extends StatelessWidget {
-  DobItem({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ProfileController profileController = Get.find();
-    return GestureDetector(
-      onTap: () => Get.bottomSheet(EditSheetEmailDob(
-          title: "Date of Birth",
-          titleData: (profileController.profileData.value.dob ?? "").toString())),
-      child: Obx(() {
-        return Container(
-          margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
-          padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
-          decoration: BoxDecoration(
-              border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-              borderRadius: BorderRadius.circular(8.sp)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  CircleWithIcon(
-                      height: 43.sp,
-                      color: AppColors.grey249,
-                      child: Image.asset(
-                        AppIcons.calender,
-                        height: 25,
-                        width: 25,
-                      )),
-                  SizedBox(
-                    width: 12.sp,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Date of Birth",
-                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(
-                        height: 2.sp,
-                      ),
-                      Text(
-                        profileController.profileData.value.dob
-                            .changeDateFormat(format: "dd / MM / yyyy"),
-                        style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
-                      ),
-                    ],
-                  )
-                ],
-              ),
-              Container(
-                  padding: EdgeInsets.only(right: 8.sp),
-                  child: SvgPicture.asset(
-                    AppIcons.arrowRight,
-                    color: context.theme.indicatorColor,
-                  ))
-            ],
-          ),
-        );
-      }),
     );
   }
 }
@@ -750,14 +291,16 @@ class EmergencyItem extends StatelessWidget {
                   children: [
                     Text(
                       "Emergency Contact",
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                          fontSize: 14.sp, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(
                       height: 2.sp,
                     ),
                     Text(
                       profileController.profileData.value.toString(),
-                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                      style:
+                          TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                     ),
                   ],
                 ),
@@ -766,8 +309,9 @@ class EmergencyItem extends StatelessWidget {
             Container(
               height: 25.sp,
               width: 50.sp,
-              decoration:
-                  BoxDecoration(color: AppColors.yellow230, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(
+                  color: AppColors.yellow230,
+                  borderRadius: BorderRadius.circular(10)),
               child: Center(
                 child: Text("Add"),
               ),
