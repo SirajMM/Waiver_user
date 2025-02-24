@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-import '../faq/faq_model.dart';
+import '../../backend/model/faq/faq_model.dart';
 
 class FaqDetailsControllerBinding extends Bindings {
   @override

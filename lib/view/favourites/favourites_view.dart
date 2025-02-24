@@ -86,26 +86,33 @@ class FavouritesScreen extends StatelessWidget {
 class FavoriteDriverWidget extends StatelessWidget {
   final FavoriteDriverData item;
 
-  FavoriteDriverWidget({super.key, required this.item});
+  const FavoriteDriverWidget({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
+    final FavouritesController controller = Get.find();
+
     return Container(
-        padding: EdgeInsets.all(16.sp),
-        margin: EdgeInsets.all(24.sp),
-        decoration: BoxDecoration(
-          color: AppColors.grey187,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Image.asset(AppImages.driver),
-            SizedBox(
-              width: 12.sp,
-            ),
-            Column(
+      padding: EdgeInsets.all(16.sp),
+      margin: EdgeInsets.symmetric(vertical: 12.sp, horizontal: 24.sp),
+      decoration: BoxDecoration(
+        color: AppColors.grey187,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Driver Image
+          SizedBox(
+            height: 40.sp,
+            width: 40.sp,
+            child: Image.asset(AppImages.driver, fit: BoxFit.cover),
+          ),
+          SizedBox(width: 12.sp),
+
+          // Driver Name & Status
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -113,68 +120,63 @@ class FavoriteDriverWidget extends StatelessWidget {
                   style:
                       TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
                 ),
+                SizedBox(height: 4.sp),
                 Row(
                   children: [
                     Container(
                       height: 8.sp,
                       width: 8.sp,
                       decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: item.isOnline ?? false
-                              ? AppColors.green19
-                              : AppColors.red),
+                        shape: BoxShape.circle,
+                        color: (item.isOnline ?? false)
+                            ? AppColors.green19
+                            : AppColors.red,
+                      ),
                     ),
-                    SizedBox(
-                      width: 4.sp,
-                    ),
+                    SizedBox(width: 4.sp),
                     Text(
-                      item.isOnline ?? false ? "Online" : "Offline",
+                      (item.isOnline ?? false) ? "Online" : "Offline",
                       style: TextStyle(
-                          fontSize: 12.sp,
-                          color: item.isOnline ?? false
-                              ? AppColors.green19
-                              : AppColors.red),
+                        fontSize: 12.sp,
+                        color: (item.isOnline ?? false)
+                            ? AppColors.green19
+                            : AppColors.red,
+                      ),
                     ),
                   ],
                 ),
               ],
             ),
-            SizedBox(
-              width: 12.sp,
-            ),
-            Icon(
-              size: 20.sp,
-              Icons.star_rate_rounded,
-              color: AppColors.yellow,
-            ),
-            Text(
-              (item.rating ?? 0.0).toString(),
-              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
-            ),
-            SizedBox(
-              width: 55.sp,
-            ),
-            GestureDetector(
-              onTap: () {
-                print(item.id);
-                final FavouritesController controller = Get.find();
-                controller.removeFavorite(item.id ?? "");
-              },
-              child: Container(
-                height: 30.sp,
-                width: 30.sp,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.yellow230,
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.check,
-                  ),
-                ),
+          ),
+
+          // Rating
+          Row(
+            children: [
+              Icon(Icons.star_rate_rounded,
+                  size: 20.sp, color: AppColors.yellow),
+              SizedBox(width: 4.sp),
+              Text(
+                (item.rating ?? 0.0).toString(),
+                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
               ),
+            ],
+          ),
+          SizedBox(width: 20.sp),
+
+          GestureDetector(
+            onTap: () => controller.removeFavorite(item.id ?? ""),
+            child: Container(
+              height: 30.sp,
+              width: 30.sp,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.yellow230,
+              ),
+              child: Center(child: Icon(Icons.check, size: 18.sp)),
             ),
-          ],
-        ));
+          ),
+        ],
+      ),
+    );
   }
 }

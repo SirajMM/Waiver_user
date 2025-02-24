@@ -4,6 +4,7 @@ import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/profile/profile_model.dart';
 import 'package:waiver_user/backend/model/vehicles/vehicles_model.dart';
 import 'package:waiver_user/backend/parser/vehicles/vehicles_parser.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
 
 import '../../backend/model/booking/booking_model.dart';
 
@@ -63,6 +64,12 @@ class VehiclesController extends GetxController {
   Future<void> addVehicle() async {
     try {
       isLoading.value = true;
+      if (vehicleData.any((e) =>
+          e.registrationNumber!.toLowerCase() ==
+          controllerRegistrationNumber.text.toLowerCase())) {
+        AppConstants.showToast(message: 'Vehicle already added');
+        return;
+      }
       AddvehicleResponseModel response = await ApiServices.addVehicle(body: {
         "name": controllerVehicleBrand.text,
         "registration_number": controllerRegistrationNumber.text,
@@ -70,15 +77,23 @@ class VehiclesController extends GetxController {
         "transmission_type": selectedTransmissionId.toString()
       });
       if (response.status == 200) {
+        selectedVehicleType = null;
+        selectedVehicleId = null;
+        selectedTransmissionType = null;
+        selectedTransmissionId = null;
+        controllerRegistrationNumber.clear();
+        controllerVehicleBrand.clear();
         getVehicles();
         Get.back();
       }
+    } catch (e) {
+      AppConstants.showToast(message: 'OOPs Something went wrong');
     } finally {
       isLoading.value = false;
     }
   }
 
-  removeVehicle(String id) async {
+  Future<void> removeVehicle(String id) async {
     try {
       isLoading.value = true;
 

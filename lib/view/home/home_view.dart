@@ -625,11 +625,11 @@ class TripTypeListingContainer extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 SizedBox(
-                  width: 43.sp,
-                  child: tripType.code == 'CHR'
-                      ? Image.asset(tripType.image)
-                      : Image.asset(tripType.image),
-                ),
+                    width: 43.sp,
+                    child: Image.asset(
+                      tripType.image,
+                      color: context.theme.iconTheme.color,
+                    )),
                 const SizedBox(width: 13),
                 Text(
                   tripType.text,

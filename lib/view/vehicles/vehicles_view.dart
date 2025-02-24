@@ -106,14 +106,18 @@ class AddNewVehicle extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Get.bottomSheet(AddVehicleBottomSheet());
+        Get.bottomSheet(
+          AddVehicleBottomSheet(),
+          isScrollControlled: true,
+        );
       },
       child: Container(
+        margin: EdgeInsets.only(bottom: 10.h),
         height: 57.sp,
         width: 300.sp,
         decoration: BoxDecoration(
             color: context.theme.primaryColor,
-            border: Border.all(color: AppColors.grey229),
+            border: Border.all(color: context.theme.dividerColor),
             borderRadius: BorderRadius.circular(10)),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -137,7 +141,8 @@ class AddNewVehicle extends StatelessWidget {
             ),
             Container(
                 padding: EdgeInsets.only(right: 8.sp),
-                child: SvgPicture.asset(AppIcons.arrowRight)),
+                child: SvgPicture.asset(AppIcons.arrowRight,
+                    color: context.theme.dividerColor)),
           ],
         ),
       ),
@@ -151,87 +156,83 @@ class AddVehicleBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final VehiclesController vehiclesController = Get.find();
+
+    Widget verticalSpace(double height) => SizedBox(height: height.sp);
+
     return Container(
       width: Get.width,
       padding: EdgeInsets.all(24.sp),
       decoration: BoxDecoration(
-          color: context.theme.primaryColor,
-          borderRadius: BorderRadius.circular(10)),
+        color: context.theme.primaryColor,
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: SingleChildScrollView(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text("Add Vehicle Details",
-                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 20.sp)),
-            SizedBox(
-              height: 16.sp,
+            Text(
+              "Add Vehicle Details",
+              style: TextStyle(fontWeight: FontWeight.w500, fontSize: 20.sp),
             ),
+            verticalSpace(16),
             AppTextFormField(
+              header: '',
               controller: vehiclesController.controllerVehicleBrand,
-              header: "",
               placeHolder: "Vehicle Brand",
             ),
-            SizedBox(
-              height: 16.sp,
-            ),
+            verticalSpace(16),
             AppTextFormField(
+              header: '',
               controller: vehiclesController.controllerRegistrationNumber,
-              header: "",
               placeHolder: "Vehicle Registration Number",
             ),
-            SizedBox(
-              height: 16.sp,
-            ),
+            verticalSpace(16),
             AppDropDownFormField(
-                placeHolder: "Vehicle Type",
-                onChange: (vehicleType) {
-                  vehiclesController.selectedVehicleType = vehicleType;
-                  vehiclesController.selectedVehicleId = vehicleType?.id;
-                },
-                value: vehiclesController.selectedVehicleType,
-                itemList: vehiclesController.vehicleTypes,
-                label: (vehicleType) => vehicleType.name),
-            SizedBox(
-              height: 16.sp,
+              placeHolder: "Vehicle Type",
+              onChange: (vehicleType) {
+                vehiclesController.selectedVehicleType = vehicleType;
+                vehiclesController.selectedVehicleId = vehicleType?.id;
+              },
+              value: vehiclesController.selectedVehicleType,
+              itemList: vehiclesController.vehicleTypes,
+              label: (vehicleType) => vehicleType.name,
             ),
+            verticalSpace(16),
             AppDropDownFormField(
-                placeHolder: "Vehicle Transmission Type",
-                onChange: (vehicleTransmissionType) {
-                  vehiclesController.selectedTransmissionType =
-                      vehicleTransmissionType;
-                  vehiclesController.selectedTransmissionId =
-                      vehicleTransmissionType?.id;
-                },
-                value: vehiclesController.selectedTransmissionType,
-                itemList: vehiclesController.transmissionTypes,
-                label: (transmissionType) => transmissionType.name),
-            SizedBox(
-              height: 27.sp,
+              placeHolder: "Vehicle Transmission Type",
+              onChange: (vehicleTransmissionType) {
+                vehiclesController.selectedTransmissionType =
+                    vehicleTransmissionType;
+                vehiclesController.selectedTransmissionId =
+                    vehicleTransmissionType?.id;
+              },
+              value: vehiclesController.selectedTransmissionType,
+              itemList: vehiclesController.transmissionTypes,
+              label: (transmissionType) => transmissionType.name,
             ),
+            verticalSpace(27),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
+                  Icons.info_outline,
                   size: 30.sp,
                   color: AppColors.grey93,
-                  Icons.info_outline,
                 ),
-                SizedBox(
-                  width: 10.sp,
-                ),
-                Text(
-                  'Why adding vehicle ?" Waiver reminds of\n document expiry',
-                  style: TextStyle(color: AppColors.grey93),
+                SizedBox(width: 10.sp),
+                Expanded(
+                  child: Text(
+                    'Why adding vehicle? Waiver reminds of\n document expiry',
+                    style: TextStyle(color: AppColors.grey93),
+                  ),
                 ),
               ],
             ),
-            SizedBox(
-              height: 24.sp,
-            ),
+            verticalSpace(24),
             GestureDetector(
-                onTap: () {
-                  vehiclesController.addVehicle();
-                },
-                child: GreenButton(text: "Register"))
+              onTap: vehiclesController.addVehicle,
+              child: const GreenButton(text: "Register"),
+            ),
           ],
         ),
       ),

@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-import '../faq/faq_model.dart';
+import '../../backend/model/faq/faq_model.dart';
 
 class FaqListingControllerBinding extends Bindings {
   @override
@@ -10,13 +10,12 @@ class FaqListingControllerBinding extends Bindings {
 }
 
 class FaqListingController extends GetxController {
-  static FaqListingController get to => Get.find();
   @override
   void onInit() {
     super.onInit();
 
-    faqList = Get.arguments;
+    faqList.value = Get.arguments;
   }
 
-  List<Faq> faqList = [];
+  RxList<Faq> faqList = <Faq>[].obs;
 }

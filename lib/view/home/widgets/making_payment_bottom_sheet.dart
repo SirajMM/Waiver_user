@@ -25,8 +25,9 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     blurRadius: 5,
                     spreadRadius: 5)
               ],
-              borderRadius:
-                  BorderRadius.only(topRight: Radius.circular(10.sp), topLeft: Radius.circular(10.sp))),
+              borderRadius: BorderRadius.only(
+                  topRight: Radius.circular(10.sp),
+                  topLeft: Radius.circular(10.sp))),
           width: Get.width,
           child: ListView(
             padding: EdgeInsets.all(20.sp),
@@ -69,7 +70,8 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                   children: [
                     Text(
                       "Invoice",
-                      style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w500, fontSize: 16.sp),
                     ),
                   ],
                 ),
@@ -113,7 +115,8 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                 ),
                 Text(
                   "₹ ${homeController.total}",
-                  style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
+                  style:
+                      TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
                 )
               ]),
               SizedBox(
@@ -154,7 +157,7 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     {homeController.checkoutCashPayment()}
                   else
                     {
-                      homeController.checkOut(200),
+                      homeController.checkOut(homeController.total),
                     }
 
                   // homeController.passengerState.value = PassengerState.idle

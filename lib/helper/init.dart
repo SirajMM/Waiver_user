@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/api/endpoints/urls.dart';
 import 'package:waiver_user/backend/parser/coupons/coupons_parser.dart';
+import 'package:waiver_user/backend/parser/faq/faq_parser.dart';
 import 'package:waiver_user/backend/parser/home/home_parser.dart';
 import 'package:waiver_user/backend/parser/log_in/login_parser.dart';
 import 'package:waiver_user/backend/parser/my_rides/my_rides_parser.dart';
@@ -56,5 +57,6 @@ class MainBinding extends Bindings {
     Get.lazyPut(() => FavouritesParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => ReferParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => SubscriptionParser(apiService: Get.find()), fenix: true);
+    Get.lazyPut(() => FaqParser(apiService: Get.find()), fenix: true);
   }
 }

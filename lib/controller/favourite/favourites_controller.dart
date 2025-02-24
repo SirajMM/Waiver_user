@@ -36,7 +36,7 @@ class FavouritesController extends GetxController {
 
       AddFavoriteDriverResponseModel response =
           await ApiServices.removeFavoriteDriver(body: {"driver": driverId});
-      ;
+
       if (response.status == 200) {
         getFavoriteDriver();
       } else {

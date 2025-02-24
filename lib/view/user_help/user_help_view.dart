@@ -54,7 +54,8 @@ class HelpListingItem extends StatelessWidget {
         margin: EdgeInsets.only(bottom: 20.sp),
         padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
         decoration: BoxDecoration(
-            border: Border.all(color: AppColors.grey155, width: 1.5.sp),
+            border:
+                Border.all(color: context.theme.dividerColor, width: 1.5.sp),
             borderRadius: BorderRadius.circular(8.sp)),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
