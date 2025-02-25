@@ -30,6 +30,8 @@
     <string>This app needs access to location when open.</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>FirebaseAppDelegateProxyEnabled</key>
+    <false/>
 	<key>UIBackgroundModes</key>
     <array>
         <string>fetch</string>

@@ -27,12 +27,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
   await requestPermissions();
-  await NotificationService.onInit();
+
   await Firebase.initializeApp(
     name: "client",
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
+  await NotificationService.onInit();
   FirebaseMessaging.onMessage.listen((message) async {
     NotificationService.showNotification(notification: message);
   });
