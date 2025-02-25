@@ -45,6 +45,7 @@ class AppTheme {
       canvasColor: AppColors.white,
       indicatorColor: AppColors.black10,
       dividerColor: AppColors.grey155,
+      cardColor: Colors.grey.shade100,
       iconTheme: IconThemeData(color: Colors.black),
       expansionTileTheme: ExpansionTileThemeData(
           collapsedTextColor: AppColors.black,

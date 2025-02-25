@@ -65,11 +65,11 @@ class VehicleWidget extends StatelessWidget {
         padding: EdgeInsets.all(16.sp),
         margin: EdgeInsets.only(right: 24.sp, left: 14.sp, bottom: 16.sp),
         decoration: BoxDecoration(
-          color: context.theme.indicatorColor.withOpacity(.5),
+          color: context.theme.cardColor,
           borderRadius: BorderRadius.circular(15),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Column(
@@ -132,6 +132,7 @@ class AddNewVehicle extends StatelessWidget {
               child: Center(
                 child: Icon(
                   Icons.add,
+                  color: AppColors.black,
                 ),
               ),
             ),
@@ -142,7 +143,7 @@ class AddNewVehicle extends StatelessWidget {
             Container(
                 padding: EdgeInsets.only(right: 8.sp),
                 child: SvgPicture.asset(AppIcons.arrowRight,
-                    color: context.theme.dividerColor)),
+                    color: context.theme.iconTheme.color)),
           ],
         ),
       ),

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
@@ -99,6 +101,7 @@ class ProfileController extends GetxController implements GetxService {
         "dob": controllerDateOfBirth.text.changeDateFormat(
             fromFormat: "dd / MMM / yyy", toFormat: "yyy-MM-dd")
       });
+      log('res $response');
       if (response.status == 200) {
         Get.back();
         getProfile();

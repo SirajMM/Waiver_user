@@ -43,6 +43,7 @@ class RideOptionsScreen extends StatelessWidget {
                         text: "Confirm",
                         isLoading: controller.isRideOptionsLoading.value,
                         onTap: () {
+                          controller.selectedPaymentMethod.value = null;
                           Get.bottomSheet(PaymentMethodBottomSheet(),
                               isScrollControlled: true);
                         },
@@ -272,11 +273,14 @@ class RideOptionsListingContainer extends StatelessWidget {
         margin: EdgeInsets.only(bottom: 20.sp),
         padding: EdgeInsets.symmetric(vertical: 8.sp, horizontal: 16.sp),
         decoration: BoxDecoration(
-          color: homeController.selectedRideOption.value == rideOption
+          color: controller.selectedRideOption.value == rideOption
               ? AppColors.yellow230
               : context.theme.primaryColor,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.grey155),
+          border: Border.all(
+              color: controller.selectedRideOption.value == rideOption
+                  ? AppColors.black
+                  : context.theme.dividerColor),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -292,11 +296,19 @@ class RideOptionsListingContainer extends StatelessWidget {
               children: [
                 Text(
                   rideOption.name ?? "",
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: controller.selectedRideOption.value == rideOption
+                          ? AppColors.black
+                          : null),
                 ),
                 Text(
                   rideOption.subtext ?? "",
-                  style: const TextStyle(fontSize: 12),
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: controller.selectedRideOption.value == rideOption
+                          ? AppColors.black10
+                          : null),
                 )
               ],
             ),
@@ -306,13 +318,21 @@ class RideOptionsListingContainer extends StatelessWidget {
               children: [
                 Text(
                   "₹ " + (rideOption.cost ?? 0).toStringAsFixed(2).toString(),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: controller.selectedRideOption.value == rideOption
+                          ? AppColors.black
+                          : null),
                 ),
                 Text(
                   ((rideOption.duration ?? 0) / 3600).toStringAsFixed(
                           1) + // Adjusted to 1 decimal point for hours
                       " hour",
-                  style: const TextStyle(fontSize: 12),
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: controller.selectedRideOption.value == rideOption
+                          ? AppColors.black10
+                          : null),
                 )
               ],
             )
@@ -344,6 +364,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
       }
       print(rideOptionsController.paymentType);
       rideOptionsController.selectedPaymentMethod.value = paymentOption;
+      rideOptionsController.tripType.value = '';
       Get.back();
       Get.bottomSheet(TripTypeBottomSheet());
       // rideOptionsController.getRideOptions();
@@ -357,7 +378,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                   ? AppColors.yellow230
                   : context.theme.primaryColor,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.grey155),
+          border: Border.all(color: context.theme.dividerColor),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -424,7 +445,7 @@ class TripModeListingOptions extends StatelessWidget {
         decoration: BoxDecoration(
             color: context.theme.primaryColor,
             borderRadius: BorderRadius.circular(10.sp),
-            border: Border.all(color: AppColors.grey155)),
+            border: Border.all(color: context.theme.dividerColor)),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -702,46 +723,47 @@ class SchedulePopUp extends StatelessWidget {
   Widget build(BuildContext context) {
     final RideOptionsController rideOptionsController = Get.find();
     final HomeController homeController = Get.find();
-    return Container(
-      child: BottomPicker.dateTime(
-        pickerTitle: Text('Pick a Date and Time'),
-        // Provide the required pickerTitle parameter
-        pickerTextStyle:
-            TextStyle(fontSize: 16.sp, color: context.theme.indicatorColor),
-        // Optional: Style for the title
-        buttonStyle: BoxDecoration(
-          color: AppColors.yellow230,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        buttonWidth: 327.sp,
-        buttonPadding: 15.sp,
-        buttonContent: Center(
-          child: Text(
-            "Confirm",
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 16.sp,
-            ),
+    return BottomPicker.dateTime(
+      backgroundColor: context.theme.scaffoldBackgroundColor,
+      closeIconColor: context.theme.iconTheme.color!,
+      pickerTitle: Text('Pick a Date and Time'),
+      // Provide the required pickerTitle parameter
+      pickerTextStyle:
+          TextStyle(fontSize: 16.sp, color: context.theme.indicatorColor),
+      // Optional: Style for the title
+      buttonStyle: BoxDecoration(
+        color: AppColors.yellow230,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      buttonWidth: 327.sp,
+      buttonPadding: 15.sp,
+      buttonContent: Center(
+        child: Text(
+          "Confirm",
+          style: TextStyle(
+            color: AppColors.black,
+            fontWeight: FontWeight.w600,
+            fontSize: 16.sp,
           ),
         ),
-        onSubmit: (date) async {
-          await Future.delayed(Duration(milliseconds: 500));
-          rideOptionsController.isSchedule = true;
-          rideOptionsController.bookingTime = date;
-          if (homeController.selectedRideOption.value?.type ==
-              DriverTypes.chauffeur) {
-            Get.bottomSheet(SelectVehicleBottomSheett(),
-                isScrollControlled: true);
-          } else {
-            rideOptionsController.bookRide();
-          }
-        },
-        onCloseButtonPressed: Get.back,
-
-        minDateTime: DateTime.now(),
-        maxDateTime: DateTime.now().add(Duration(days: 2)),
-        initialDateTime: DateTime.now(),
       ),
+      onSubmit: (date) async {
+        await Future.delayed(Duration(milliseconds: 500));
+        rideOptionsController.isSchedule = true;
+        rideOptionsController.bookingTime = date;
+        if (homeController.selectedRideOption.value?.type ==
+            DriverTypes.chauffeur) {
+          Get.bottomSheet(SelectVehicleBottomSheett(),
+              isScrollControlled: true);
+        } else {
+          rideOptionsController.bookRide();
+        }
+      },
+      onCloseButtonPressed: Get.back,
+
+      minDateTime: DateTime.now(),
+      maxDateTime: DateTime.now().add(Duration(days: 2)),
+      initialDateTime: DateTime.now(),
     );
   }
 }

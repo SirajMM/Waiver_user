@@ -65,13 +65,13 @@ class LeftMenu extends StatelessWidget {
             item: leftMenuController.favourites,
             onTap: () => Get.toNamed(AppRoutes.getFavourites()),
           ),
-          SizedBox(
-            height: 30.sp,
-          ),
-          LeftMenuItem(
-            item: leftMenuController.subscription,
-            onTap: () => Get.toNamed(AppRoutes.getSubscription()),
-          ),
+          // SizedBox(
+          //   height: 30.sp,
+          // ),
+          // LeftMenuItem(
+          //   item: leftMenuController.subscription,
+          //   onTap: () => Get.toNamed(AppRoutes.getSubscription()),
+          // ),
           SizedBox(
             height: 30.sp,
           ),

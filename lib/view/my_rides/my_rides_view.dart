@@ -102,7 +102,7 @@ class MyRideWidget extends StatelessWidget {
                                     ? "Driver Name Not Available"
                                     : item.driver ?? '',
                                 style: TextStyle(
-                                    fontSize: 16.sp,
+                                    fontSize: 15.sp,
                                     fontWeight: FontWeight.w500),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -128,7 +128,7 @@ class MyRideWidget extends StatelessWidget {
                 ],
               ),
               SizedBox(height: 16.sp),
-              Divider(color: AppColors.grey229),
+              Divider(color: context.theme.dividerColor),
               SizedBox(height: 16.sp),
               Wrap(
                 spacing: 8.sp,
@@ -160,7 +160,8 @@ class MyRideWidget extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8.sp),
-                  border: Border.all(color: AppColors.grey155, width: 1.5.sp),
+                  border: Border.all(
+                      color: context.theme.dividerColor, width: 1.5.sp),
                 ),
                 padding:
                     EdgeInsets.symmetric(horizontal: 8.sp, vertical: 15.sp),
@@ -185,7 +186,7 @@ class MyRideWidget extends StatelessWidget {
                           Container(
                             height: 1.5.sp,
                             width: double.infinity,
-                            color: AppColors.grey155.withOpacity(0.5),
+                            color: context.theme.dividerColor,
                           ),
                           SizedBox(height: 14.sp),
                           Text(
@@ -214,7 +215,7 @@ class MyRideWidget extends StatelessWidget {
           height: 25.sp,
           width: 25.sp,
           decoration: BoxDecoration(
-            color: Colors.grey.shade300,
+            color: Get.context!.theme.iconTheme.color,
             shape: BoxShape.circle,
           ),
           child: Center(

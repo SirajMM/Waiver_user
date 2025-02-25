@@ -243,7 +243,7 @@ class EditSheetEmailDob extends StatelessWidget {
           ),
           GestureDetector(
               onTap: () {
-                if (profileController.controllerEmail.text.isNotEmpty) {
+                if (profileController.controllerDateOfBirth.text.isNotEmpty) {
                   profileController.editProfileDob();
                 }
               },

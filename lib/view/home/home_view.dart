@@ -619,7 +619,10 @@ class TripTypeListingContainer extends StatelessWidget {
                   ? AppColors.yellow230
                   : context.theme.primaryColor,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.grey155),
+              border: Border.all(
+                  color: controller.tripType.value == tripType.code
+                      ? AppColors.black
+                      : context.theme.dividerColor),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -628,14 +631,18 @@ class TripTypeListingContainer extends StatelessWidget {
                     width: 43.sp,
                     child: Image.asset(
                       tripType.image,
-                      color: context.theme.iconTheme.color,
+                      color: controller.tripType.value == tripType.code
+                          ? AppColors.black
+                          : context.theme.iconTheme.color,
                     )),
                 const SizedBox(width: 13),
                 Text(
                   tripType.text,
                   style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: context.theme.textTheme.bodyLarge?.color),
+                      color: controller.tripType.value == tripType.code
+                          ? AppColors.black
+                          : context.theme.textTheme.bodyLarge?.color),
                 ),
               ],
             ),
