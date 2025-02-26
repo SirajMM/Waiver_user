@@ -164,7 +164,7 @@ class FavoriteDriverWidget extends StatelessWidget {
           SizedBox(width: 20.sp),
 
           GestureDetector(
-            onTap: () => controller.removeFavorite(item.id ?? ""),
+            onTap: () => controller.removeFavorite(item.driver ?? ""),
             child: Container(
               height: 30.sp,
               width: 30.sp,

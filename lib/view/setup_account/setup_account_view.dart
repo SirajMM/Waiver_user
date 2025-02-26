@@ -19,6 +19,7 @@ class SetupAccountScreen extends StatelessWidget {
     final SetupAccountController setupAccountController = Get.find();
     return Scaffold(
         appBar: CustomAppBar(title: ''),
+        resizeToAvoidBottomInset: false,
         bottomSheet: Container(
             margin: EdgeInsets.fromLTRB(15.sp, 0, 15.sp, 30.sp),
             height: 52.sp,
@@ -155,12 +156,10 @@ class NameTextField extends StatelessWidget {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       controller: setupAccountController.controllerName,
       keyboardType: TextInputType.name,
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp('[a-zA-Z]')),
-      ],
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[a-zA-Z ]'))],
       smartDashesType: SmartDashesType.enabled,
       maxLines: 1,
-      maxLength: 10,
+
       decoration: InputDecoration(
         isDense: false,
         hintText: "Full Name",
@@ -203,7 +202,7 @@ class EmailTextField extends StatelessWidget {
       // key: setupAccountController.formKeyforSetupAccount,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       controller: setupAccountController.controllerEmail,
-      keyboardType: TextInputType.text,
+      keyboardType: TextInputType.emailAddress,
       validator: (value) => Validators.isEMail(
         value: value,
       ),
