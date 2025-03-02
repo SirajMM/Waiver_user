@@ -152,7 +152,32 @@ class RideOptionsController extends GetxController implements GetxService {
       if (homeController.selectedRideOption.value != null) {
         isContinueButtonLoading.value = true;
 
+        // Map<String, dynamic> body = {
+        //   "start_loc_long": homeController.pickUpLocation?.longitude.value
+        //       ?.toStringAsFixed(6),
+        //   "start_loc_lat":
+        //       homeController.pickUpLocation?.latitude.value?.toStringAsFixed(6),
+        //   "end_loc_long": homeController.destinationLocation?.longitude.value
+        //       ?.toStringAsFixed(6),
+        //   "end_loc_lat": homeController.destinationLocation?.latitude.value
+        //       ?.toStringAsFixed(6),
+        //   "ride_type": selectedTripMode.value?.code,
+        //   "start_loc": homeController.pickUpLocation?.name.value,
+        //   "end_loc": homeController.destinationLocation?.name.value,
+        //   "booking_time": isSchedule
+        //       ? bookingTime?.changeDateFormat(format: "yyyy-MM-dd HH:mm:ss")
+        //       : DateTime.now().toIso8601String(),
+        //   "ride_option_id": homeController.selectedRideOption.value?.id,
+        //   "driver_type": homeController.selectedTripTypes.value?.typeCode,
+        //   "vehicle_id": selectedVehicle.value?.id,
+        //   "schedule": isSchedule ? 1 : 0,
+        //   "payment_type": paymentType
+        // };
+
         Map<String, dynamic> body = {
+          "ride_type": selectedTripMode.value?.code,
+          "start_loc": homeController.pickUpLocation?.name.value,
+          "end_loc": homeController.destinationLocation?.name.value,
           "start_loc_long": homeController.pickUpLocation?.longitude.value
               ?.toStringAsFixed(6),
           "start_loc_lat":
@@ -161,18 +186,16 @@ class RideOptionsController extends GetxController implements GetxService {
               ?.toStringAsFixed(6),
           "end_loc_lat": homeController.destinationLocation?.latitude.value
               ?.toStringAsFixed(6),
-          "ride_type": selectedTripMode.value?.code,
-          "start_loc": homeController.pickUpLocation?.name.value,
-          "end_loc": homeController.destinationLocation?.name.value,
           "booking_time": isSchedule
               ? bookingTime?.changeDateFormat(format: "yyyy-MM-dd HH:mm:ss")
               : DateTime.now().toIso8601String(),
-          "ride_option_id": homeController.selectedRideOption.value?.id,
           "driver_type": homeController.selectedTripTypes.value?.typeCode,
+          "ride_option_id": homeController.selectedRideOption.value?.id,
+          "schedule": isSchedule,
           "vehicle_id": selectedVehicle.value?.id,
-          "schedule": isSchedule ? 1 : 0,
           "payment_type": paymentType
         };
+
         if (homeController.selectedTripTypes.value?.typeCode ==
             DriverTypes.chauffeur) {
           if (selectedVehicle.value == null) {
@@ -180,7 +203,7 @@ class RideOptionsController extends GetxController implements GetxService {
           } else {
             BookRideResponse response = await ApiServices.bookRide(body: body);
             box.write(BoxKeys.rideId, response.data?.id);
-            if (response.status == 200) {
+            if (response.status == 200 || response.status == 201) {
               // PaymentSuccessModel paymentSetResponse =
               //     await ApiServices.setPaymentType(body: {
               //   "ride_id": response.data?.id,
@@ -252,9 +275,12 @@ class RideOptionsController extends GetxController implements GetxService {
           "driver_type": tripType.value,
           // "driver_type": homeController.selectedTripTypes.value?.typeCode,
         });
-        homeController.rideOptions.value = response.data ?? [];
-        log(homeController.rideOptions.toString());
+        if (response.data != null && (response.data?.isNotEmpty ?? false)) {
+          homeController.rideOptions.assignAll(response.data!.toList());
+        }
 
+        log(homeController.rideOptions.toString());
+        await Future.delayed(Duration(milliseconds: 1000));
         Get.bottomSheet(ConfirmBookingBottomSheet(), isScrollControlled: true);
       } finally {
         isRideOptionsLoading.value = false;

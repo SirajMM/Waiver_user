@@ -248,7 +248,6 @@ class ApiServices extends GetxService {
         body: body);
 
     if (response.statusCode == 200) {
-      Get.toNamed(AppRoutes.getLocation());
       return setupAccountResponseModelFromJson(response.body);
     } else {
       throw Exception(response.body);
@@ -282,7 +281,7 @@ class ApiServices extends GetxService {
         },
         body: json.encode(body));
 
-    if (response.statusCode == 200) {
+    if (response.statusCode == 200 || response.statusCode == 201) {
       return bookRideResponseFromJson(response.body);
     } else {
       throw Exception(response.body);

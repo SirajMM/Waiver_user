@@ -41,11 +41,11 @@ class PlanRideScreen extends StatelessWidget {
                 prefixIcon: Image.asset(AppIcons.locationPinBlack),
                 text: "Select Pickup on map"),
             SizedBox(
-              height: 20.sp,
+              height: planRideController.placesList.isNotEmpty ? 10.sp : 0,
             ),
             PlacesList(),
             SizedBox(
-              height: 10.sp,
+              height: planRideController.placesList.isNotEmpty ? 10.sp : 0,
             ),
             SolidButton(
                 buttonColor: AppColors.yellow230,
@@ -80,7 +80,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
     final PlanRideController planRideController = Get.find();
     return Container(
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.sp), border: Border.all(color: AppColors.grey155)),
+            borderRadius: BorderRadius.circular(10.sp),
+            border: Border.all(color: AppColors.grey155)),
         child: Row(
           children: [
             Column(
@@ -117,7 +118,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     controller: planRideController.controllerPickUp,
                     header: "",
                     border: OutlineInputBorder(
-                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
+                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10.sp)),
                   ),
                   Container(
                     color: AppColors.grey155,
@@ -128,7 +130,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     onChange: (location) {
                       _debouncer.run(
                         () {
-                          homeController.destinationLocation?.longitude.value = 0.0;
+                          homeController.destinationLocation?.longitude.value =
+                              0.0;
                           planRideController.isDestinationSelected = true;
                           planRideController.getSuggestion(location: location);
                         },
@@ -137,7 +140,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     controller: planRideController.controllerDestination,
                     header: "",
                     border: OutlineInputBorder(
-                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
+                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10.sp)),
                   )
                 ],
               ),
@@ -152,15 +156,18 @@ class PlacesList extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetX<PlanRideController>(builder: (controller) {
       return controller.isSuggestionLoading.value
-          ? _buildShimmerList() // Show shimmer while loading
+          ? _buildShimmerList()
           : ListView(
               shrinkWrap: true,
               children: controller.placesList
                   .map((location) => GestureDetector(
-                        onTap: () => controller.selectLocation(location: location),
+                        onTap: () =>
+                            controller.selectLocation(location: location),
                         child: Container(
                             decoration: BoxDecoration(
-                                border: Border(bottom: BorderSide(color: AppColors.grey155))),
+                                border: Border(
+                                    bottom:
+                                        BorderSide(color: AppColors.grey155))),
                             padding: EdgeInsets.symmetric(vertical: 10.sp),
                             child: Text(location.description ?? "")),
                       ))
@@ -170,15 +177,17 @@ class PlacesList extends StatelessWidget {
   }
 
   Widget _buildShimmerList() {
+    bool isDarkMode = Get.isDarkMode;
+
     return ListView.builder(
       shrinkWrap: true,
-      itemCount: 5, // Show 5 shimmer items
+      itemCount: 5,
       itemBuilder: (context, index) {
         return Padding(
           padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 12.sp),
           child: Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
+            baseColor: isDarkMode ? Colors.grey[700]! : Colors.grey[300]!,
+            highlightColor: isDarkMode ? Colors.grey[500]! : Colors.grey[100]!,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -186,7 +195,7 @@ class PlacesList extends StatelessWidget {
                   height: 16.sp,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: isDarkMode ? Colors.grey[800] : Colors.white,
                     borderRadius: BorderRadius.circular(4.sp),
                   ),
                 ),

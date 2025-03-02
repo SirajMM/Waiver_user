@@ -88,7 +88,6 @@ class OtpController extends GetxController {
             if (response.data?.isRegistered ?? false) {
               Get.offAllNamed(AppRoutes.getHome());
             } else {
-              log('account set up');
               Get.offAllNamed(AppRoutes.getSetupAccount());
             }
           }

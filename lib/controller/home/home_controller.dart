@@ -203,6 +203,7 @@ class HomeController extends GetxController implements GetxService {
 
   void handlePaymentExternalWallet(ExternalWalletResponse response) {
     print(response);
+
     Get.defaultDialog(middleText: "wallet Successfull ${response.walletName}");
   }
 

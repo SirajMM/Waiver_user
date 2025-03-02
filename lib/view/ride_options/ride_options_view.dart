@@ -64,117 +64,80 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-          color: context.theme.primaryColor,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(10.sp),
-            topRight: Radius.circular(10.sp),
-          )),
-      child: GetX<HomeController>(builder: (controller) {
-        return controller.isRideOptionsLoading.value
-            ? LoadingBarsAnimation()
-            : ListView(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
-                shrinkWrap: true,
-                children: [
-                  Row(
-                    children: [
-                      BackArrow(
-                        onTap: () => Get.back(),
-                      ),
-                    ],
-                  ),
-                  SizedBox(
-                    height: 20.sp,
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Obx(() {
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: controller.rideOptions
-                              .map(
-                                (rideOption) => RideOptionsListingContainer(
-                                  rideOption: rideOption,
-                                ),
+        color: context.theme.primaryColor,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(10.sp),
+          topRight: Radius.circular(10.sp),
+        ),
+      ),
+      child: GetX<HomeController>(
+        builder: (controller) {
+          return controller.isRideOptionsLoading.value
+              ? LoadingBarsAnimation()
+              : ListView(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                  shrinkWrap: true,
+                  children: [
+                    Row(
+                      children: [
+                        BackArrow(
+                          onTap: () => Get.back(),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 20.sp),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: controller.rideOptions.isNotEmpty
+                          ? controller.rideOptions
+                              .map((rideOption) => RideOptionsListingContainer(
+                                  rideOption: rideOption))
+                              .toList()
+                          : [
+                              Text(
+                                "No ride options available",
+                                style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600),
                               )
-                              .toList(),
-                        );
-                      }),
-                      // SizedBox(
-                      //   height: 10.sp,
-                      // ),
-                      // Row(
-                      //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //   children: [
-                      //     Image.asset(
-                      //       AppIcons.cashYellowIcon,
-                      //       height: 30.sp,
-                      //     ),
-                      //     SizedBox(
-                      //       width: 12.sp,
-                      //     ),
-                      //     Column(
-                      //       crossAxisAlignment: CrossAxisAlignment.start,
-                      //       children: [
-                      //         Text(
-                      //           "Cash",
-                      //           style: TextStyle(
-                      //             fontWeight: FontWeight.w600,
-                      //             fontSize: 14.sp,
-                      //           ),
-                      //         ),
-                      //         Text(
-                      //           "You can pay via cash only",
-                      //           style: TextStyle(fontSize: 12.sp),
-                      //         ),
-                      //       ],
-                      //     ),
-                      //     const Spacer(),
-                      //     SvgPicture.asset(AppIcons.arrowRight),
-                      //   ],
-                      // ),
-                      SizedBox(
-                        height: 20.sp,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          YellowButton(
-                            text: "Book Now",
-                            width: 160.sp,
-                            onTap: () {
-                              if (controller.selectedRideOption.value?.type ==
-                                  DriverTypes.chauffeur) {
-                                Get.bottomSheet(SelectVehicleBottomSheett(),
-                                    isScrollControlled: true);
-                              } else {
-                                rideOptionsController.bookRide();
-                              }
-                            },
-                          ),
-                          SolidButton(
-                            text: "Schedule",
-                            buttonColor: AppColors.black,
-                            style: TextStyle(
-                                color: AppColors.white, fontSize: 16.sp),
-                            width: 160.sp,
-                            onTap: () {
-                              Get.bottomSheet(SchedulePopUp(),
+                            ],
+                    ),
+                    SizedBox(height: 20.sp),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        YellowButton(
+                          text: "Book Now",
+                          width: 160.sp,
+                          onTap: () {
+                            if (controller.selectedRideOption.value?.type ==
+                                DriverTypes.chauffeur) {
+                              Get.bottomSheet(SelectVehicleBottomSheett(),
                                   isScrollControlled: true);
-                            },
-                          ),
-                        ],
-                      ),
-                      SizedBox(
-                        height: 10.sp,
-                      ),
-                    ],
-                  ),
-                ],
-              );
-      }),
+                            } else {
+                              rideOptionsController.bookRide();
+                            }
+                          },
+                        ),
+                        SolidButton(
+                          text: "Schedule",
+                          buttonColor: AppColors.black,
+                          style: TextStyle(
+                              color: AppColors.white, fontSize: 16.sp),
+                          width: 160.sp,
+                          onTap: () {
+                            Get.bottomSheet(SchedulePopUp(),
+                                isScrollControlled: true);
+                          },
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 10.sp),
+                  ],
+                );
+        },
+      ),
     );
   }
 }

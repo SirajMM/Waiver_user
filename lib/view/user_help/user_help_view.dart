@@ -95,7 +95,10 @@ class HelpListingItem extends StatelessWidget {
             ),
             Container(
                 padding: EdgeInsets.only(right: 8.sp),
-                child: SvgPicture.asset(AppIcons.arrowRight))
+                child: SvgPicture.asset(
+                  AppIcons.arrowRight,
+                  color: context.theme.iconTheme.color,
+                ))
           ],
         ),
       ),

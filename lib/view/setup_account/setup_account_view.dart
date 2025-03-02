@@ -39,7 +39,7 @@ class SetupAccountScreen extends StatelessWidget {
               Text(
                 "Verified. Final step: Form filling",
                 style: TextStyle(
-                    color: AppColors.black,
+                    color: context.theme.textTheme.titleLarge!.color,
                     height: 1,
                     fontSize: 24.sp,
                     fontWeight: FontWeight.w600),
@@ -156,6 +156,7 @@ class NameTextField extends StatelessWidget {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       controller: setupAccountController.controllerName,
       keyboardType: TextInputType.name,
+      textCapitalization: TextCapitalization.sentences,
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[a-zA-Z ]'))],
       smartDashesType: SmartDashesType.enabled,
       maxLines: 1,
@@ -168,7 +169,7 @@ class NameTextField extends StatelessWidget {
         contentPadding:
             EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
         filled: true,
-        fillColor: AppColors.white,
+        fillColor: context.theme.primaryColor,
         focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
             borderSide: BorderSide(color: AppColors.red)),
@@ -218,7 +219,7 @@ class EmailTextField extends StatelessWidget {
         contentPadding:
             EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
         filled: true,
-        fillColor: AppColors.white,
+        fillColor: context.theme.primaryColor,
         focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
             borderSide: BorderSide(color: AppColors.red)),

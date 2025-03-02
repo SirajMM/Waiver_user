@@ -65,6 +65,7 @@ class MyRidesController extends GetxController {
           await ApiServices.addFavoriteDriver(body: {"driver": driverId});
 
       if (response.status == 200) {
+        await getRides();
       } else {
         isError.value = true;
       }

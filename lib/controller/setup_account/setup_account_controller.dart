@@ -1,8 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:location/location.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/setup_account/setup_account_model.dart';
 import 'package:waiver_user/backend/parser/setup_account/setup_account_parser.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
+import 'package:waiver_user/helper/router.dart';
 
 class SetupAccountController extends GetxController {
   final SetupAccountParser parser;
@@ -32,9 +35,16 @@ class SetupAccountController extends GetxController {
         "gender": selectedGender!.code,
       };
       // SetupAccountResponseModel response =
-      await ApiServices.registerAccount(body: body);
+      final response = await ApiServices.registerAccount(body: body);
+      if (response.status == 200) {
+        if (!await Location().serviceEnabled()) {
+          Get.offAllNamed(AppRoutes.getLocation());
+        } else {
+          Get.offAllNamed(AppRoutes.getHome());
+        }
+      }
     } else {
-      print("falseeeee");
+      AppConstants.showToast(message: 'Fill all the mandatory fields');
     }
   }
 }

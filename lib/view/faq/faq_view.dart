@@ -62,7 +62,10 @@ class FaqTopicListingItem extends StatelessWidget {
               faq.title ?? "",
               style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
             ),
-            SvgPicture.asset(AppIcons.arrowRight)
+            SvgPicture.asset(
+              AppIcons.arrowRight,
+              color: context.theme.iconTheme.color,
+            )
           ],
         ),
       ),

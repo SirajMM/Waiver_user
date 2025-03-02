@@ -65,6 +65,7 @@ class MyRideWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final MyRidesController controller = Get.find();
     DateTime dateTime = DateTime.parse(item.startTime.toString());
     String formattedDate =
         DateFormat('d MMM yyyy \'at\' h:mma').format(dateTime);
@@ -107,6 +108,37 @@ class MyRideWidget extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            Container(
+                              height: 25.sp,
+                              width: 25.sp,
+                              decoration: BoxDecoration(
+                                color: AppColors.yellow230,
+                                shape: BoxShape.circle,
+                              ),
+                              child: GestureDetector(
+                                onTap: () {
+                                  controller.addFavorite(item.id ?? '');
+                                },
+                                child: Center(
+                                  child: Icon(
+                                    (item.isFavDriver ?? false)
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                    size: 20,
+                                    color: AppColors.black,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              item.rideType ?? "",
+                              style: TextStyle(fontSize: 12.sp),
+                            ),
+                            SizedBox(width: 10.w),
                             Icon(
                               Icons.star_rate_rounded,
                               color: AppColors.yellow,
@@ -117,10 +149,6 @@ class MyRideWidget extends StatelessWidget {
                                   fontSize: 14.sp, fontWeight: FontWeight.w500),
                             ),
                           ],
-                        ),
-                        Text(
-                          item.rideType ?? "",
-                          style: TextStyle(fontSize: 12.sp),
                         ),
                       ],
                     ),

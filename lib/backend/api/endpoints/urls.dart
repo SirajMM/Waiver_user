@@ -14,13 +14,16 @@ class AppUrls {
   /// Image Base
   // static String baseUrlForImage = "https://waiver-api.ajmalk.com";
   static String baseUrlForImage = "https://api.waiverapp.in";
-  static String googleLocationUrl = "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
-  static String googleApiKeyUrl = "&key=AIzaSyCLEfEp-SLiapNoQ9waRFFDFun4g-HawU8";
+  static String googleLocationUrl =
+      "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
+  static String googleApiKeyUrl =
+      "&key=AIzaSyCLEfEp-SLiapNoQ9waRFFDFun4g-HawU8";
   static String googleMapAutocomplete = "/maps/api/place/autocomplete/json";
   static String sendPhoneOtp = "/api/v1/core/send-phone-otp/";
   static String setupAccount = "/api/v1/customer/register/";
   static String getRideOptions = "/api/v1/ride/get-ride-options/";
-  static String bookRide = "/api/v1/ride/book-ride/";
+  // static String bookRide = "/api/v1/ride/book-ride/";
+  static String bookRide = "/api/v2/user/book-ride/";
   static String phoneAuth = "/api/v1/core/phone-auth/";
   static String createProfile = "/api/v1/core/profile/";
   static String states = "/api/v1/core/states/";
@@ -62,8 +65,10 @@ class AppUrls {
   static String cancelRide = "/api/v1/ride/cancel-ride-user/";
   static String paymentSuccess = "/api/v1/ride/ride-payment/success/";
   static String paymentType = "/api/v1/ride/payment-type/";
-  static String paymentTypePushNotification = "/api/v1/ride/payment-type-push-notifcation/";
+  static String paymentTypePushNotification =
+      "/api/v1/ride/payment-type-push-notifcation/";
   static String cashPayment = "/api/v1/ride/cash-payment/";
-  static String removeFavoriteDriver = "/api/v1/customer/remove-favourite-driver/";
+  static String removeFavoriteDriver =
+      "/api/v1/customer/remove-favourite-driver/";
   static String tripCancelReasons = "/api/v1/ride/user-ride-cancel-reasons/";
 }

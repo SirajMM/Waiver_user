@@ -174,41 +174,41 @@ class BookingController extends GetxController implements GetxService {
     return null; // Return null if no sublocality or subpremise is found
   }
 
-  Future<void> rideConfirm() async {
-    print(pickupLocality);
-    print(dropLocality);
-    print("dropLocality================");
-    try {
-      isLoading.value = true;
-
-      BookRideResponse response = await ApiServices.bookRide(body: {
-        "start_loc_long": startLocLong?.toStringAsFixed(6),
-        "start_loc_lat": startLocLat?.toStringAsFixed(6),
-        "end_loc_long": endLocLong?.toStringAsFixed(6),
-        "end_loc_lat": endLocLat?.toStringAsFixed(6),
-        "ride_type": rideType,
-        "start_loc": pickupLocality,
-        "end_loc": dropLocality,
-        "booking_time": bookingTime,
-        "ride_option_id": rideOptionId,
-        "driver_type": driverType,
-        "vehicle_id": selectedValue.value,
-        "schedule": isScheduled ?? false ? 1 : 0,
-      });
-
-      if (response.status == 200) {
-        bookRideData.value = response.data ?? BookRideData();
-        rideId = response.data?.id ?? "";
-        if (isScheduled ?? false) {
-          Future.delayed(Duration(seconds: 5), () {
-            Get.toNamed(AppRoutes.getHome());
-          });
-        }
-      }
-    } finally {
-      isLoading.value = false;
-    }
-  }
+  // Future<void> rideConfirm() async {
+  //   print(pickupLocality);
+  //   print(dropLocality);
+  //   print("dropLocality================");
+  //   try {
+  //     isLoading.value = true;
+  //
+  //     BookRideResponse response = await ApiServices.bookRide(body: {
+  //       "start_loc_long": startLocLong?.toStringAsFixed(6),
+  //       "start_loc_lat": startLocLat?.toStringAsFixed(6),
+  //       "end_loc_long": endLocLong?.toStringAsFixed(6),
+  //       "end_loc_lat": endLocLat?.toStringAsFixed(6),
+  //       "ride_type": rideType,
+  //       "start_loc": pickupLocality,
+  //       "end_loc": dropLocality,
+  //       "booking_time": bookingTime,
+  //       "ride_option_id": rideOptionId,
+  //       "driver_type": driverType,
+  //       "vehicle_id": selectedValue.value,
+  //       "schedule": isScheduled ?? false ? 1 : 0,
+  //     });
+  //
+  //     if (response.status == 200) {
+  //       bookRideData.value = response.data ?? BookRideData();
+  //       rideId = response.data?.id ?? "";
+  //       if (isScheduled ?? false) {
+  //         Future.delayed(Duration(seconds: 5), () {
+  //           Get.toNamed(AppRoutes.getHome());
+  //         });
+  //       }
+  //     }
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
 
   startTrip({required OrderDetailsModel data}) {
     startAnimation();
