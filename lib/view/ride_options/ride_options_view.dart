@@ -56,8 +56,8 @@ class RideOptionsScreen extends StatelessWidget {
 }
 
 class ConfirmBookingBottomSheet extends StatelessWidget {
-  const ConfirmBookingBottomSheet({super.key});
-
+  const ConfirmBookingBottomSheet({super.key, required this.tripType});
+  final String tripType;
   @override
   Widget build(BuildContext context) {
     final RideOptionsController rideOptionsController = Get.find();

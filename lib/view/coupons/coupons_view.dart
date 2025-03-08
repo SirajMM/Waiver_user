@@ -49,7 +49,7 @@ class CouponWidget extends StatelessWidget {
     return Container(
       height: 67.sp,
       decoration: BoxDecoration(
-        color: AppColors.grey249,
+        color: context.theme.cardColor,
         borderRadius: BorderRadius.circular(15),
       ),
       width: Get.width,
@@ -77,7 +77,7 @@ class CouponWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.title ?? "",
+                item.name ?? "",
                 style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
               ),
               Text(

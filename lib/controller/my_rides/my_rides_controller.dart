@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/my_rides/my_rides_model.dart';
 import 'package:waiver_user/backend/parser/my_rides/my_rides_parser.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
 
 class MyRidesController extends GetxController {
   final MyRidesParser parser;
@@ -56,21 +57,21 @@ class MyRidesController extends GetxController {
     }
   }
 
-  Future<void> addFavorite(String driverId) async {
+  Future<void> addFavorite(String driverId, bool isFavDriver) async {
     try {
+      if (isFavDriver) {
+        AppConstants.showToast(message: 'Already a favourite driver');
+        return;
+      }
       isLoading.value = true;
-      isError.value = false;
-
-      AddFavoriteDriverResponseModel response =
+      var response =
           await ApiServices.addFavoriteDriver(body: {"driver": driverId});
-
       if (response.status == 200) {
+        AppConstants.showToast(message: 'Driver added as favourite');
         await getRides();
-      } else {
-        isError.value = true;
       }
     } catch (e) {
-      isError.value = true;
+      AppConstants.showToast(message: 'Something went wrong');
     } finally {
       isLoading.value = false;
     }

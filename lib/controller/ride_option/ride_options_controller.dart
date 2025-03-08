@@ -209,19 +209,20 @@ class RideOptionsController extends GetxController implements GetxService {
               //   "ride_id": response.data?.id,
               //   "payment_type": paymentType
               // });
-              clearSelectedFields();
+
               Get.until((route) => route.settings.name == AppRoutes.home);
               if (!isSchedule) {
-                Get.bottomSheet(OrderConfirmPopUp(),
+                Get.bottomSheet(OrderConfirmPopUp(tripType: 'CHR'),
                     backgroundColor: Colors.transparent,
                     isScrollControlled: true,
                     isDismissible: false);
               } else {
-                Get.bottomSheet(OrderConfirmPopUp(),
+                Get.bottomSheet(OrderConfirmPopUp(tripType: 'CHR'),
                     backgroundColor: Colors.transparent,
                     isScrollControlled: true,
                     isDismissible: false);
               }
+              clearSelectedFields();
             }
           }
         } else {
@@ -233,17 +234,17 @@ class RideOptionsController extends GetxController implements GetxService {
             //   "ride_id": response.data?.id,
             //   "payment_type": paymentType
             // });
-            clearSelectedFields();
 
             Get.until((route) => route.settings.name == AppRoutes.getHome());
             if (!isSchedule) {
-              Get.bottomSheet(OrderConfirmPopUp(),
+              Get.bottomSheet(OrderConfirmPopUp(tripType: 'DVR'),
                   backgroundColor: Colors.transparent,
                   isScrollControlled: true,
                   isDismissible: false);
             } else {
               AppConstants.showToast(message: "Trip has been scheduled");
             }
+            clearSelectedFields();
           }
         }
       } else {
@@ -261,6 +262,7 @@ class RideOptionsController extends GetxController implements GetxService {
   Future<void> getRideOptions() async {
     if (selectedTripMode.value != null) {
       try {
+        homeController.rideOptions.clear();
         isRideOptionsLoading.value = true;
         RideOptionsResponse response = await ApiServices.getRideOptions(body: {
           "start_loc_long": homeController.pickUpLocation?.longitude.value
@@ -281,7 +283,8 @@ class RideOptionsController extends GetxController implements GetxService {
 
         log(homeController.rideOptions.toString());
         await Future.delayed(Duration(milliseconds: 1000));
-        Get.bottomSheet(ConfirmBookingBottomSheet(), isScrollControlled: true);
+        Get.bottomSheet(ConfirmBookingBottomSheet(tripType: tripType.value),
+            isScrollControlled: true);
       } finally {
         isRideOptionsLoading.value = false;
       }

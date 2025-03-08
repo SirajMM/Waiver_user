@@ -1,10 +1,14 @@
 import 'dart:developer';
+import 'dart:isolate';
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
+import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/home/home_model.dart';
+import 'package:waiver_user/backend/parser/home/home_parser.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
@@ -17,10 +21,10 @@ class NotificationService {
         null,
         [
           NotificationChannel(
-            channelKey: "basic_notification_channel",
-            channelName: "Waiver Driver notification channel",
-            channelDescription:
-                "Notification channel for Waiver Driver man app",
+            channelGroupKey: "high_importance_channel",
+            channelKey: "high_importance_channel",
+            channelName: "Waiver user notification channel",
+            channelDescription: "Notification channel for Waiver User  app",
             importance: NotificationImportance.Max,
             channelShowBadge: true,
             onlyAlertOnce: true,
@@ -30,8 +34,8 @@ class NotificationService {
         ],
         channelGroups: [
           NotificationChannelGroup(
-              channelGroupKey: ("basic_notification_channels"),
-              channelGroupName: "Waiver Driver notification channel"),
+              channelGroupKey: ("high_importance_channel"),
+              channelGroupName: "Waiver user notification channel"),
         ],
         debug: true);
 
@@ -60,7 +64,8 @@ class NotificationService {
   static Future<void> showNotification(
       {required RemoteMessage notification}) async {
     _showNotification(notification: notification);
-    HomeController homeController = Get.put(HomeController(parser: Get.find()));
+
+    HomeController homeController = Get.find<HomeController>();
     log("notification.data");
     print(notification.data);
     OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
@@ -107,18 +112,35 @@ class NotificationService {
     }
   }
 
+  static Future<void> backgroundNotificationHandles(
+      {required RemoteMessage notification}) async {
+    final SendPort? sendPort =
+        IsolateNameServer.lookupPortByName('main_send_port');
+    if (sendPort != null) {
+      sendPort.send({
+        'title': notification.notification?.title ?? '',
+        'body': notification.notification?.body ?? '',
+        'data': notification.data,
+      });
+      print('notification data :${notification.data} ');
+    }
+  }
+
   static Future<void> _showNotification(
       {required RemoteMessage notification}) async {
+    await AwesomeNotifications().cancelAll();
     AwesomeNotifications().createNotification(
       content: NotificationContent(
-          notificationLayout: NotificationLayout.BigPicture,
-          // icon: "assets/icons/app_icon.png",
-          id: math.Random().nextInt(100000000),
-          backgroundColor: AppColors.white,
-          channelKey: "basic_notification_channel",
-          title: notification.notification?.title ?? "",
-          body: notification.notification?.body ?? "",
-          autoDismissible: true),
+        notificationLayout: NotificationLayout.BigPicture,
+        // icon: "assets/icons/app_icon.png",
+        // id: math.Random().nextInt(100000000),
+        id: 101,
+        backgroundColor: AppColors.black,
+        channelKey: "high_importance_channel",
+        title: notification.notification?.title ?? "",
+        body: notification.notification?.body ?? "",
+        autoDismissible: true,
+      ),
     );
   }
 }

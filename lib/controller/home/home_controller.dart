@@ -95,11 +95,11 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  @override
-  void dispose() {
-    razorpay.clear();
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   razorpay.clear();
+  //   super.dispose();
+  // }
 
   RxString paymentType = "".obs;
   Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);

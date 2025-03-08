@@ -68,6 +68,7 @@ class RideData {
 
 class Result {
   String? id;
+  String? driverId;
   String? startLocation;
   String? endLocation;
   String? startLocationLat;
@@ -94,6 +95,7 @@ class Result {
 
   Result({
     this.id,
+    this.driverId,
     this.startLocation,
     this.endLocation,
     this.startLocationLat,
@@ -121,6 +123,7 @@ class Result {
 
   factory Result.fromJson(Map<String, dynamic> json) => Result(
         id: json["id"],
+        driverId: json["driver_id"],
         startLocation: json["start_location"],
         endLocation: json["end_location"],
         startLocationLat: json["start_location_lat"],
@@ -154,6 +157,7 @@ class Result {
 
   Map<String, dynamic> toJson() => {
         "id": id,
+        "driver_id": driverId,
         "start_location": startLocation,
         "end_location": endLocation,
         "start_location_lat": startLocationLat,

@@ -15,12 +15,10 @@ class SplashController extends GetxController implements GetxService {
     super.onInit();
     // await Future.delayed(Duration(milliseconds: 500));
     Location location = Location();
-    bool isServiceEnabled = await location.serviceEnabled();
 
-    if (!isServiceEnabled) {
-      isServiceEnabled = await location.requestService();
-      if (!isServiceEnabled) {
-        print("Location services are disabled.");
+    if (!await location.serviceEnabled()) {
+      if (!await location.requestService()) {
+        log("Location services are disabled.");
         closeApp();
         return;
       }

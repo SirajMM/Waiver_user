@@ -42,7 +42,7 @@ class CouponResponseModel {
 
 class CouponData {
   String? id;
-  String? title;
+  String? name;
   String? content;
   DateTime? sendTime;
   DateTime? expireTime;
@@ -53,7 +53,7 @@ class CouponData {
 
   CouponData({
     this.id,
-    this.title,
+    this.name,
     this.content,
     this.sendTime,
     this.expireTime,
@@ -65,7 +65,7 @@ class CouponData {
 
   factory CouponData.fromJson(Map<String, dynamic> json) => CouponData(
         id: json["id"],
-        title: json["title"],
+        name: json["name"],
         content: json["content"],
         sendTime: json["send_time"] == null
             ? null
@@ -85,7 +85,7 @@ class CouponData {
 
   Map<String, dynamic> toJson() => {
         "id": id,
-        "title": title,
+        "name": name,
         "content": content,
         "send_time": sendTime?.toIso8601String(),
         "expire_time": expireTime?.toIso8601String(),

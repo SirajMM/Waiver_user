@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/api/endpoints/urls.dart';
 import 'package:waiver_user/backend/parser/coupons/coupons_parser.dart';
@@ -31,8 +32,8 @@ import '../backend/parser/favourite/favourite_parser.dart';
 class MainBinding extends Bindings {
   @override
   Future<void> dependencies() async {
-    Get.lazyPut(() => ApiServices(appBaseUrl: AppUrls.base));
-
+    Get.put<GetStorage>(GetStorage(), permanent: true);
+    Get.lazyPut(() => ApiServices(appBaseUrl: AppUrls.base), fenix: true);
     Get.lazyPut(() => SplashParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => SignInParser(apiService: Get.find()), fenix: true);
     Get.lazyPut(() => LoginParser(apiService: Get.find()), fenix: true);

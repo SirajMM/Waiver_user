@@ -41,7 +41,7 @@ class PlanRideScreen extends StatelessWidget {
                 prefixIcon: Image.asset(AppIcons.locationPinBlack),
                 text: "Select Pickup on map"),
             SizedBox(
-              height: planRideController.placesList.isNotEmpty ? 10.sp : 0,
+              height: 10.sp,
             ),
             PlacesList(),
             SizedBox(

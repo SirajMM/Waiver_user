@@ -282,8 +282,8 @@ class DropSuggestionWidget extends StatelessWidget {
 }
 
 class OrderConfirmPopUp extends StatelessWidget {
-  const OrderConfirmPopUp({super.key});
-
+  const OrderConfirmPopUp({super.key, required this.tripType});
+  final String tripType;
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -312,7 +312,7 @@ class OrderConfirmPopUp extends StatelessWidget {
               height: 24.sp,
             ),
             Text(
-              "Please hold! we are searching for nearby driver for you",
+              "Please hold! we are searching for nearby ${tripType == DriverTypes.chauffeur ? 'Chauffeur' : 'Driver'} for you",
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w600,

@@ -108,28 +108,30 @@ class MyRideWidget extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            Container(
-                              height: 25.sp,
-                              width: 25.sp,
-                              decoration: BoxDecoration(
-                                color: AppColors.yellow230,
-                                shape: BoxShape.circle,
-                              ),
-                              child: GestureDetector(
-                                onTap: () {
-                                  controller.addFavorite(item.id ?? '');
-                                },
-                                child: Center(
-                                  child: Icon(
-                                    (item.isFavDriver ?? false)
-                                        ? Icons.favorite
-                                        : Icons.favorite_border,
-                                    size: 20,
-                                    color: AppColors.black,
+                            if (item.driverId?.isNotEmpty ?? false)
+                              Container(
+                                height: 30.sp,
+                                width: 30.sp,
+                                decoration: BoxDecoration(
+                                  color: AppColors.yellow230,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    controller.addFavorite(item.driverId ?? '',
+                                        item.isFavDriver ?? false);
+                                  },
+                                  child: Center(
+                                    child: Icon(
+                                      (item.isFavDriver ?? false)
+                                          ? Icons.favorite
+                                          : Icons.favorite_border,
+                                      size: 20,
+                                      color: AppColors.black,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                         Row(

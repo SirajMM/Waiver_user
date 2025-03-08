@@ -1,5 +1,7 @@
 import 'dart:developer';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -11,15 +13,44 @@ import 'package:get_storage/get_storage.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 
+import 'backend/model/home/home_model.dart';
 import 'backend/notification_service/notification_service.dart';
+import 'controller/home/home_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
 import 'helper/init.dart';
 import 'helper/router.dart';
 
+ReceivePort? _receivePort;
+
+void startReceivePort() {
+  IsolateNameServer.removePortNameMapping('main_send_port');
+  _receivePort ??= ReceivePort();
+  IsolateNameServer.registerPortWithName(
+      _receivePort!.sendPort, 'main_send_port');
+
+  _receivePort!.listen((message) async {
+    if (message is Map<String, dynamic>) {
+      print('Received message: $message');
+
+      try {
+        RemoteMessage remoteMessage = RemoteMessage(
+          data: message['data'],
+          notification: RemoteNotification(
+            title: message['title'] ?? '',
+            body: message['body'] ?? '',
+          ),
+        );
+        NotificationService.showNotification(notification: remoteMessage);
+      } catch (e) {
+        log('Error processing message: $e');
+      }
+    }
+  });
+}
+
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // await GetStorage.init();
-  NotificationService.showNotification(notification: message);
+  NotificationService.backgroundNotificationHandles(notification: message);
   log("Handling a background message: ${message.messageId}");
 }
 
@@ -32,6 +63,7 @@ Future<void> main() async {
     name: "client",
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  startReceivePort();
   await NotificationService.onInit();
   FirebaseMessaging.onMessage.listen((message) async {
     NotificationService.showNotification(notification: message);
@@ -99,6 +131,7 @@ class MyHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     return super.createHttpClient(context)
-      ..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+      ..badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
   }
 }
