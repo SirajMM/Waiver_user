@@ -12,10 +12,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
-
-import 'backend/model/home/home_model.dart';
 import 'backend/notification_service/notification_service.dart';
-import 'controller/home/home_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
 import 'helper/init.dart';
