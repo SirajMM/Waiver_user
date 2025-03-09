@@ -1,14 +1,11 @@
 import 'dart:developer';
 import 'dart:isolate';
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
-import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/home/home_model.dart';
-import 'package:waiver_user/backend/parser/home/home_parser.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';

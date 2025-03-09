@@ -32,7 +32,7 @@ class CircleWithIcon extends StatelessWidget {
             border: Border.all(
                 color: enableBorder ?? false
                     ? AppColors.grey93
-                    : AppColors.white.withOpacity(0))),
+                    : AppColors.white.withValues(alpha: 0))),
         child: Center(child: child),
       ),
     );

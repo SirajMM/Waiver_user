@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/model/faq/faq_model.dart';
-import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
 import 'package:waiver_user/helper/router.dart';
 import '../empty_page/empty_page.dart';

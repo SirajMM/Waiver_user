@@ -32,7 +32,7 @@ class OtpController extends GetxController {
     }
   }
 
-  resendOtp() async {
+  Future<void> resendOtp() async {
     try {
       Map<String, String> body = {
         "phone": mobileNumber.trim(),

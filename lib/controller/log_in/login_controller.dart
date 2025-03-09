@@ -38,6 +38,7 @@ class LoginController extends GetxController {
         Map<String, String> body = {
           "phone": controllerPhoneNumber.text.trim(),
           "code": selectedCountry?.mobileCode ?? "",
+          "user_type": "CTR",
           "hash_key": await SmsAutoFill().getAppSignature,
         };
         SendPhoneOtpResponseModel response =

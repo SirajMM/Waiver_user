@@ -117,7 +117,7 @@ class AppTextFormField extends StatelessWidget {
             errorText: (errorText ?? "").isEmpty ? null : errorText,
             filled: true,
             fillColor: (readOnly ?? false)
-                ? context.theme.indicatorColor.withOpacity(.1)
+                ? context.theme.indicatorColor.withValues(alpha: .1)
                 : context.theme.primaryColor,
             border: border ??
                 OutlineInputBorder(
@@ -164,7 +164,7 @@ class AppDropDownFormField<T> extends StatelessWidget {
   final String? Function(T) label;
   final T? value;
   final String? Function(T?)? validator;
-  void Function(T?)? onChange;
+  final void Function(T?)? onChange;
   final List<T> itemList;
 
   AppDropDownFormField(
