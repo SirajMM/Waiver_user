@@ -50,6 +50,8 @@ class LoginController extends GetxController {
                   mobilePhoneNumber: controllerPhoneNumber.text.trim(),
                   user: Get.arguments));
           AppConstants.showToast(message: response.message ?? "Success");
+        } else {
+          AppConstants.showToast(message: response.message ?? "Failed");
         }
       } on HttpException catch (e) {
         AppConstants.showToast(message: e.message);
