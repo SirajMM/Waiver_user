@@ -44,7 +44,7 @@ class MyRidesScreen extends StatelessWidget {
                 ),
                 GetX<MyRidesController>(builder: (controller) {
                   return controller.total == controller.ridesData.length
-                      ? SizedBox()
+                      ? SizedBox.shrink()
                       : LoadingBarsAnimation(
                           height: 200,
                         );

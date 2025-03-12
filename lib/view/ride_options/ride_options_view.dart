@@ -57,7 +57,9 @@ class RideOptionsScreen extends StatelessWidget {
 
 class ConfirmBookingBottomSheet extends StatelessWidget {
   const ConfirmBookingBottomSheet({super.key, required this.tripType});
+
   final String tripType;
+
   @override
   Widget build(BuildContext context) {
     final RideOptionsController rideOptionsController = Get.find();
@@ -113,6 +115,7 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
                           onTap: () {
                             if (controller.selectedRideOption.value?.type ==
                                 DriverTypes.chauffeur) {
+                              rideOptionsController.getVehicles();
                               Get.bottomSheet(SelectVehicleBottomSheett(),
                                   isScrollControlled: true);
                             } else {
@@ -456,55 +459,64 @@ class SelectVehicleBottomSheett extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RideOptionsController rideOptionsController = Get.find();
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 15.sp),
-      decoration: BoxDecoration(
-          color: context.theme.primaryColor,
-          borderRadius: BorderRadius.only(
-            topRight: Radius.circular(10.sp),
-            topLeft: Radius.circular(10.sp),
-          )),
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          Text(
-            "Select Vehicle",
-            textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 20.sp),
-          ),
-          SizedBox(
-            height: 20.sp,
-          ),
-          GetX<RideOptionsController>(builder: (controller) {
-            return Column(
-              children: rideOptionsController.vehicles
-                  .map((vehicle) => VehicleListing(vehicle: vehicle))
-                  .toList(),
-            );
-          }),
-          BlackButton(
-            onTap: () => Get.bottomSheet(AddVehicleBottomSheet(),
-                isScrollControlled: true),
-            suffixIcon: Icon(Icons.arrow_forward_ios_rounded),
-            prefixIcon: CircleWithIcon(
-              child: Icon(Icons.add),
-              color: AppColors.yellow230,
-              height: 30,
-            ),
-            text: "Add New Vehicle",
-          ),
-          SizedBox(
-            height: 20.sp,
-          ),
-          GetX<RideOptionsController>(builder: (controller) {
-            return SolidButton(
-              text: "Continue",
-              isLoading: controller.isContinueButtonLoading.value,
-              onTap: () => rideOptionsController.bookRide(),
-            );
-          })
-        ],
-      ),
+    return GetX<RideOptionsController>(
+      builder: (controller) {
+        return Container(
+          padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 15.sp),
+          decoration: BoxDecoration(
+              color: context.theme.primaryColor,
+              borderRadius: BorderRadius.only(
+                topRight: Radius.circular(10.sp),
+                topLeft: Radius.circular(10.sp),
+              )),
+          child: controller.isVehicleLoading.value
+              ? LoadingBarsAnimation(
+                  height: 300,
+                )
+              : ListView(
+                  shrinkWrap: true,
+                  children: [
+                    Text(
+                      "Select Vehicle",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w500, fontSize: 20.sp),
+                    ),
+                    SizedBox(
+                      height: 20.sp,
+                    ),
+                    GetX<RideOptionsController>(builder: (controller) {
+                      return Column(
+                        children: rideOptionsController.vehicles
+                            .map((vehicle) => VehicleListing(vehicle: vehicle))
+                            .toList(),
+                      );
+                    }),
+                    BlackButton(
+                      onTap: () => Get.bottomSheet(AddVehicleBottomSheet(),
+                          isScrollControlled: true),
+                      suffixIcon: Icon(Icons.arrow_forward_ios_rounded),
+                      prefixIcon: CircleWithIcon(
+                        child: Icon(Icons.add),
+                        color: AppColors.yellow230,
+                        height: 30,
+                      ),
+                      text: "Add New Vehicle",
+                    ),
+                    SizedBox(
+                      height: 20.sp,
+                    ),
+                    GetX<RideOptionsController>(builder: (controller) {
+                      return SolidButton(
+                        text: "Continue",
+                        isLoading: controller.isContinueButtonLoading.value,
+                        onTap: () => rideOptionsController.bookRide(),
+                      );
+                    })
+                  ],
+                ),
+        );
+      },
     );
   }
 }
@@ -716,6 +728,7 @@ class SchedulePopUp extends StatelessWidget {
         rideOptionsController.bookingTime = date;
         if (homeController.selectedRideOption.value?.type ==
             DriverTypes.chauffeur) {
+          rideOptionsController.getVehicles();
           Get.bottomSheet(SelectVehicleBottomSheett(),
               isScrollControlled: true);
         } else {

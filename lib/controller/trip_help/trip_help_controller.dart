@@ -37,6 +37,7 @@ class TripHelpController extends GetxController implements GetxService {
     try {
       final HomeController homeController = Get.find();
       String? rideId = box.read(BoxKeys.rideId) ?? "";
+
       if (selectedValue.value != null) {
         CancelRideModel response = await ApiServices.cancelRide(body: {
           "ride_id": rideId,
@@ -46,8 +47,8 @@ class TripHelpController extends GetxController implements GetxService {
           box.remove(BoxKeys.rideId);
           selectedValue.value = null;
           selectedId = null;
-          Get.until((route) => route.settings.name == AppRoutes.getHome());
           homeController.passengerState.value == PassengerState.idle;
+          Get.until((route) => route.settings.name == AppRoutes.getHome());
           if (Get.isBottomSheetOpen ?? false) {
             Get.back();
           }

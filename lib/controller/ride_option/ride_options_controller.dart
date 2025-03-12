@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/profile/profile_model.dart';
@@ -76,14 +77,23 @@ class RideOptionsController extends GetxController implements GetxService {
   RxBool isLoading = false.obs;
   RxBool isError = false.obs;
   RxBool isRideOptionsLoading = false.obs;
+  RxBool isVehicleLoading = false.obs;
   RxList<VehicleData> vehicles = <VehicleData>[].obs;
   List<VehicleType> vehicleTypes = [];
   List<Transmission> transmissionTypes = [];
 
   Future<void> getVehicles() async {
-    GetVehicles response = await ApiServices.getVehicles();
-    if (response.status == 200) {
-      vehicles.value = response.data ?? [];
+    try {
+      isVehicleLoading.value = true;
+      selectedVehicle.value = null;
+      GetVehicles response = await ApiServices.getVehicles();
+      if (response.status == 200) {
+        vehicles.value = response.data ?? [];
+      }
+    } catch (e) {
+      AppConstants.showToast(message: 'Oops something went wrong');
+    } finally {
+      isVehicleLoading.value = false;
     }
   }
 
@@ -100,7 +110,7 @@ class RideOptionsController extends GetxController implements GetxService {
 
   RxBool isAddVehicleLoading = false.obs;
 
-  addVehicle() async {
+  Future<void> addVehicle() async {
     if (addNewVehicleFormKey.currentState?.validate() ?? false) {
       try {
         isAddVehicleLoading.value = true;

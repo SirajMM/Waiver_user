@@ -574,6 +574,16 @@ class ApiServices extends GetxService {
     }
   }
 
+  static Future<http.Response> getReferralCode() async {
+    return await Interceptor().get(
+      Uri.https(AppUrls.base, AppUrls.getReferralCode),
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
+    );
+  }
+
   static Future<CancelRideModel> cancelRide(
       {required Map<String, dynamic> body}) async {
     http.Response response = await Interceptor().put(

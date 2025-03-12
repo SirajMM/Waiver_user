@@ -71,4 +71,5 @@ class AppUrls {
   static String removeFavoriteDriver =
       "/api/v1/customer/remove-favourite-driver/";
   static String tripCancelReasons = "/api/v1/ride/user-ride-cancel-reasons/";
+  static String getReferralCode = "/api/v1/home/get-referral-code/";
 }
