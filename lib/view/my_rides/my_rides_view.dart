@@ -35,13 +35,11 @@ class MyRidesScreen extends StatelessWidget {
               controller: controller.scrollController,
               shrinkWrap: true,
               children: [
-                Column(
-                  children: controller.ridesData
-                      .map((element) => MyRideWidget(
-                            item: element,
-                          ))
-                      .toList(),
-                ),
+                ...controller.ridesData
+                    .map((element) => MyRideWidget(
+                          item: element,
+                        ))
+                    .toList(),
                 GetX<MyRidesController>(builder: (controller) {
                   return controller.total == controller.ridesData.length
                       ? SizedBox.shrink()
