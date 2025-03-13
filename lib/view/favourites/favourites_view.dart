@@ -18,66 +18,72 @@ class FavouritesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(title: "Favourites"),
-      body: GetX<FavouritesController>(
-        builder: (controller) {
-          if (controller.isLoading.value) {
-            return const LoadingBarsAnimation();
-          } else if (controller.isError.value) {
-            return const ErrorPage();
-          } else if (controller.driverData.isEmpty) {
-            return EmptyPage(
-              text: "No Favorite Drivers found for this user",
-            );
-          } else {
-            return ListView(
-              children: [
-                Column(
-                  children: controller.driverData
-                      .map((element) => FavoriteDriverWidget(
-                            item: element,
-                          ))
-                      .toList(),
-                ),
-                SizedBox(
-                  height: 20.sp,
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Get.toNamed(AppRoutes.getMyRides());
-                  },
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          height: 30.sp,
-                          width: 30.sp,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.yellow230,
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.add,
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 4.sp,
-                        ),
-                        Text(
-                          "Add Favourite Drivers",
-                          style: TextStyle(
-                              fontWeight: FontWeight.w500, fontSize: 16.sp),
-                        )
-                      ],
+      body: SafeArea(
+        child: GetX<FavouritesController>(
+          builder: (controller) {
+            if (controller.isLoading.value) {
+              return const LoadingBarsAnimation();
+            } else if (controller.isError.value) {
+              return const ErrorPage();
+            } else if (controller.driverData.isEmpty) {
+              return EmptyPage(
+                text: "No Favorite Drivers found for this user",
+              );
+            } else {
+              return Column(
+                children: [
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: controller.driverData
+                          .map((element) => FavoriteDriverWidget(
+                                item: element,
+                              ))
+                          .toList(),
                     ),
                   ),
-                )
-              ],
-            );
-          }
-        },
+                  SizedBox(
+                    height: 10.sp,
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Get.toNamed(AppRoutes.getMyRides());
+                    },
+                    child: Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            height: 30.sp,
+                            width: 30.sp,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AppColors.yellow230,
+                            ),
+                            child: Center(
+                              child: Icon(
+                                Icons.add,
+                                color: AppColors.black10,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 4.sp,
+                          ),
+                          Text(
+                            "Add Favourite Drivers",
+                            style: TextStyle(
+                                fontWeight: FontWeight.w500, fontSize: 16.sp),
+                          )
+                        ],
+                      ),
+                    ),
+                  )
+                ],
+              );
+            }
+          },
+        ),
       ),
     );
   }
@@ -96,7 +102,7 @@ class FavoriteDriverWidget extends StatelessWidget {
       padding: EdgeInsets.all(16.sp),
       margin: EdgeInsets.symmetric(vertical: 12.sp, horizontal: 24.sp),
       decoration: BoxDecoration(
-        color: AppColors.grey187,
+        color: context.theme.cardColor,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Row(
@@ -116,7 +122,7 @@ class FavoriteDriverWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.driverName ?? "Guy Hawkins",
+                  item.driverName ?? "Not Available",
                   style:
                       TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
                 ),
@@ -172,7 +178,12 @@ class FavoriteDriverWidget extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: AppColors.yellow230,
               ),
-              child: Center(child: Icon(Icons.check, size: 18.sp)),
+              child: Center(
+                  child: Icon(
+                Icons.delete_outline,
+                size: 18.sp,
+                color: AppColors.black10,
+              )),
             ),
           ),
         ],

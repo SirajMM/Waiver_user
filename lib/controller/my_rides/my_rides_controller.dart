@@ -40,8 +40,11 @@ class MyRidesController extends GetxController {
   int pageCount = 0;
   Future<void> getRides({bool disableLoader = false}) async {
     try {
-      if (!disableLoader) isLoading.value = true;
-      ridesData.clear();
+      if (!disableLoader) {
+        ridesData.clear();
+        isLoading.value = true;
+      }
+
       GetRidesResponseModel response = await ApiServices.getRides(
           queryParameter: {"count": pageCount.toString()});
       if (response.status == 200) {
@@ -69,7 +72,7 @@ class MyRidesController extends GetxController {
           await ApiServices.addFavoriteDriver(body: {"driver": driverId});
       if (response.status == 200) {
         AppConstants.showToast(message: 'Driver added as favourite');
-        await getRides(disableLoader: true);
+        await getRides();
       }
     } catch (e) {
       AppConstants.showToast(message: 'Something went wrong');
