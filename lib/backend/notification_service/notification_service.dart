@@ -64,7 +64,7 @@ class NotificationService {
 
     HomeController homeController = Get.find<HomeController>();
     log("notification.data");
-    print(notification.data);
+    log(notification.data.toString());
     OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
     box.write(BoxKeys.paymentType, data.paymentType);
     print(data.rideStatus);
@@ -115,8 +115,8 @@ class NotificationService {
         IsolateNameServer.lookupPortByName('main_send_port');
     if (sendPort != null) {
       sendPort.send({
-        'title': notification.notification?.title ?? '',
-        'body': notification.notification?.body ?? '',
+        'title': notification.data['title'] ?? '',
+        'body': notification.data['body'] ?? '',
         'data': notification.data,
       });
       print('notification data :${notification.data} ');
@@ -125,7 +125,7 @@ class NotificationService {
 
   static Future<void> _showNotification(
       {required RemoteMessage notification}) async {
-    await AwesomeNotifications().cancelAll();
+    await AwesomeNotifications().cancel(101);
     AwesomeNotifications().createNotification(
       content: NotificationContent(
         notificationLayout: NotificationLayout.BigPicture,
@@ -134,8 +134,8 @@ class NotificationService {
         id: 101,
         backgroundColor: AppColors.black,
         channelKey: "high_importance_channel",
-        title: notification.notification?.title ?? "",
-        body: notification.notification?.body ?? "",
+        title: notification.data['title'] ?? "",
+        body: notification.data['body'] ?? "",
         autoDismissible: true,
       ),
     );

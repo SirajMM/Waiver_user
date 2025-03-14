@@ -29,7 +29,6 @@ class AppIcons {
   static String favouritesIcon = "assets/icons/favouritesIcon.png";
   static String subscriptionIcon = "assets/icons/subscriptionIcon.png";
   static String clockIcon = "assets/icons/clockIcon.png";
-  static String profileIcon = "assets/icons/profile.png";
   static String emailIcon = "assets/icons/email.png";
   static String phoneIcon = "assets/icons/phone.png";
   static String genderIcon = "assets/icons/gender.png";
@@ -47,7 +46,7 @@ class AppIcons {
   static String pinLocationIcon = "assets/icons/pinLocationIcon.svg";
   static String plusLocationIcon = "assets/icons/plusLocationIcon.svg";
   static String locationPinBlack = "assets/icons/locationMarker.png";
-  static String carIcon = "assets/icons/carIcon.png";
+  // static String carIcon = "assets/icons/carIcon.png";
   static String minivanIcon = "assets/icons/minivanIcon.png";
   static String cashYellowIcon = "assets/icons/cashYellowIcon.png";
   static String startAndStop = "assets/icons/start_and_stop.png";

@@ -39,7 +39,7 @@ class ProfileScreen extends StatelessWidget {
                               title: "Name",
                               titleData:
                                   controller.profileData.value.fullname ?? "")),
-                          icon: AppIcons.profileIcon,
+                          icon: AppIcons.user,
                         ),
                         ProfileItemWidget(
                           title: 'Phone Number',
