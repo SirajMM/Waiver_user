@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:get/get.dart';
+
 import '../booking/booking_model.dart';
 
 GetRidesResponseModel getRidesResponseModelFromJson(String str) =>
@@ -84,7 +86,8 @@ class Result {
   String? amount;
   String? driverProfileImage;
   bool? isPaid;
-  bool? isFavDriver;
+  RxBool? isFavDriver;
+  RxBool? isFaveIconLoading;
   dynamic paidTime;
   dynamic created;
   DateTime? createdAt;
@@ -112,6 +115,7 @@ class Result {
     this.amount,
     this.isPaid,
     this.isFavDriver,
+    this.isFaveIconLoading,
     this.paidTime,
     this.created,
     this.createdAt,
@@ -141,7 +145,8 @@ class Result {
         driverProfileImage: json["driver_profile_image"],
         amount: json["amount"].toString(),
         isPaid: json["is_paid"],
-        isFavDriver: json["is_favourite_driver"],
+        isFavDriver: RxBool(json["is_favourite_driver"]),
+        isFaveIconLoading: RxBool(false),
         paidTime: json["paid_time"],
         created: json["created"],
         createdAt: json["created_at"] == null
@@ -173,7 +178,7 @@ class Result {
         "ride_type": rideType,
         "amount": amount,
         "is_paid": isPaid,
-        "is_favourite_driver": isFavDriver,
+        "is_favourite_driver": isFavDriver!.value,
         "paid_time": paidTime,
         "created": created,
         "created_at":

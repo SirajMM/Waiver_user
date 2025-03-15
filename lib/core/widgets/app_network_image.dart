@@ -21,51 +21,57 @@ class AppNetworkImage extends StatelessWidget {
     this.isProfile,
     this.height,
   });
+
   @override
   Widget build(BuildContext context) {
-    print("${AppUrls.baseUrlForImage}/$imageUrl");
+    final bool isFullUrl = imageUrl.contains(AppUrls.baseUrlForImage);
+    final String fullImageUrl =
+        isFullUrl ? imageUrl : "${AppUrls.baseUrlForImage}/$imageUrl";
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius ?? 0),
       child: Image.network(
-        "${AppUrls.baseUrlForImage}/$imageUrl",
-        // "https://images.unsplash.com/photo-1708616748538-bdd66d6a9e25?q=80&w=2787&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-        errorBuilder:
-            (BuildContext context, Object exception, StackTrace? stackTrace) {
-          return (isProfile ?? false)
+        fullImageUrl,
+        height: height,
+        width: width ?? 50.sp,
+        fit: fit ?? BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return isProfile ?? false
               ? Container(
                   padding: EdgeInsets.all(7.sp),
                   decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.white),
-                      shape: BoxShape.circle),
+                    border: Border.all(color: AppColors.white),
+                    shape: BoxShape.circle,
+                  ),
                   child: SvgPicture.asset(
-                    // AppIcons.user,
-                    "",
+                    "assets/icons/user.svg", // Ensure this path is correct
                     color: AppColors.white,
                     height: (height ?? 50.sp) - 14,
                     width: (width ?? 50.sp) - 14,
                   ),
                 )
-              : Icon(
-                  Icons.broken_image_rounded,
-                  color: AppColors.black,
+              : SizedBox(
+                  child:
+                      Icon(Icons.broken_image_rounded, color: AppColors.black),
                 );
         },
-        loadingBuilder: (BuildContext context, Widget child,
-            ImageChunkEvent? loadingProgress) {
-          if (loadingProgress == null) {
-            return child;
-          }
-          return CircularProgressIndicator(
-            color: AppColors.white,
-            value: loadingProgress.expectedTotalBytes != null
-                ? loadingProgress.cumulativeBytesLoaded /
-                    loadingProgress.expectedTotalBytes!
-                : null,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return SizedBox(
+            height: height ?? 50.sp,
+            width: width ?? 50.sp,
+            child: Center(
+              child: CircularProgressIndicator.adaptive(
+                value: loadingProgress.expectedTotalBytes != null
+                    ? loadingProgress.cumulativeBytesLoaded /
+                        loadingProgress.expectedTotalBytes!
+                    : null,
+                backgroundColor: Colors.grey.shade200,
+                valueColor: AlwaysStoppedAnimation(AppColors.white),
+              ),
+            ),
           );
         },
-        height: height,
-        fit: fit ?? BoxFit.fill,
-        width: width ?? 50.sp,
       ),
     );
   }

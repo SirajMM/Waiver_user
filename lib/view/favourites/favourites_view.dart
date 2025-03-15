@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart'; // Use the correct GetX import
@@ -6,6 +7,7 @@ import 'package:waiver_user/backend/model/favourite/favourites_model.dart';
 import 'package:waiver_user/controller/favourite/favourites_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
+import 'package:waiver_user/core/widgets/app_network_image.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/helper/router.dart';
 import '../empty_page/empty_page.dart';
@@ -32,7 +34,7 @@ class FavouritesScreen extends StatelessWidget {
             } else {
               return Column(
                 children: [
-                  Flexible(
+                  Expanded(
                     child: ListView(
                       shrinkWrap: true,
                       children: controller.driverData
@@ -109,11 +111,13 @@ class FavoriteDriverWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Driver Image
-          SizedBox(
-            height: 40.sp,
+          AppNetworkImage(
+            imageUrl: item.driverProfileImage ?? "",
             width: 40.sp,
-            child: Image.asset(AppImages.driver, fit: BoxFit.cover),
+            fit: BoxFit.fitWidth,
+            radius: 20,
           ),
+
           SizedBox(width: 12.sp),
 
           // Driver Name & Status
@@ -170,7 +174,7 @@ class FavoriteDriverWidget extends StatelessWidget {
           SizedBox(width: 20.sp),
 
           GestureDetector(
-            onTap: () => controller.removeFavorite(item.driver ?? ""),
+            onTap: () => controller.removeFavorite(item),
             child: Container(
               height: 30.sp,
               width: 30.sp,
@@ -178,12 +182,16 @@ class FavoriteDriverWidget extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: AppColors.yellow230,
               ),
-              child: Center(
-                  child: Icon(
-                Icons.delete_outline,
-                size: 18.sp,
-                color: AppColors.black10,
-              )),
+              child: Obx(() {
+                return Center(
+                    child: item.isDeleteButtonLoading!.value
+                        ? CupertinoActivityIndicator(color: AppColors.black)
+                        : Icon(
+                            Icons.delete_outline,
+                            size: 18.sp,
+                            color: AppColors.black10,
+                          ));
+              }),
             ),
           ),
         ],

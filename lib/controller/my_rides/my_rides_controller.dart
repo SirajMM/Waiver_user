@@ -61,42 +61,37 @@ class MyRidesController extends GetxController {
     }
   }
 
-  Future<void> addFavorite(String driverId, bool isFavDriver) async {
+  Future<void> addAndRemoveFavorite(Result item, bool isFavDriver) async {
+    item.isFaveIconLoading?.value = true;
+
     try {
-      if (isFavDriver) {
-        AppConstants.showToast(message: 'Already a favourite driver');
-        return;
-      }
-      isLoading.value = true;
-      var response =
-          await ApiServices.addFavoriteDriver(body: {"driver": driverId});
+      final apiCall = isFavDriver
+          ? ApiServices.removeFavoriteDriver(
+              body: {"driver": item.driverId ?? ''})
+          : ApiServices.addFavoriteDriver(
+              body: {"driver": item.driverId ?? ''});
+
+      final response = await apiCall;
+
       if (response.status == 200) {
-        AppConstants.showToast(message: 'Driver added as favourite');
-        await getRides();
+        final newFavStatus = !isFavDriver;
+
+        for (var e in ridesData) {
+          if (e.driverId == item.driverId) {
+            e.isFavDriver?.value = newFavStatus;
+          }
+        }
+
+        AppConstants.showToast(
+          message: newFavStatus
+              ? '${item.driver} added as favorite'
+              : '${item.driver} removed from favorite',
+        );
       }
-    } catch (e) {
+    } catch (_) {
       AppConstants.showToast(message: 'Something went wrong');
     } finally {
-      isLoading.value = false;
-    }
-  }
-
-  Future<void> removeFavorite(String driverId) async {
-    try {
-      isLoading.value = true;
-      isError.value = false;
-
-      AddFavoriteDriverResponseModel response =
-          await ApiServices.removeFavoriteDriver(body: {"driver": driverId});
-      ;
-      if (response.status == 200) {
-      } else {
-        isError.value = true;
-      }
-    } catch (e) {
-      isError.value = true;
-    } finally {
-      isLoading.value = false;
+      item.isFaveIconLoading?.value = false;
     }
   }
 }

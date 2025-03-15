@@ -349,10 +349,14 @@ class HomeController extends GetxController implements GetxService {
   int otp = 000000;
 
   Future<void> getOtp({required String type, required String rideId}) async {
-    RideOtpModel response = await ApiServices.getRideOtp(
-        queryParameter: {"ride_id": rideId, "type": type});
-    if (response.status == 200) {
-      otp = response.data?.otp ?? 0;
+    try {
+      RideOtpModel response = await ApiServices.getRideOtp(
+          queryParameter: {"ride_id": rideId, "type": type});
+      if (response.status == 200) {
+        otp = response.data?.otp ?? 0;
+      }
+    } catch (e) {
+      AppConstants.showToast(message: 'Oops Something went wrong');
     }
   }
 

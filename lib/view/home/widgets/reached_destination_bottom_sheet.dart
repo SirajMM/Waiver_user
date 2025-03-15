@@ -69,7 +69,8 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                     height: 25.sp,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(5.sp),
-                      border: Border.all(color: context.theme.indicatorColor.withOpacity(.5)),
+                      border: Border.all(
+                          color: context.theme.indicatorColor.withOpacity(.5)),
                     ),
                     child: Text(e),
                   ))
@@ -88,14 +89,14 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
             children: [
               TextSpan(
                 text: "${homeController.driverName ?? " "}  ",
-                style: TextStyle(color: AppColors.black, fontSize: 20.sp),
+                style: TextStyle(fontSize: 20.sp),
               ),
               WidgetSpan(
                 child: Icon(Icons.star, color: AppColors.yellow230),
               ),
               TextSpan(
                 text: "  ${homeController.rating ?? 0} ",
-                style: TextStyle(color: AppColors.black, fontSize: 20.sp),
+                style: TextStyle(fontSize: 20.sp),
               ),
             ],
           ),
@@ -106,7 +107,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
             height: 40.sp,
             padding: EdgeInsets.all(5.sp),
             color: AppColors.yellow230,
-            child: Icon(Icons.phone),
+            child: Icon(Icons.phone, color: AppColors.black),
           ),
         ),
       ],
@@ -167,11 +168,16 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
           children: [
             Text(
               "Estimated price",
-              style: TextStyle(fontSize: 12.sp, color: context.theme.indicatorColor.withOpacity(.5)),
+              style: TextStyle(
+                  fontSize: 12.sp,
+                  color: context.theme.indicatorColor.withOpacity(.5)),
             ),
             Text(
               "₹ ${homeController.amount ?? "-"}",
-              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: AppColors.black),
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),

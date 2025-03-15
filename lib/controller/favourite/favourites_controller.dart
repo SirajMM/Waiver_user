@@ -3,6 +3,7 @@ import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/favourite/favourites_model.dart';
 import 'package:waiver_user/backend/model/my_rides/my_rides_model.dart';
 import 'package:waiver_user/backend/parser/favourite/favourite_parser.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
 
 class FavouritesController extends GetxController {
   final FavouritesParser parser;
@@ -29,23 +30,27 @@ class FavouritesController extends GetxController {
     }
   }
 
-  Future<void> removeFavorite(String driverId) async {
+  Future<void> removeFavorite(FavoriteDriverData item) async {
     try {
-      isLoading.value = true;
+      // isLoading.value = true;
       isError.value = false;
-
+      item.isDeleteButtonLoading!.value = true;
       AddFavoriteDriverResponseModel response =
-          await ApiServices.removeFavoriteDriver(body: {"driver": driverId});
+          await ApiServices.removeFavoriteDriver(
+              body: {"driver": item.driver ?? ''});
 
       if (response.status == 200) {
-        getFavoriteDriver();
+        driverData.remove(item);
+        AppConstants.showToast(
+            message: '${item.driverName} removed from favourites');
       } else {
         isError.value = true;
       }
     } catch (e) {
       isError.value = true;
+      AppConstants.showToast(message: 'Oops something went wrong');
     } finally {
-      isLoading.value = false;
+      item.isDeleteButtonLoading!.value = false;
     }
   }
 }

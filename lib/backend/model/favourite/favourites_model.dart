@@ -4,6 +4,8 @@
 
 import 'dart:convert';
 
+import 'package:get/get.dart';
+
 GetFavoriteDriversResponseModel getFavoriteDriversResponseModelFromJson(
         String str) =>
     GetFavoriteDriversResponseModel.fromJson(json.decode(str));
@@ -51,6 +53,8 @@ class FavoriteDriverData {
   DateTime? updatedAt;
   String? user;
   String? driver;
+  RxBool? isDeleteButtonLoading;
+  String? driverProfileImage;
 
   FavoriteDriverData({
     this.id,
@@ -61,6 +65,8 @@ class FavoriteDriverData {
     this.updatedAt,
     this.user,
     this.driver,
+    this.driverProfileImage,
+    this.isDeleteButtonLoading,
   });
 
   factory FavoriteDriverData.fromJson(Map<String, dynamic> json) =>
@@ -77,6 +83,8 @@ class FavoriteDriverData {
             : DateTime.parse(json["updated_at"]),
         user: json["user"],
         driver: json["driver"],
+        driverProfileImage: json["driver_profile_image"],
+        isDeleteButtonLoading: RxBool(false),
       );
 
   Map<String, dynamic> toJson() => {
@@ -90,5 +98,6 @@ class FavoriteDriverData {
             "${updatedAt!.year.toString().padLeft(4, '0')}-${updatedAt!.month.toString().padLeft(2, '0')}-${updatedAt!.day.toString().padLeft(2, '0')}",
         "user": user,
         "driver": driver,
+        "driver_profile_image": driverProfileImage,
       };
 }

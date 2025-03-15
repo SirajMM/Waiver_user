@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -86,6 +87,7 @@ class MyRideWidget extends StatelessWidget {
                   AppNetworkImage(
                     imageUrl: item.driverProfileImage ?? "",
                     height: imageSize,
+                    radius: 35,
                   ),
                   SizedBox(width: 20.sp),
                   Expanded(
@@ -116,17 +118,24 @@ class MyRideWidget extends StatelessWidget {
                                 ),
                                 child: GestureDetector(
                                   onTap: () {
-                                    controller.addFavorite(item.driverId ?? '',
-                                        item.isFavDriver ?? false);
+                                    controller.addAndRemoveFavorite(
+                                        item, item.isFavDriver?.value ?? false);
                                   },
                                   child: Center(
-                                    child: Icon(
-                                      (item.isFavDriver ?? false)
-                                          ? Icons.favorite
-                                          : Icons.favorite_border,
-                                      size: 20,
-                                      color: AppColors.black,
-                                    ),
+                                    child: Obx(() {
+                                      return (item.isFaveIconLoading?.value ??
+                                              false)
+                                          ? CupertinoActivityIndicator(
+                                              color: AppColors.black,
+                                            )
+                                          : Icon(
+                                              (item.isFavDriver?.value ?? false)
+                                                  ? Icons.favorite
+                                                  : Icons.favorite_border,
+                                              size: 20,
+                                              color: AppColors.black,
+                                            );
+                                    }),
                                   ),
                                 ),
                               ),

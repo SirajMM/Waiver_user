@@ -135,7 +135,7 @@ class RideStartController extends GetxController implements GetxService {
     }
   }
 
-  getRidePayment() async {
+  Future<void> getRidePayment() async {
     try {
       isLoading.value = true;
       RidePaymentresponseModel response = await ApiServices.getRidePayment(

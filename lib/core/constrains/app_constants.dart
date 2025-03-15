@@ -8,7 +8,8 @@ class AppConstants {
   static final String lightMapStyle = 'assets/map_theme/light_theme.json';
   static final String darkMapStyle = 'assets/map_theme/dark_theme.json';
   static LocationData? locationData;
-  static showToast({required String message, int? duration}) {
+  static showToast({required String message, int? duration}) async {
+    await Get.closeCurrentSnackbar();
     return Get.showSnackbar(GetSnackBar(
         duration: Duration(seconds: duration ?? 5),
         backgroundColor: Colors.transparent,

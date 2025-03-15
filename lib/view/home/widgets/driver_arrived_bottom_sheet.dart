@@ -27,7 +27,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
               color: context.theme.primaryColor,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.black.withOpacity(.1),
+                  color: AppColors.black.withValues(alpha: .1),
                   offset: Offset(3, 3),
                   blurRadius: 5,
                   spreadRadius: 5,
@@ -39,7 +39,6 @@ class DriverArrivedBottomSheet extends StatelessWidget {
               ),
             ),
             child: Column(
-              // Replaced ListView with Column
               mainAxisSize: MainAxisSize.min, // Prevents overflow
               children: [
                 // Ride OTP Row
@@ -51,7 +50,8 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                       child: Text(
                         "Your ride OTP is",
                         textAlign: TextAlign.start,
-                        style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                            fontSize: 16.sp, fontWeight: FontWeight.w600),
                       ),
                     ),
                     Row(
@@ -66,10 +66,14 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: AppColors.yellow230,
                                   borderRadius: BorderRadius.circular(5.sp),
-                                  border:
-                                      Border.all(color: context.theme.indicatorColor.withOpacity(.5)),
+                                  border: Border.all(
+                                      color: context.theme.indicatorColor
+                                          .withOpacity(.5)),
                                 ),
-                                child: Text(e),
+                                child: Text(
+                                  e,
+                                  style: TextStyle(color: AppColors.black),
+                                ),
                               ))
                           .toList(),
                     )
@@ -78,23 +82,25 @@ class DriverArrivedBottomSheet extends StatelessWidget {
 
                 SizedBox(height: 15.sp),
 
-                // Driver Info Row
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      // Ensures text does not overflow
                       child: RichText(
                         text: TextSpan(
                           children: [
                             TextSpan(
                               text: "${homeController.driverName ?? " "}  ",
-                              style: TextStyle(fontSize: 20.sp, color: AppColors.black),
+                              style: TextStyle(fontSize: 20.sp),
                             ),
-                            WidgetSpan(child: Icon(Icons.star, color: AppColors.yellow230)),
+                            WidgetSpan(
+                                child: Icon(Icons.star,
+                                    color: AppColors.yellow230)),
                             TextSpan(
-                              text: "  ${homeController.rating ?? 0} ",
-                              style: TextStyle(fontSize: 20.sp, color: context.theme.indicatorColor),
+                              text: " ${homeController.rating ?? 0} ",
+                              style: TextStyle(
+                                  fontSize: 20.sp,
+                                  color: context.theme.indicatorColor),
                             ),
                           ],
                         ),
@@ -108,7 +114,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                             height: 40.sp,
                             padding: EdgeInsets.all(5.sp),
                             color: AppColors.yellow230,
-                            child: Icon(Icons.phone),
+                            child: Icon(Icons.phone, color: AppColors.black),
                           ),
                         ),
                       ],
@@ -117,7 +123,9 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                 ),
 
                 SizedBox(height: 10.sp),
-                Text("(${homeController.tripType})"),
+                Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text("${homeController.tripType}")),
 
                 SizedBox(height: 20.sp),
 
@@ -126,7 +134,9 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                   padding: EdgeInsets.all(10.sp),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10.sp),
-                    border: Border.all(color: context.theme.indicatorColor.withOpacity(.5)),
+                    border: Border.all(
+                        color:
+                            context.theme.indicatorColor.withValues(alpha: .5)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -134,9 +144,11 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                     children: [
                       Column(
                         children: [
-                          SvgPicture.asset(AppIcons.pinLocationIcon, height: 30.sp),
+                          SvgPicture.asset(AppIcons.pinLocationIcon,
+                              height: 30.sp),
                           SvgPicture.asset(AppIcons.mapLine),
-                          SvgPicture.asset(AppIcons.currentLocationIcon, height: 30.sp),
+                          SvgPicture.asset(AppIcons.currentLocationIcon,
+                              height: 30.sp),
                         ],
                       ),
                       SizedBox(
@@ -154,7 +166,8 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                               width: double.infinity,
                               margin: EdgeInsets.symmetric(vertical: 10.sp),
                               height: 1.sp,
-                              color: context.theme.indicatorColor.withOpacity(.5),
+                              color: context.theme.indicatorColor
+                                  .withValues(alpha: .5),
                             ),
                             Text(
                               homeController.startLocation ?? "",
@@ -186,12 +199,13 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                             text: "Estimated price\n",
                             style: TextStyle(
                               fontSize: 12.sp,
-                              color: context.theme.indicatorColor.withOpacity(.5),
+                              color:
+                                  context.theme.indicatorColor.withOpacity(.5),
                             ),
                           ),
                           TextSpan(
                             text: "₹ ${homeController.amount ?? ""} ",
-                            style: TextStyle(fontSize: 18.sp, color: AppColors.black),
+                            style: TextStyle(fontSize: 18.sp),
                           ),
                         ],
                       ),

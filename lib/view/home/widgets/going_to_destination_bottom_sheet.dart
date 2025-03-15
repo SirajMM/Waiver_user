@@ -63,7 +63,6 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                               text: "${homeController.driverName ?? ' '} ",
                               style: TextStyle(
                                 fontSize: 20.sp,
-                                color: AppColors.black,
                               ),
                             ),
                             WidgetSpan(
@@ -89,7 +88,10 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                             height: 40.sp,
                             padding: EdgeInsets.all(5.sp),
                             color: AppColors.yellow230,
-                            child: Icon(Icons.phone),
+                            child: Icon(
+                              Icons.phone,
+                              color: AppColors.black,
+                            ),
                           ),
                         ),
                       ],
@@ -99,7 +101,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                 SizedBox(height: 5.sp),
                 Text(
                   "(${homeController.tripType ?? 'Trip Type'})",
-                  style: TextStyle(fontSize: 14.sp, color: AppColors.black),
+                  style: TextStyle(fontSize: 14.sp),
                 ),
                 SizedBox(height: 20.sp),
 
@@ -139,7 +141,9 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 14.sp),
                             ),
-                            Divider(color: context.theme.indicatorColor.withOpacity(.5)),
+                            Divider(
+                                color: context.theme.indicatorColor
+                                    .withOpacity(.5)),
                             Text(
                               homeController.startLocation ?? "Start Location",
                               maxLines: 1,
@@ -177,7 +181,6 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                           "₹ ${homeController.amount ?? 'N/A'}",
                           style: TextStyle(
                             fontSize: 18.sp,
-                            color: AppColors.black,
                           ),
                         ),
                       ],

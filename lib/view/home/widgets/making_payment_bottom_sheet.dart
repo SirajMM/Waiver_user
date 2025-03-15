@@ -63,17 +63,12 @@ class MakingPaymentBottomSheet extends StatelessWidget {
 
               Container(
                 width: Get.width,
-                color: AppColors.grey249,
-                padding: EdgeInsets.symmetric(vertical: 15.sp),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Invoice",
-                      style: TextStyle(
-                          fontWeight: FontWeight.w500, fontSize: 16.sp),
-                    ),
-                  ],
+                color: context.theme.cardColor,
+                padding: EdgeInsets.symmetric(vertical: 15.sp, horizontal: 10),
+                child: Text(
+                  "Invoice",
+                  style:
+                      TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
                 ),
               ),
               SizedBox(

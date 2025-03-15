@@ -280,20 +280,24 @@ class OrderDetailsModel {
   String? endLocLong;
   String? rideStatus;
   String? paymentType;
+  String? title;
+  String? body;
 
-  OrderDetailsModel(
-      {this.startLocLat,
-      this.rideId,
-      this.endLocLat,
-      this.endLoc,
-      this.passengerId,
-      this.startLoc,
-      this.bookingTime,
-      this.startLocLong,
-      this.endLocLong,
-      this.rideStatus,
-        this.paymentType
-      });
+  OrderDetailsModel({
+    this.startLocLat,
+    this.rideId,
+    this.endLocLat,
+    this.endLoc,
+    this.passengerId,
+    this.startLoc,
+    this.bookingTime,
+    this.startLocLong,
+    this.endLocLong,
+    this.rideStatus,
+    this.paymentType,
+    this.title,
+    this.body,
+  });
 
   factory OrderDetailsModel.fromJson(Map<String, dynamic> json) =>
       OrderDetailsModel(
@@ -310,6 +314,8 @@ class OrderDetailsModel {
         endLocLong: json["end_loc_long"],
         rideStatus: json["ride_status"],
         paymentType: json["payment_type"],
+        title: json["title"],
+        body: json["body"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -323,7 +329,9 @@ class OrderDetailsModel {
         "start_loc_long": startLocLong,
         "end_loc_long": endLocLong,
         "ride_status": rideStatus,
-    "payment_type":paymentType,
+        "payment_type": paymentType,
+        "title": title,
+        "body": body,
       };
 }
 
@@ -464,10 +472,11 @@ class PaymentSuccessData {
 //
 //     final paymentChangeModel = paymentChangeModelFromJson(jsonString);
 
+PaymentChangeModel paymentChangeModelFromJson(String str) =>
+    PaymentChangeModel.fromJson(json.decode(str));
 
-PaymentChangeModel paymentChangeModelFromJson(String str) => PaymentChangeModel.fromJson(json.decode(str));
-
-String paymentChangeModelToJson(PaymentChangeModel data) => json.encode(data.toJson());
+String paymentChangeModelToJson(PaymentChangeModel data) =>
+    json.encode(data.toJson());
 
 class PaymentChangeModel {
   int? status;
@@ -480,17 +489,20 @@ class PaymentChangeModel {
     this.data,
   });
 
-  factory PaymentChangeModel.fromJson(Map<String, dynamic> json) => PaymentChangeModel(
-    status: json["status"],
-    message: json["message"],
-    data: json["data"] == null ? null : PaymentChangeModelData.fromJson(json["data"]),
-  );
+  factory PaymentChangeModel.fromJson(Map<String, dynamic> json) =>
+      PaymentChangeModel(
+        status: json["status"],
+        message: json["message"],
+        data: json["data"] == null
+            ? null
+            : PaymentChangeModelData.fromJson(json["data"]),
+      );
 
   Map<String, dynamic> toJson() => {
-    "status": status,
-    "message": message,
-    "data": data?.toJson(),
-  };
+        "status": status,
+        "message": message,
+        "data": data?.toJson(),
+      };
 }
 
 class PaymentChangeModelData {
@@ -500,24 +512,25 @@ class PaymentChangeModelData {
     this.paymentType,
   });
 
-  factory PaymentChangeModelData.fromJson(Map<String, dynamic> json) => PaymentChangeModelData(
-    paymentType: json["payment_type"],
-  );
+  factory PaymentChangeModelData.fromJson(Map<String, dynamic> json) =>
+      PaymentChangeModelData(
+        paymentType: json["payment_type"],
+      );
 
   Map<String, dynamic> toJson() => {
-    "payment_type": paymentType,
-  };
+        "payment_type": paymentType,
+      };
 }
-
 
 // To parse this JSON data, do
 //
 //     final getPaymentDetails = getPaymentDetailsFromJson(jsonString);
 
+GetPaymentDetails getPaymentDetailsFromJson(String str) =>
+    GetPaymentDetails.fromJson(json.decode(str));
 
-GetPaymentDetails getPaymentDetailsFromJson(String str) => GetPaymentDetails.fromJson(json.decode(str));
-
-String getPaymentDetailsToJson(GetPaymentDetails data) => json.encode(data.toJson());
+String getPaymentDetailsToJson(GetPaymentDetails data) =>
+    json.encode(data.toJson());
 
 class GetPaymentDetails {
   int? status;
@@ -530,17 +543,20 @@ class GetPaymentDetails {
     this.data,
   });
 
-  factory GetPaymentDetails.fromJson(Map<String, dynamic> json) => GetPaymentDetails(
-    status: json["status"],
-    message: json["message"],
-    data: json["data"] == null ? null : PaymentDetailsData.fromJson(json["data"]),
-  );
+  factory GetPaymentDetails.fromJson(Map<String, dynamic> json) =>
+      GetPaymentDetails(
+        status: json["status"],
+        message: json["message"],
+        data: json["data"] == null
+            ? null
+            : PaymentDetailsData.fromJson(json["data"]),
+      );
 
   Map<String, dynamic> toJson() => {
-    "status": status,
-    "message": message,
-    "data": data?.toJson(),
-  };
+        "status": status,
+        "message": message,
+        "data": data?.toJson(),
+      };
 }
 
 class PaymentDetailsData {
@@ -574,36 +590,42 @@ class PaymentDetailsData {
     this.ride,
   });
 
-  factory PaymentDetailsData.fromJson(Map<String, dynamic> json) => PaymentDetailsData(
-    id: json["id"],
-    razorpayOrderId: json["razorpay_order_id"],
-    fare: json["fare"],
-    tip: json["tip"],
-    promo: json["promo"],
-    tax: json["tax"],
-    total: json["total"],
-    waiverCharge: json["waiver_charge"],
-    status: json["status"],
-    paymentType: json["payment_type"],
-    createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
-    updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
-    ride: json["ride"],
-  );
+  factory PaymentDetailsData.fromJson(Map<String, dynamic> json) =>
+      PaymentDetailsData(
+        id: json["id"],
+        razorpayOrderId: json["razorpay_order_id"],
+        fare: json["fare"],
+        tip: json["tip"],
+        promo: json["promo"],
+        tax: json["tax"],
+        total: json["total"],
+        waiverCharge: json["waiver_charge"],
+        status: json["status"],
+        paymentType: json["payment_type"],
+        createdAt: json["created_at"] == null
+            ? null
+            : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null
+            ? null
+            : DateTime.parse(json["updated_at"]),
+        ride: json["ride"],
+      );
 
   Map<String, dynamic> toJson() => {
-    "id": id,
-    "razorpay_order_id": razorpayOrderId,
-    "fare": fare,
-    "tip": tip,
-    "promo": promo,
-    "tax": tax,
-    "total": total,
-    "waiver_charge": waiverCharge,
-    "status": status,
-    "payment_type": paymentType,
-    "created_at": "${createdAt!.year.toString().padLeft(4, '0')}-${createdAt!.month.toString().padLeft(2, '0')}-${createdAt!.day.toString().padLeft(2, '0')}",
-    "updated_at": "${updatedAt!.year.toString().padLeft(4, '0')}-${updatedAt!.month.toString().padLeft(2, '0')}-${updatedAt!.day.toString().padLeft(2, '0')}",
-    "ride": ride,
-  };
+        "id": id,
+        "razorpay_order_id": razorpayOrderId,
+        "fare": fare,
+        "tip": tip,
+        "promo": promo,
+        "tax": tax,
+        "total": total,
+        "waiver_charge": waiverCharge,
+        "status": status,
+        "payment_type": paymentType,
+        "created_at":
+            "${createdAt!.year.toString().padLeft(4, '0')}-${createdAt!.month.toString().padLeft(2, '0')}-${createdAt!.day.toString().padLeft(2, '0')}",
+        "updated_at":
+            "${updatedAt!.year.toString().padLeft(4, '0')}-${updatedAt!.month.toString().padLeft(2, '0')}-${updatedAt!.day.toString().padLeft(2, '0')}",
+        "ride": ride,
+      };
 }
-
