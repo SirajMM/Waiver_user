@@ -126,14 +126,14 @@ class RideOptionsController extends GetxController implements GetxService {
           selectedVehicleType = null;
           selectedTransmission = null;
           VehicleData newVehicle = VehicleData(
-            id: response.data?.id,
-            name: response.data?.name,
-            registrationNumber: response.data?.registrationNumber,
-            createdAt: response.data?.createdAt,
-            updatedAt: response.data?.updatedAt,
-            user: "",
-            vehicleType: response.data?.vehicleType,
-          );
+              id: response.data?.id,
+              name: response.data?.name,
+              registrationNumber: response.data?.registrationNumber,
+              createdAt: response.data?.createdAt,
+              updatedAt: response.data?.updatedAt,
+              user: "",
+              vehicleType: response.data?.vehicleType,
+              isDeleteButtonLoading: RxBool(false));
           selectedVehicle.value = newVehicle;
           vehicles.add(newVehicle);
           Get.back();

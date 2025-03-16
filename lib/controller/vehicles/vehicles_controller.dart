@@ -85,6 +85,8 @@ class VehiclesController extends GetxController {
         controllerVehicleBrand.clear();
         getVehicles();
         Get.back();
+        AppConstants.showToast(
+            message: 'Vehicle added successfully', isSuccess: true);
       }
     } catch (e) {
       AppConstants.showToast(message: 'OOPs Something went wrong');
@@ -93,14 +95,17 @@ class VehiclesController extends GetxController {
     }
   }
 
-  Future<void> removeVehicle(String id) async {
+  Future<void> removeVehicle(VehicleData item) async {
     try {
-      isLoading.value = true;
-
-      await ApiServices.removeVehicle(body: {"vehicle_id": id});
+      item.isDeleteButtonLoading.value = true;
+      final resp =
+          await ApiServices.removeVehicle(body: {"vehicle_id": item.id ?? ''});
+      if (resp.status == 200) {
+        vehicleData.remove(item);
+        AppConstants.showToast(message: '${item.name} deleted');
+      }
     } finally {
-      isLoading.value = false;
-      getVehicles();
+      item.isDeleteButtonLoading.value = false;
     }
   }
 

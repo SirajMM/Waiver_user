@@ -25,8 +25,7 @@ class CouponsScreen extends StatelessWidget {
                 : controller.isError.value
                     ? ErrorPage()
                     : controller.couponData.isNotEmpty
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
+                        ? ListView(
                             children: controller.couponData
                                 .map((element) => CouponWidget(item: element))
                                 .toList(),
@@ -65,7 +64,8 @@ class CouponWidget extends StatelessWidget {
             child: Center(
               child: Image.asset(
                 height: 20.sp,
-                AppIcons.discountIcon,
+                AppIcons.couponIcon,
+                color: AppColors.white,
               ),
             ),
           ),

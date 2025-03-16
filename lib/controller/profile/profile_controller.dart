@@ -64,7 +64,7 @@ class ProfileController extends GetxController implements GetxService {
     }
   }
 
-  editProfile() async {
+  Future<void> editProfile() async {
     try {
       isLoading.value = true;
       EditProfileResponseModel response = await ApiServices.editProfile(body: {

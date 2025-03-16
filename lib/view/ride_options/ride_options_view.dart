@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:waiver_user/backend/model/ride_option/ride_options_model.dart';
 import 'package:waiver_user/controller/ride_option/ride_options_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
@@ -44,8 +45,13 @@ class RideOptionsScreen extends StatelessWidget {
                         isLoading: controller.isRideOptionsLoading.value,
                         onTap: () {
                           controller.selectedPaymentMethod.value = null;
-                          Get.bottomSheet(PaymentMethodBottomSheet(),
-                              isScrollControlled: true);
+                          if (controller.selectedTripMode.value != null) {
+                            Get.bottomSheet(PaymentMethodBottomSheet(),
+                                isScrollControlled: true);
+                          } else {
+                            AppConstants.showToast(
+                                message: 'Select one ride option');
+                          }
                         },
                       );
                     })
@@ -530,7 +536,10 @@ class SelectVehicleBottomSheett extends StatelessWidget {
                   Icons.arrow_forward_ios_rounded,
                 ),
                 prefixIcon: CircleWithIcon(
-                  child: Icon(Icons.add, color: context.theme.iconTheme.color),
+                  child: Icon(
+                    Icons.add,
+                    color: AppColors.black,
+                  ),
                   color: AppColors.yellow230,
                   height: 30,
                 ),
@@ -652,7 +661,7 @@ class AddVehicleBottomSheet extends StatelessWidget {
               inputFormatters: [
                 MaskedTextInputFormatter(
                   mask: "XX-XX-XXXXXX",
-                  separator: "-",
+                  separator: "",
                 ),
               ],
               validator: (value) => Validators.isEmpty(value: value),

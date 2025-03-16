@@ -44,9 +44,7 @@ class FavouritesScreen extends StatelessWidget {
                           .toList(),
                     ),
                   ),
-                  SizedBox(
-                    height: 10.sp,
-                  ),
+                  SizedBox(height: 8.sp),
                   GestureDetector(
                     onTap: () {
                       Get.toNamed(AppRoutes.getMyRides());
@@ -70,7 +68,7 @@ class FavouritesScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(
-                            width: 4.sp,
+                            width: 10.sp,
                           ),
                           Text(
                             "Add Favourite Drivers",
@@ -80,7 +78,8 @@ class FavouritesScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                  )
+                  ),
+                  SizedBox(height: 8.sp),
                 ],
               );
             }

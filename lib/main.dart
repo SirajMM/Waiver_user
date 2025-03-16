@@ -11,6 +11,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:toastification/toastification.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'backend/notification_service/notification_service.dart';
 import 'core/theme/app_theme.dart';
@@ -94,14 +95,16 @@ class MyApp extends StatelessWidget {
     return ScreenUtilInit(
         designSize: const Size(375, 812),
         builder: (context, child) {
-          return GetMaterialApp(
-            title: 'Waiver Client',
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: _getSavedThemeMode(),
-            debugShowCheckedModeBanner: false,
-            initialRoute: AppRoutes.splash,
-            getPages: AppRoutes.appPages,
+          return ToastificationWrapper(
+            child: GetMaterialApp(
+              title: 'Waiver Client',
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: _getSavedThemeMode(),
+              debugShowCheckedModeBanner: false,
+              initialRoute: AppRoutes.splash,
+              getPages: AppRoutes.appPages,
+            ),
           );
         });
   }

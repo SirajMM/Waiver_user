@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -90,10 +91,36 @@ class VehicleWidget extends StatelessWidget {
               ],
             ),
             GestureDetector(
-                onTap: () {
-                  vehiclesController.removeVehicle(item.id ?? "");
-                },
-                child: Icon(Icons.cancel)),
+              onTap: () => vehiclesController.removeVehicle(item),
+              child: Container(
+                height: 25.sp,
+                width: 25.sp,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.black,
+                ),
+                child: Obx(() {
+                  return Center(
+                      child: item.isDeleteButtonLoading.value
+                          ? CupertinoActivityIndicator(
+                              color: AppColors.white,
+                              radius: 7.5.r,
+                            )
+                          : Icon(
+                              Icons.delete_outline,
+                              size: 17.sp,
+                              color: AppColors.white,
+                            ));
+                }),
+              ),
+            ),
+            // GestureDetector(onTap: () {
+            //   vehiclesController.removeVehicle(item);
+            // }, child: Obx(() {
+            //   return item.isDeleteButtonLoading.value
+            //       ? CupertinoActivityIndicator()
+            //       : Icon(Icons.cancel);
+            // })),
           ],
         ));
   }
@@ -232,7 +259,11 @@ class AddVehicleBottomSheet extends StatelessWidget {
             verticalSpace(24),
             GestureDetector(
               onTap: vehiclesController.addVehicle,
-              child: const GreenButton(text: "Register"),
+              child: Obx(() {
+                return GreenButton(
+                    isLoading: vehiclesController.isLoading.value,
+                    text: "Register");
+              }),
             ),
           ],
         ),

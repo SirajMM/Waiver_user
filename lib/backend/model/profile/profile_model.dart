@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:ui';
+
+import 'package:get/get.dart';
 // To parse this JSON data, do
 //
 //     final getProfileResponseModel = getProfileResponseModelFromJson(jsonString);
@@ -136,6 +138,7 @@ class VehicleData {
   DateTime? updatedAt;
   String? user;
   int? vehicleType;
+  RxBool isDeleteButtonLoading;
 
   VehicleData({
     this.id,
@@ -145,6 +148,7 @@ class VehicleData {
     this.updatedAt,
     this.user,
     this.vehicleType,
+    required this.isDeleteButtonLoading,
   });
 
   factory VehicleData.fromJson(Map<String, dynamic> json) => VehicleData(
@@ -159,6 +163,7 @@ class VehicleData {
             : DateTime.parse(json["updated_at"]),
         user: json["user"],
         vehicleType: json["vehicle_type"],
+        isDeleteButtonLoading: RxBool(false),
       );
 
   Map<String, dynamic> toJson() => {

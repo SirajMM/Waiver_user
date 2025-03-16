@@ -70,10 +70,12 @@ class ProfileScreen extends StatelessWidget {
                           title: 'Date of Birth',
                           onTap: () => Get.bottomSheet(EditSheetEmailDob(
                               title: "Date of Birth",
-                              titleData:
-                                  (controller.profileData.value.dob ?? "")
-                                      .toString())),
-                          data: (controller.profileData.value.dob ?? "")
+                              titleData: (controller.profileData.value.dob
+                                      .changeDateFormat(
+                                          format: 'dd / MMM / yyyy'))
+                                  .toString())),
+                          data: (controller.profileData.value.dob
+                                  .changeDateFormat(format: 'dd / MMM / yyyy'))
                               .toString(),
                           icon: AppIcons.calender,
                         ),

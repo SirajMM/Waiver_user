@@ -83,10 +83,10 @@ class MyRidesController extends GetxController {
         }
 
         AppConstants.showToast(
-          message: newFavStatus
-              ? '${item.driver} added as favorite'
-              : '${item.driver} removed from favorite',
-        );
+            message: newFavStatus
+                ? '${item.driver} added as favorite'
+                : '${item.driver} removed from favorite',
+            isSuccess: newFavStatus);
       }
     } catch (_) {
       AppConstants.showToast(message: 'Something went wrong');
