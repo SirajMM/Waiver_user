@@ -27,8 +27,16 @@ class AppConstants {
           color: isSuccess ? null : Get.context!.theme.indicatorColor,
           linearMinHeight: 1),
       closeButton: ToastCloseButton(
-        buttonBuilder: (context, onClose) =>
-            Icon(Icons.close, color: AppColors.grey122.withValues(alpha: .5)),
+        buttonBuilder: (context, onClose) => Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onClose,
+            child: Icon(
+              Icons.close,
+              color: AppColors.grey122.withValues(alpha: .5),
+            ),
+          ),
+        ),
       ),
       autoCloseDuration: Duration(seconds: duration),
       backgroundColor: isSuccess ? AppColors.yellow230 : AppColors.black,
