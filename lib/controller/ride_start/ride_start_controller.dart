@@ -135,20 +135,20 @@ class RideStartController extends GetxController implements GetxService {
     }
   }
 
-  Future<void> getRidePayment() async {
-    try {
-      isLoading.value = true;
-      RidePaymentresponseModel response = await ApiServices.getRidePayment(
-          queryParameter: {"ride_id": rideId ?? ""});
-      if (response.status == 200) {
-        paymentData.value = response.data ?? RidePaymentData();
-        Get.bottomSheet(InvoiceBottomSheet(),
-            isScrollControlled: true, isDismissible: false);
-      }
-    } finally {
-      isLoading.value = false;
-    }
-  }
+  // Future<void> getRidePayment() async {
+  //   try {
+  //     isLoading.value = true;
+  //     RidePaymentresponseModel response = await ApiServices.getRidePayment(
+  //         queryParameter: {"ride_id": rideId ?? ""});
+  //     if (response.status == 200) {
+  //       paymentData.value = response.data ?? RidePaymentData();
+  //       Get.bottomSheet(InvoiceBottomSheet(),
+  //           isScrollControlled: true, isDismissible: false);
+  //     }
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {
     ByteData data = await rootBundle.load(path);

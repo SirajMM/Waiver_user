@@ -46,9 +46,10 @@ class LoginController extends GetxController {
         if (response.status == 200) {
           Get.toNamed(AppRoutes.getOtpRoute(),
               arguments: ArgumentModelForOtpPage(
-                  mobileCode: selectedCountry?.mobileCode ?? "",
-                  mobilePhoneNumber: controllerPhoneNumber.text.trim(),
-                  user: Get.arguments));
+                mobileCode: selectedCountry?.mobileCode ?? "",
+                mobilePhoneNumber: controllerPhoneNumber.text.trim(),
+                // user: Get.arguments
+              ));
           AppConstants.showToast(message: response.message ?? "Success");
         } else {
           AppConstants.showToast(message: response.message ?? "Failed");

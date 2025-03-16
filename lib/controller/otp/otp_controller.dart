@@ -5,7 +5,6 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/log_in/login_model.dart';
@@ -47,7 +46,7 @@ class OtpController extends GetxController {
     }
   }
 
-  GoogleSignInAccount? user;
+  // GoogleSignInAccount? user;
   Rx<ShowTimerState> showTimer = ShowTimerState.timer.obs;
   Rx<DateTime> endTime = DateTime.now().add(const Duration(minutes: 1)).obs;
 

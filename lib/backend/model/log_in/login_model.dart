@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:google_sign_in/google_sign_in.dart';
 
 class CountryModel {
   String image;
@@ -39,9 +38,9 @@ class SendPhoneOtpResponseModel {
       );
 
   Map<String, dynamic> toJson() => {
-    "status": status,
-    "message": message,
-  };
+        "status": status,
+        "message": message,
+      };
 }
 
 ///============================================================================>
@@ -49,9 +48,9 @@ class SendPhoneOtpResponseModel {
 class ArgumentModelForOtpPage {
   String mobilePhoneNumber;
   String mobileCode;
-  GoogleSignInAccount? user;
+  // GoogleSignInAccount? user;
   ArgumentModelForOtpPage(
       {required this.mobileCode,
-        required this.user,
-        required this.mobilePhoneNumber});
+      // required this.user,
+      required this.mobilePhoneNumber});
 }

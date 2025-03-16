@@ -300,237 +300,237 @@ class BottomSheetWidget extends StatelessWidget {
   }
 }
 
-class InvoiceBottomSheet extends StatelessWidget {
-  const InvoiceBottomSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final RideStartController rideStartController = Get.find();
-    return Obx(() {
-      return Container(
-        color: AppColors.white,
-        width: Get.width,
-        child: ListView(
-          // crossAxisAlignment: CrossAxisAlignment.center,
-          shrinkWrap: true,
-          children: [
-            SizedBox(
-              height: 10.sp,
-            ),
-            SizedBox(height: 50.sp, child: Image.asset(AppImages.driver)),
-            SizedBox(
-              height: 12.sp,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              child: Text(
-                rideStartController.rideData.value.driverName ??
-                    "David William",
-                style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w500),
-              ),
-            ),
-            SizedBox(
-              height: 5.sp,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              child: Text(
-                rideStartController.rideData.value.vehicle ??
-                    "Lamborghini Urus- KL 65 M50",
-                style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.grey93),
-              ),
-            ),
-            SizedBox(
-              height: 16.sp,
-            ),
-            Container(
-              margin: EdgeInsets.symmetric(horizontal: 24.sp),
-              color: AppColors.grey229,
-              height: 1.sp,
-            ),
-            SizedBox(
-              height: 16.sp,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              child: Text(
-                "Add a tip to David William",
-                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
-              ),
-            ),
-            SizedBox(
-              height: 16.sp,
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: rideStartController.tipMoney
-                  .map((element) => GestureDetector(
-                        onTap: () {
-                          rideStartController.selected.value = element.amount;
-                        },
-                        child: TipWidget(
-                          item: element,
-                        ),
-                      ))
-                  .toList(),
-            ),
-            SizedBox(
-              height: 50.sp,
-            ),
-            Container(
-              height: 52.sp,
-              width: Get.width,
-              color: AppColors.grey249,
-              padding: EdgeInsets.only(left: 24.sp),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    "Invoice",
-                    style:
-                        TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 16.sp,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Trip Fare",
-                    style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
-                  ),
-                  Text(
-                    "₹" +
-                        ((rideStartController.paymentData.value.fare ?? 0)
-                            .toString()),
-                    style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 14.sp,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Promo",
-                    style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
-                  ),
-                  Text(
-                    "₹" +
-                        (rideStartController.paymentData.value.promo ?? 0)
-                            .toString(),
-                    style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 14.sp,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Tax",
-                    style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
-                  ),
-                  Text(
-                    "₹" + rideStartController.paymentData.value.tax.toString(),
-                    style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 14.sp,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Tip",
-                    style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
-                  ),
-                  Obx(() {
-                    return Text(
-                      "₹" + rideStartController.selected.value,
-                      style:
-                          TextStyle(color: AppColors.grey93, fontSize: 14.sp),
-                    );
-                  }),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 16.sp,
-            ),
-            Container(
-              margin: EdgeInsets.symmetric(horizontal: 24.sp),
-              color: AppColors.grey229,
-              height: 1.sp,
-            ),
-            SizedBox(
-              height: 16.sp,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Your Payment",
-                    style: TextStyle(fontSize: 14.sp),
-                  ),
-                  Text(
-                    "₹" +
-                        rideStartController.paymentData.value.total.toString(),
-                    style: TextStyle(fontSize: 14.sp),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 24.sp,
-            ),
-            CouponWidget(),
-            SizedBox(
-              height: 12.sp,
-            ),
-            CashWidget(),
-            SizedBox(
-              height: 24.sp,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              child: GreenButton(text: "Pay Now"),
-            ),
-            SizedBox(
-              height: 30.sp,
-            ),
-          ],
-        ),
-      );
-    });
-  }
-}
+// class InvoiceBottomSheet extends StatelessWidget {
+//   const InvoiceBottomSheet({super.key});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final RideStartController rideStartController = Get.find();
+//     return Obx(() {
+//       return Container(
+//         color: AppColors.white,
+//         width: Get.width,
+//         child: ListView(
+//           // crossAxisAlignment: CrossAxisAlignment.center,
+//           shrinkWrap: true,
+//           children: [
+//             SizedBox(
+//               height: 10.sp,
+//             ),
+//             SizedBox(height: 50.sp, child: Image.asset(AppImages.driver)),
+//             SizedBox(
+//               height: 12.sp,
+//             ),
+//             Padding(
+//               padding: EdgeInsets.symmetric(horizontal: 24.sp),
+//               child: Text(
+//                 rideStartController.rideData.value.driverName ??
+//                     "David William",
+//                 style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w500),
+//               ),
+//             ),
+//             SizedBox(
+//               height: 5.sp,
+//             ),
+//             Padding(
+//               padding: EdgeInsets.symmetric(horizontal: 24.sp),
+//               child: Text(
+//                 rideStartController.rideData.value.vehicle ??
+//                     "Lamborghini Urus- KL 65 M50",
+//                 style: TextStyle(
+//                     fontSize: 16.sp,
+//                     fontWeight: FontWeight.w400,
+//                     color: AppColors.grey93),
+//               ),
+//             ),
+//             SizedBox(
+//               height: 16.sp,
+//             ),
+//             Container(
+//               margin: EdgeInsets.symmetric(horizontal: 24.sp),
+//               color: AppColors.grey229,
+//               height: 1.sp,
+//             ),
+//             SizedBox(
+//               height: 16.sp,
+//             ),
+//             Padding(
+//               padding: EdgeInsets.symmetric(horizontal: 24.sp),
+//               child: Text(
+//                 "Add a tip to David William",
+//                 style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
+//               ),
+//             ),
+//             SizedBox(
+//               height: 16.sp,
+//             ),
+//             Row(
+//               mainAxisAlignment: MainAxisAlignment.center,
+//               children: rideStartController.tipMoney
+//                   .map((element) => GestureDetector(
+//                         onTap: () {
+//                           rideStartController.selected.value = element.amount;
+//                         },
+//                         child: TipWidget(
+//                           item: element,
+//                         ),
+//                       ))
+//                   .toList(),
+//             ),
+//             SizedBox(
+//               height: 50.sp,
+//             ),
+//             Container(
+//               height: 52.sp,
+//               width: Get.width,
+//               color: AppColors.grey249,
+//               padding: EdgeInsets.only(left: 24.sp),
+//               child: Row(
+//                 crossAxisAlignment: CrossAxisAlignment.center,
+//                 children: [
+//                   Text(
+//                     "Invoice",
+//                     style:
+//                         TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//             SizedBox(
+//               height: 16.sp,
+//             ),
+//             Padding(
+//               padding: EdgeInsets.symmetric(horizontal: 24.sp),
+//               child: Row(
+//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                 children: [
+//                   Text(
+//                     "Trip Fare",
+//                     style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+//                   ),
+//                   Text(
+//                     "₹" +
+//                         ((rideStartController.paymentData.value.fare ?? 0)
+//                             .toString()),
+//                     style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//             SizedBox(
+//               height: 14.sp,
+//             ),
+//             Padding(
+//               padding: EdgeInsets.symmetric(horizontal: 24.sp),
+//               child: Row(
+//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                 children: [
+//                   Text(
+//                     "Promo",
+//                     style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+//                   ),
+//                   Text(
+//                     "₹" +
+//                         (rideStartController.paymentData.value.promo ?? 0)
+//                             .toString(),
+//                     style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//             SizedBox(
+//               height: 14.sp,
+//             ),
+//             Padding(
+//               padding: EdgeInsets.symmetric(horizontal: 24.sp),
+//               child: Row(
+//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                 children: [
+//                   Text(
+//                     "Tax",
+//                     style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+//                   ),
+//                   Text(
+//                     "₹" + rideStartController.paymentData.value.tax.toString(),
+//                     style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//             SizedBox(
+//               height: 14.sp,
+//             ),
+//             Padding(
+//               padding: EdgeInsets.symmetric(horizontal: 24.sp),
+//               child: Row(
+//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                 children: [
+//                   Text(
+//                     "Tip",
+//                     style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+//                   ),
+//                   Obx(() {
+//                     return Text(
+//                       "₹" + rideStartController.selected.value,
+//                       style:
+//                           TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+//                     );
+//                   }),
+//                 ],
+//               ),
+//             ),
+//             SizedBox(
+//               height: 16.sp,
+//             ),
+//             Container(
+//               margin: EdgeInsets.symmetric(horizontal: 24.sp),
+//               color: AppColors.grey229,
+//               height: 1.sp,
+//             ),
+//             SizedBox(
+//               height: 16.sp,
+//             ),
+//             Padding(
+//               padding: EdgeInsets.symmetric(horizontal: 24.sp),
+//               child: Row(
+//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                 children: [
+//                   Text(
+//                     "Your Payment",
+//                     style: TextStyle(fontSize: 14.sp),
+//                   ),
+//                   Text(
+//                     "₹" +
+//                         rideStartController.paymentData.value.total.toString(),
+//                     style: TextStyle(fontSize: 14.sp),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//             SizedBox(
+//               height: 24.sp,
+//             ),
+//             CouponWidget(),
+//             SizedBox(
+//               height: 12.sp,
+//             ),
+//             CashWidget(),
+//             SizedBox(
+//               height: 24.sp,
+//             ),
+//             Padding(
+//               padding: EdgeInsets.symmetric(horizontal: 24.sp),
+//               child: GreenButton(text: "Pay Now"),
+//             ),
+//             SizedBox(
+//               height: 30.sp,
+//             ),
+//           ],
+//         ),
+//       );
+//     });
+//   }
+// }
 
 class TipWidget extends StatelessWidget {
   final Tip item;
