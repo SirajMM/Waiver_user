@@ -19,8 +19,9 @@ import 'firebase_options.dart';
 import 'helper/init.dart';
 import 'helper/router.dart';
 
+@pragma('vm:entry-point')
 ReceivePort? _receivePort;
-
+@pragma('vm:entry-point')
 void startReceivePort() {
   IsolateNameServer.removePortNameMapping('main_send_port');
   _receivePort ??= ReceivePort();
@@ -29,7 +30,7 @@ void startReceivePort() {
 
   _receivePort!.listen((message) async {
     if (message is Map<String, dynamic>) {
-      print('Received message: $message');
+      print('Received message: ${message['title']}');
 
       try {
         RemoteMessage remoteMessage = RemoteMessage(
@@ -47,9 +48,10 @@ void startReceivePort() {
   });
 }
 
+@pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   NotificationService.backgroundNotificationHandles(notification: message);
-  log("Handling a background message: ${message.messageId}");
+  log("Handling a background message");
 }
 
 Future<void> main() async {
@@ -64,11 +66,27 @@ Future<void> main() async {
   startReceivePort();
   await NotificationService.onInit();
   FirebaseMessaging.onMessage.listen((message) async {
-    NotificationService.showNotification(notification: message);
+    RemoteMessage remoteMessage = RemoteMessage(
+      data: message.data,
+      notification: RemoteNotification(
+        title: message.data['title'] ?? '',
+        body: message.data['body'] ?? '',
+      ),
+    );
+
+    NotificationService.showNotification(notification: remoteMessage);
   });
 
   FirebaseMessaging.onMessageOpenedApp.listen((message) {
-    NotificationService.showNotification(notification: message);
+    RemoteMessage remoteMessage = RemoteMessage(
+      data: message.data,
+      notification: RemoteNotification(
+        title: message.data['title'] ?? '',
+        body: message.data['body'] ?? '',
+      ),
+    );
+
+    NotificationService.showNotification(notification: remoteMessage);
   });
 
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);

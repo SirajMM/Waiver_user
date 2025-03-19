@@ -129,13 +129,12 @@ class NotificationService {
     AwesomeNotifications().createNotification(
       content: NotificationContent(
         notificationLayout: NotificationLayout.BigPicture,
-        // icon: "assets/icons/app_icon.png",
-        // id: math.Random().nextInt(100000000),
+        icon: "resource://drawable/notification_icon",
         id: 101,
         backgroundColor: AppColors.black,
         channelKey: "high_importance_channel",
-        title: notification.data['title'] ?? "",
-        body: notification.data['body'] ?? "",
+        title: notification.notification?.title,
+        body: notification.notification?.body,
         autoDismissible: true,
       ),
     );

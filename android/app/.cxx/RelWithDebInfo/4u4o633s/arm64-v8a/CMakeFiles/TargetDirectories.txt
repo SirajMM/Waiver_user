@@ -1,0 +1,2 @@
+C:/Users/91860/Flutter/projects/waiver_user/android/app/.cxx/RelWithDebInfo/4u4o633s/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/91860/Flutter/projects/waiver_user/android/app/.cxx/RelWithDebInfo/4u4o633s/arm64-v8a/CMakeFiles/rebuild_cache.dir
