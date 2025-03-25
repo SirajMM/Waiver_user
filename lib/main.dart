@@ -25,8 +25,7 @@ ReceivePort? _receivePort;
 void startReceivePort() {
   IsolateNameServer.removePortNameMapping('main_send_port');
   _receivePort ??= ReceivePort();
-  IsolateNameServer.registerPortWithName(
-      _receivePort!.sendPort, 'main_send_port');
+  IsolateNameServer.registerPortWithName(_receivePort!.sendPort, 'main_send_port');
 
   _receivePort!.listen((message) async {
     if (message is Map<String, dynamic>) {
@@ -63,6 +62,9 @@ Future<void> main() async {
     name: "client",
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
   startReceivePort();
   await NotificationService.onInit();
   FirebaseMessaging.onMessage.listen((message) async {
@@ -89,7 +91,6 @@ Future<void> main() async {
     NotificationService.showNotification(notification: remoteMessage);
   });
 
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   await MainBinding().dependencies();
   HttpOverrides.global = MyHttpOverrides();
   runApp(const MyApp());
@@ -129,17 +130,23 @@ class MyApp extends StatelessWidget {
 }
 
 Future<void> requestPermissions() async {
-  // Check and request notification permission first
-  bool isNotificationDenied = await Permission.notification.isDenied;
-  if (isNotificationDenied) {
-    await Permission.notification.request();
-  }
-  LocationPermission locationPermission = await Geolocator.checkPermission();
-  if (locationPermission == LocationPermission.denied) {
-    locationPermission = await Geolocator.requestPermission();
-  }
-  if (locationPermission == LocationPermission.deniedForever) {
-    await Geolocator.requestPermission();
+  try {
+    if (await Permission.notification.isDenied) {
+      await Permission.notification.request();
+    }
+
+    LocationPermission locationPermission = await Geolocator.checkPermission();
+    if (locationPermission == LocationPermission.denied) {
+      locationPermission = await Geolocator.requestPermission();
+    }
+    if (locationPermission == LocationPermission.deniedForever) {
+      await Geolocator.requestPermission();
+    }
+
+    String? fcmToken = await FirebaseMessaging.instance.getToken();
+    print("FCM Token after permissions: $fcmToken");
+  } catch (e) {
+    print("Error requesting permissions: $e");
   }
 }
 
@@ -149,7 +156,6 @@ class MyHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     return super.createHttpClient(context)
-      ..badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
+      ..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
   }
 }
