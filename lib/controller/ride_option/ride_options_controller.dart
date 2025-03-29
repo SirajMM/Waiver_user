@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -47,31 +48,20 @@ class RideOptionsController extends GetxController implements GetxService {
   RxString tripType = ''.obs;
   Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
   List<PaymentMethodData> paymentOption = [
-    PaymentMethodData(
-        name: "Cash", image: "currency_rupee", subtext: "Pay with cash"),
-    PaymentMethodData(
-        name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
+    PaymentMethodData(name: "Cash", image: "currency_rupee", subtext: "Pay with cash"),
+    PaymentMethodData(name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
   ];
 
   Rx<TripsModeModel?> selectedTripMode = Rx<TripsModeModel?>(null);
   List<TripsModeModel> tripModes = [
+    TripsModeModel(text: "One Way Trip", subText: "Single Journey; Drop-off", code: TripMode.oneWayTrip),
     TripsModeModel(
-        text: "One Way Trip",
-        subText: "Single Journey; Drop-off",
-        code: TripMode.oneWayTrip),
-    TripsModeModel(
-        text: "Round Trip",
-        subText: "Return Journey in Same Vehicle",
-        code: TripMode.roundTrip),
+        text: "Round Trip", subText: "Return Journey in Same Vehicle", code: TripMode.roundTrip),
   ];
 
   List<TripTypeModel> tripTypes = [
-    TripTypeModel(
-        text: "Chauffeur",
-        code: DriverTypes.chauffeur,
-        image: AppIcons.chauffeurIcon),
-    TripTypeModel(
-        text: "Cab", code: DriverTypes.driver, image: AppIcons.cabIcon),
+    TripTypeModel(text: "Chauffeur", code: DriverTypes.chauffeur, image: AppIcons.chauffeurIcon),
+    TripTypeModel(text: "Cab", code: DriverTypes.driver, image: AppIcons.cabIcon),
   ];
 
   RxBool isLoading = false.obs;
@@ -145,8 +135,7 @@ class RideOptionsController extends GetxController implements GetxService {
   }
 
   Future<void> getTransmissionTypes() async {
-    GetTransmissionTypeResponseModel response =
-        await ApiServices.getTransmissionTypes();
+    GetTransmissionTypeResponseModel response = await ApiServices.getTransmissionTypes();
     transmissionTypes = response.data ?? [];
   }
 
@@ -188,14 +177,10 @@ class RideOptionsController extends GetxController implements GetxService {
           "ride_type": selectedTripMode.value?.code,
           "start_loc": homeController.pickUpLocation?.name.value,
           "end_loc": homeController.destinationLocation?.name.value,
-          "start_loc_long": homeController.pickUpLocation?.longitude.value
-              ?.toStringAsFixed(6),
-          "start_loc_lat":
-              homeController.pickUpLocation?.latitude.value?.toStringAsFixed(6),
-          "end_loc_long": homeController.destinationLocation?.longitude.value
-              ?.toStringAsFixed(6),
-          "end_loc_lat": homeController.destinationLocation?.latitude.value
-              ?.toStringAsFixed(6),
+          "start_loc_long": homeController.pickUpLocation?.longitude.value?.toStringAsFixed(6),
+          "start_loc_lat": homeController.pickUpLocation?.latitude.value?.toStringAsFixed(6),
+          "end_loc_long": homeController.destinationLocation?.longitude.value?.toStringAsFixed(6),
+          "end_loc_lat": homeController.destinationLocation?.latitude.value?.toStringAsFixed(6),
           "booking_time": isSchedule
               ? bookingTime?.changeDateFormat(format: "yyyy-MM-dd HH:mm:ss")
               : DateTime.now().toIso8601String(),
@@ -206,8 +191,7 @@ class RideOptionsController extends GetxController implements GetxService {
           "payment_type": paymentType
         };
 
-        if (homeController.selectedTripTypes.value?.typeCode ==
-            DriverTypes.chauffeur) {
+        if (homeController.selectedTripTypes.value?.typeCode == DriverTypes.chauffeur) {
           if (selectedVehicle.value == null) {
             AppConstants.showToast(message: 'Please Select one vehicle');
           } else {
@@ -223,14 +207,10 @@ class RideOptionsController extends GetxController implements GetxService {
               Get.until((route) => route.settings.name == AppRoutes.home);
               if (!isSchedule) {
                 Get.bottomSheet(OrderConfirmPopUp(tripType: 'CHR'),
-                    backgroundColor: Colors.transparent,
-                    isScrollControlled: true,
-                    isDismissible: false);
+                    backgroundColor: Colors.transparent, isScrollControlled: true, isDismissible: false);
               } else {
                 Get.bottomSheet(OrderConfirmPopUp(tripType: 'CHR'),
-                    backgroundColor: Colors.transparent,
-                    isScrollControlled: true,
-                    isDismissible: false);
+                    backgroundColor: Colors.transparent, isScrollControlled: true, isDismissible: false);
               }
               clearSelectedFields();
             }
@@ -248,9 +228,7 @@ class RideOptionsController extends GetxController implements GetxService {
             Get.until((route) => route.settings.name == AppRoutes.getHome());
             if (!isSchedule) {
               Get.bottomSheet(OrderConfirmPopUp(tripType: 'DVR'),
-                  backgroundColor: Colors.transparent,
-                  isScrollControlled: true,
-                  isDismissible: false);
+                  backgroundColor: Colors.transparent, isScrollControlled: true, isDismissible: false);
             } else {
               AppConstants.showToast(message: "Trip has been scheduled");
             }
@@ -272,17 +250,15 @@ class RideOptionsController extends GetxController implements GetxService {
   Future<void> getRideOptions() async {
     if (selectedTripMode.value != null) {
       try {
+        final HomeController homeController = Get.find();
+
         homeController.rideOptions.clear();
         isRideOptionsLoading.value = true;
         RideOptionsResponse response = await ApiServices.getRideOptions(body: {
-          "start_loc_long": homeController.pickUpLocation?.longitude.value
-              ?.toStringAsFixed(6),
-          "start_loc_lat":
-              homeController.pickUpLocation?.latitude.value?.toStringAsFixed(6),
-          "end_loc_long": homeController.destinationLocation?.longitude.value
-              ?.toStringAsFixed(6),
-          "end_loc_lat": homeController.destinationLocation?.latitude.value
-              ?.toStringAsFixed(6),
+          "start_loc_long": homeController.pickUpLocation?.longitude.value?.toStringAsFixed(6),
+          "start_loc_lat": homeController.pickUpLocation?.latitude.value?.toStringAsFixed(6),
+          "end_loc_long": homeController.destinationLocation?.longitude.value?.toStringAsFixed(6),
+          "end_loc_lat": homeController.destinationLocation?.latitude.value?.toStringAsFixed(6),
           "ride_type": selectedTripMode.value?.code,
           "driver_type": tripType.value,
           // "driver_type": homeController.selectedTripTypes.value?.typeCode,
@@ -293,8 +269,12 @@ class RideOptionsController extends GetxController implements GetxService {
 
         log(homeController.rideOptions.toString());
         await Future.delayed(Duration(milliseconds: 1000));
-        Get.bottomSheet(ConfirmBookingBottomSheet(tripType: tripType.value),
-            isScrollControlled: true);
+        Get.bottomSheet(ConfirmBookingBottomSheet(tripType: tripType.value), isScrollControlled: true);
+      } on HttpException catch (e) {
+        log(e.toString());
+        AppConstants.showToast(message: e.message);
+      } catch (e) {
+        AppConstants.showToast(message: e.toString());
       } finally {
         isRideOptionsLoading.value = false;
       }
@@ -303,16 +283,15 @@ class RideOptionsController extends GetxController implements GetxService {
     }
   }
 
-  TripType chauffeur = TripType(
-      text: "chauffeur",
-      image: AppIcons.chauffeurIcon,
-      typeCode: DriverTypes.chauffeur);
+  TripType chauffeur =
+      TripType(text: "chauffeur", image: AppIcons.chauffeurIcon, typeCode: DriverTypes.chauffeur);
   GlobalKey<FormState> addNewVehicleFormKey = GlobalKey();
 
-  TripType driver = TripType(
-      text: "CAB", image: AppIcons.cabIcon, typeCode: DriverTypes.driver);
+  TripType driver = TripType(text: "CAB", image: AppIcons.cabIcon, typeCode: DriverTypes.driver);
 
   void clearSelectedFields() {
+    final HomeController homeController = Get.find();
+
     homeController.selectedTripTypes.value = null;
     homeController.selectedRideOption.value = null;
     selectedVehicle.value = null;

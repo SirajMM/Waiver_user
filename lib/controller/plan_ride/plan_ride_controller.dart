@@ -9,6 +9,8 @@ import 'package:waiver_user/core/constrains/app_constants.dart';
 import 'package:waiver_user/core/constrains/google_map_api_keys.dart';
 import 'package:waiver_user/helper/router.dart';
 
+import '../../backend/model/home/home_model.dart';
+
 class PlanRideController extends GetxController {
   PlanRideParser parser;
   PlanRideController({required this.parser});
@@ -17,6 +19,7 @@ class PlanRideController extends GetxController {
   void onInit() {
     super.onInit();
     controllerPickUp.text = homeController.pickUpLocation?.name.value ?? "";
+    homeController.destinationLocation = null;
   }
 
   TextEditingController controllerPickUp = TextEditingController();
@@ -26,27 +29,45 @@ class PlanRideController extends GetxController {
   RxBool isSuggestionLoading = false.obs;
 
   Future<void> selectLocation({required Prediction location}) async {
-    var selectedLocation = await locationFromAddress(location.description ?? "");
-    if (isDestinationSelected) {
-      controllerDestination.text = location.description ?? "";
-      homeController.destinationLocation?.name.value = location.description ?? "";
-      homeController.destinationLocation?.latitude.value = selectedLocation.first.latitude;
-      homeController.destinationLocation?.longitude.value = selectedLocation.first.longitude;
-    } else {
-      controllerPickUp.text = location.description ?? "";
-      homeController.pickUpLocation?.name.value = location.description ?? "";
-      homeController.pickUpLocation?.latitude.value = selectedLocation.first.latitude;
-      homeController.pickUpLocation?.longitude.value = selectedLocation.first.longitude;
+    try {
+      var selectedLocation = await locationFromAddress(location.description ?? "");
+      if (isDestinationSelected) {
+        // homeController.destinationLocation?.name.value = location.description ?? "";
+        // homeController.destinationLocation?.latitude.value = selectedLocation.first.latitude;
+        // homeController.destinationLocation?.longitude.value = selectedLocation.first.longitude;
+        controllerDestination.text = location.description ?? "";
+        homeController.destinationLocation = TripsLocations(
+          latitude: RxDouble(selectedLocation.first.latitude),
+          longitude: RxDouble(selectedLocation.first.longitude),
+          name: RxString(location.description ?? ''),
+        );
+      } else {
+        controllerPickUp.text = location.description ?? "";
+        // homeController.pickUpLocation?.name.value = location.description ?? "";
+        // homeController.pickUpLocation?.latitude.value = selectedLocation.first.latitude;
+        // homeController.pickUpLocation?.longitude.value = selectedLocation.first.longitude;
+
+        homeController.pickUpLocation = TripsLocations(
+          latitude: RxDouble(selectedLocation.first.latitude),
+          longitude: RxDouble(selectedLocation.first.longitude),
+          name: RxString(location.description ?? ''),
+        );
+      }
+      placesList.clear();
+    } catch (e) {
+      AppConstants.showToast(message: e.toString());
     }
-    placesList.clear();
   }
 
   void confirmLocation() {
-    if (homeController.pickUpLocation?.longitude != 0.0 &&
-        homeController.destinationLocation?.longitude != 0.0) {
+    if (homeController.pickUpLocation?.latitude != null &&
+        homeController.destinationLocation?.latitude != null) {
       Get.toNamed(AppRoutes.getRideOptions());
     } else {
-      AppConstants.showToast(message: 'Please select drop off location');
+      AppConstants.showToast(
+          message: homeController.pickUpLocation?.latitude == null
+              ? 'Please select Pickup location'
+              : 'Please select drop off location');
     }
   }
 

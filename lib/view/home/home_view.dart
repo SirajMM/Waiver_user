@@ -28,8 +28,6 @@ import 'widgets/reached_destination_bottom_sheet.dart';
 import 'widgets/search_destination_bottom_sheet.dart';
 import 'widgets/waiting_for_driver_bottom_sheet.dart';
 
-HomeController homeController = Get.find();
-
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -38,6 +36,8 @@ class HomeScreen extends StatelessWidget {
     return PopScope(
       canPop: false,
       onPopInvoked: (value) {
+        HomeController homeController = Get.find();
+
         print(homeController.passengerState.value);
         if (homeController.passengerState.value == PassengerState.idle) {
           exit(0);
@@ -87,18 +87,15 @@ class HomeScreen extends StatelessWidget {
                   return GoogleMap(
                     // scrollGesturesEnabled: false,
                     onCameraMove: controller.onCameraMove,
-                    onCameraIdle: () async => controller.pickUpLocation?.name
-                        .value = await controller.getLocationDetails(),
-                    style: Get.isDarkMode
-                        ? AppConstants.darkMapStyle
-                        : AppConstants.lightMapStyle,
+                    onCameraIdle: () async =>
+                        controller.pickUpLocation?.name.value = await controller.getLocationDetails(),
+                    style: Get.isDarkMode ? AppConstants.darkMapStyle : AppConstants.lightMapStyle,
                     // mapType: MapType.terrain,
                     markers: controller.driverPostion.value != null
                         ? {
                             Marker(
                               markerId: const MarkerId("pickUp"),
-                              icon: homeController.customIcon ??
-                                  BitmapDescriptor.defaultMarker,
+                              icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                               position: LatLng(
                                 controller.pickUpLocation?.latitude.value ?? 0,
                                 controller.pickUpLocation?.longitude.value ?? 0,
@@ -107,22 +104,16 @@ class HomeScreen extends StatelessWidget {
                             ),
                             Marker(
                               markerId: const MarkerId("destination"),
-                              icon: homeController.destinationPositionIcon ??
-                                  BitmapDescriptor.defaultMarker,
+                              icon: controller.destinationPositionIcon ?? BitmapDescriptor.defaultMarker,
                               position: LatLng(
-                                controller
-                                        .destinationLocation?.latitude.value ??
-                                    0,
-                                controller
-                                        .destinationLocation?.longitude.value ??
-                                    0,
+                                controller.destinationLocation?.latitude.value ?? 0,
+                                controller.destinationLocation?.longitude.value ?? 0,
                               ),
                               anchor: Offset(0.5, 0.5),
                             ),
                             Marker(
                               markerId: const MarkerId("Driver"),
-                              icon: homeController.customIcon ??
-                                  BitmapDescriptor.defaultMarker,
+                              icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                               position: LatLng(
                                 controller.driverPostion.value?.latitude ?? 0,
                                 controller.driverPostion.value?.longitude ?? 0,
@@ -133,13 +124,10 @@ class HomeScreen extends StatelessWidget {
                         : {
                             Marker(
                                 markerId: const MarkerId("1"),
-                                icon: homeController.customIcon ??
-                                    BitmapDescriptor.defaultMarker,
+                                icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                                 position: LatLng(
-                                  controller.pickUpLocation?.latitude.value ??
-                                      0,
-                                  controller.pickUpLocation?.longitude.value ??
-                                      0,
+                                  controller.pickUpLocation?.latitude.value ?? 0,
+                                  controller.pickUpLocation?.longitude.value ?? 0,
                                 )),
                           },
                     initialCameraPosition: CameraPosition(
@@ -149,14 +137,11 @@ class HomeScreen extends StatelessWidget {
                       ),
                       zoom: controller.cameraZoom.value,
                     ),
-                    onMapCreated:
-                        (GoogleMapController googleMapController) async {
+                    onMapCreated: (GoogleMapController googleMapController) async {
                       controller.googleMapController = googleMapController;
                       await controller.onMapCreate();
                     },
-                    polylines: controller.polyline.value != null
-                        ? {controller.polyline.value!}
-                        : {},
+                    polylines: controller.polyline.value != null ? {controller.polyline.value!} : {},
                   );
                 }),
               );
@@ -215,71 +200,74 @@ class InvoiceListingItem extends StatelessWidget {
   }
 }
 
-class TipWidget extends StatelessWidget {
-  final String amount;
+// class TipWidget extends StatelessWidget {
+//   final String amount;
+//
+//   TipWidget({super.key, required this.amount});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return GetX<HomeController>(
+//       builder: (controller) {
+//         return GestureDetector(
+//           onTap: () => controller.selectedTipMoney.value = amount,
+//           child: Container(
+//               padding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 10.sp),
+//               margin: EdgeInsets.symmetric(horizontal: 5.sp),
+//               decoration: BoxDecoration(
+//                   color: controller.selectedTipMoney.value == amount
+//                       ? AppColors.yellow230
+//                       : AppColors.grey249,
+//                   borderRadius: BorderRadius.circular(10)),
+//               child: Center(
+//                 child: Text("${amount != "Custom" ? "₹" : ""} $amount"),
+//               ),
+//             ),
+//
+//         );
+//       },
+//     );
+//   }
+// }
 
-  TipWidget({super.key, required this.amount});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => homeController.selectedTipMoney.value = amount,
-      child: GetX<HomeController>(builder: (controller) {
-        return Container(
-          padding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 10.sp),
-          margin: EdgeInsets.symmetric(horizontal: 5.sp),
-          decoration: BoxDecoration(
-              color: homeController.selectedTipMoney.value == amount
-                  ? AppColors.yellow230
-                  : AppColors.grey249,
-              borderRadius: BorderRadius.circular(10)),
-          child: Center(
-            child: Text("${amount != "Custom" ? "₹" : ""} $amount"),
-          ),
-        );
-      }),
-    );
-  }
-}
-
-class DropSuggestionWidget extends StatelessWidget {
-  final DropSuggestionModel item;
-
-  DropSuggestionWidget({super.key, required this.item});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 16),
-      child: Row(
-        children: [
-          Image.asset(
-            AppIcons.locationPin,
-            height: 20.sp,
-          ),
-          SizedBox(width: 14.sp),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.dropLocation,
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
-              ),
-              SizedBox(
-                child: Text(
-                  item.dropAddress,
-                  style:
-                      TextStyle(fontWeight: FontWeight.w400, fontSize: 12.sp),
-                ),
-              ),
-            ],
-          )
-        ],
-      ),
-    );
-  }
-}
+// class DropSuggestionWidget extends StatelessWidget {
+//   final DropSuggestionModel item;
+//
+//   DropSuggestionWidget({super.key, required this.item});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       margin: EdgeInsets.only(bottom: 16),
+//       child: Row(
+//         children: [
+//           Image.asset(
+//             AppIcons.locationPin,
+//             height: 20.sp,
+//           ),
+//           SizedBox(width: 14.sp),
+//           Column(
+//             mainAxisAlignment: MainAxisAlignment.center,
+//             crossAxisAlignment: CrossAxisAlignment.start,
+//             children: [
+//               Text(
+//                 item.dropLocation,
+//                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+//               ),
+//               SizedBox(
+//                 child: Text(
+//                   item.dropAddress,
+//                   style:
+//                   TextStyle(fontWeight: FontWeight.w400, fontSize: 12.sp),
+//                 ),
+//               ),
+//             ],
+//           )
+//         ],
+//       ),
+//     );
+//   }
+// }
 
 class OrderConfirmPopUp extends StatelessWidget {
   const OrderConfirmPopUp({super.key, required this.tripType});
@@ -347,9 +335,7 @@ class Recenter extends StatelessWidget {
         return Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            controller.recenterLoading.value
-                ? TooltipContainer()
-                : SizedBox.shrink(),
+            controller.recenterLoading.value ? TooltipContainer() : SizedBox.shrink(),
             GestureDetector(
               onTap: controller.recenter,
               child: Container(
@@ -384,41 +370,43 @@ class CashWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(left: 24.sp, right: 24.sp),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          homeController.paymentType.value == "CSH"
-              ? Image.asset(
-                  AppIcons.cashYellowIcon,
-                  height: 30.sp,
-                )
-              : SizedBox(height: 30.sp, child: Icon(Icons.payment)),
-          SizedBox(
-            width: 12.sp,
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: GetX<HomeController>(
+        builder: (controller) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Obx(() {
-                return Text(
-                  homeController.paymentType.value == "CSH"
-                      ? "Cash"
-                      : "Online Payment",
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.sp,
-                  ),
-                );
-              }),
-              Text(
-                "Change your payment method",
-                style: TextStyle(fontSize: 12.sp),
+              controller.paymentType.value == "CSH"
+                  ? Image.asset(
+                      AppIcons.cashYellowIcon,
+                      height: 30.sp,
+                    )
+                  : SizedBox(height: 30.sp, child: Icon(Icons.payment)),
+              SizedBox(
+                width: 12.sp,
               ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Obx(() {
+                    return Text(
+                      controller.paymentType.value == "CSH" ? "Cash" : "Online Payment",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.sp,
+                      ),
+                    );
+                  }),
+                  Text(
+                    "Change your payment method",
+                    style: TextStyle(fontSize: 12.sp),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              SvgPicture.asset(AppIcons.arrowRight),
             ],
-          ),
-          const Spacer(),
-          SvgPicture.asset(AppIcons.arrowRight),
-        ],
+          );
+        },
       ),
     );
   }
@@ -440,8 +428,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
         return controller.isRideOptionsLoading.value
             ? LoadingBarsAnimation()
             : ListView(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 shrinkWrap: true,
                 children: [
                   Row(
@@ -454,7 +441,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
                   SizedBox(height: 20.sp),
                   Column(
                     mainAxisAlignment: MainAxisAlignment.start,
-                    children: homeController.paymentOption
+                    children: controller.paymentOption
                         .map(
                           (paymentOption) => PaymentOptionsListingContainer(
                             paymentOption: paymentOption,
@@ -488,8 +475,7 @@ class TripTypeBottomSheet extends StatelessWidget {
         return controller.isRideOptionsLoading.value
             ? LoadingBarsAnimation(height: 160.h)
             : Padding(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -532,6 +518,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    HomeController homeController = Get.find<HomeController>();
     return GestureDetector(onTap: () {
       if (paymentOption.name == "Cash") {
         homeController.paymentType.value = "CSH";
@@ -548,7 +535,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
         margin: EdgeInsets.only(bottom: 20.sp),
         padding: EdgeInsets.symmetric(vertical: 8.sp, horizontal: 16.sp),
         decoration: BoxDecoration(
-          color: homeController.selectedPaymentMethod.value == paymentOption
+          color: controller.selectedPaymentMethod.value == paymentOption
               ? AppColors.yellow230
               : context.theme.primaryColor,
           borderRadius: BorderRadius.circular(8),
@@ -562,10 +549,8 @@ class PaymentOptionsListingContainer extends StatelessWidget {
               child: paymentOption.name == "Cash"
                   ? Icon(
                       Icons.currency_rupee,
-                      color: homeController.selectedPaymentMethod.value ==
-                              paymentOption
-                          ? Colors.black
-                          : null,
+                      color:
+                          controller.selectedPaymentMethod.value == paymentOption ? Colors.black : null,
                     )
                   : Icon(
                       Icons.credit_card,
@@ -578,8 +563,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                 Text(
                   paymentOption.name ?? "",
                   style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: context.theme.textTheme.bodyLarge?.color),
+                      fontWeight: FontWeight.w600, color: context.theme.textTheme.bodyLarge?.color),
                 ),
                 Text(
                   paymentOption.subtext ?? "",

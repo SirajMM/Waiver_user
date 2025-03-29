@@ -80,8 +80,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
     final PlanRideController planRideController = Get.find();
     return Container(
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.sp),
-            border: Border.all(color: AppColors.grey155)),
+            borderRadius: BorderRadius.circular(10.sp), border: Border.all(color: AppColors.grey155)),
         child: Row(
           children: [
             Column(
@@ -106,7 +105,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     onChange: (location) {
                       _debouncer.run(
                         () {
-                          homeController.pickUpLocation?.longitude.value = 0.0;
+                          homeController.pickUpLocation = null;
                           planRideController.isDestinationSelected = false;
                           planRideController.getSuggestion(
                             location: location,
@@ -118,8 +117,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     controller: planRideController.controllerPickUp,
                     header: "",
                     border: OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                        borderRadius: BorderRadius.circular(10.sp)),
+                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
                   ),
                   Container(
                     color: AppColors.grey155,
@@ -130,8 +128,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     onChange: (location) {
                       _debouncer.run(
                         () {
-                          homeController.destinationLocation?.longitude.value =
-                              0.0;
+                          homeController.destinationLocation = null;
                           planRideController.isDestinationSelected = true;
                           planRideController.getSuggestion(location: location);
                         },
@@ -140,8 +137,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     controller: planRideController.controllerDestination,
                     header: "",
                     border: OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                        borderRadius: BorderRadius.circular(10.sp)),
+                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
                   )
                 ],
               ),
@@ -161,13 +157,10 @@ class PlacesList extends StatelessWidget {
               shrinkWrap: true,
               children: controller.placesList
                   .map((location) => GestureDetector(
-                        onTap: () =>
-                            controller.selectLocation(location: location),
+                        onTap: () => controller.selectLocation(location: location),
                         child: Container(
                             decoration: BoxDecoration(
-                                border: Border(
-                                    bottom:
-                                        BorderSide(color: AppColors.grey155))),
+                                border: Border(bottom: BorderSide(color: AppColors.grey155))),
                             padding: EdgeInsets.symmetric(vertical: 10.sp),
                             child: Text(location.description ?? "")),
                       ))

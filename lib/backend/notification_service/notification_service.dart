@@ -49,17 +49,13 @@ class NotificationService {
 
   static Future<void> onActionReceivedMethod(ReceivedAction action) async {}
 
-  static Future<void> onDismissActionReceivedMethod(
-      ReceivedNotification notification) async {}
+  static Future<void> onDismissActionReceivedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> onNotificationCreatedMethod(
-      ReceivedNotification notification) async {}
+  static Future<void> onNotificationCreatedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> onNotificationDisplayedMethod(
-      ReceivedNotification notification) async {}
+  static Future<void> onNotificationDisplayedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> showNotification(
-      {required RemoteMessage notification}) async {
+  static Future<void> showNotification({required RemoteMessage notification}) async {
     _showNotification(notification: notification);
 
     HomeController homeController = Get.find<HomeController>();
@@ -98,21 +94,22 @@ class NotificationService {
       print("notification Pid screen");
     } else if (data.rideStatus == "CAD") {
       homeController.passengerState.value = PassengerState.idle;
+      homeController.destinationLocation = null;
+
       Get.defaultDialog(
           middleText:
               "Your driver has decided to cancel or end trip, Please contact customer support if necessary");
     } else if (data.rideStatus == "COD") {
       homeController.passengerState.value = PassengerState.idle;
+      homeController.destinationLocation = null;
       // Get.defaultDialog(
       //     middleText:
       //     "Your driver has decided to cancel or end trip, Please contact customer support if necessary");
     }
   }
 
-  static Future<void> backgroundNotificationHandles(
-      {required RemoteMessage notification}) async {
-    final SendPort? sendPort =
-        IsolateNameServer.lookupPortByName('main_send_port');
+  static Future<void> backgroundNotificationHandles({required RemoteMessage notification}) async {
+    final SendPort? sendPort = IsolateNameServer.lookupPortByName('main_send_port');
     if (sendPort != null) {
       sendPort.send({
         'title': notification.data['title'] ?? '',
@@ -123,8 +120,7 @@ class NotificationService {
     }
   }
 
-  static Future<void> _showNotification(
-      {required RemoteMessage notification}) async {
+  static Future<void> _showNotification({required RemoteMessage notification}) async {
     await AwesomeNotifications().cancel(101);
     AwesomeNotifications().createNotification(
       content: NotificationContent(

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/assets/icons.dart';
+import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
@@ -38,78 +39,65 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                 topRight: Radius.circular(10.sp),
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min, // Prevents overflow
-              children: [
-                // Ride OTP Row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: GetX<HomeController>(
+              builder: (controller) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min, // Prevents overflow
                   children: [
-                    SizedBox(
-                      width: 190.sp,
-                      child: Text(
-                        "Your ride OTP is",
-                        textAlign: TextAlign.start,
-                        style: TextStyle(
-                            fontSize: 16.sp, fontWeight: FontWeight.w600),
-                      ),
-                    ),
+                    // Ride OTP Row
                     Row(
-                      children: homeController.otp
-                          .toString()
-                          .split("")
-                          .map((e) => Container(
-                                margin: EdgeInsets.symmetric(horizontal: 2.sp),
-                                alignment: Alignment.center,
-                                width: 20.sp,
-                                height: 25.sp,
-                                decoration: BoxDecoration(
-                                  color: AppColors.yellow230,
-                                  borderRadius: BorderRadius.circular(5.sp),
-                                  border: Border.all(
-                                      color: context.theme.indicatorColor
-                                          .withOpacity(.5)),
-                                ),
-                                child: Text(
-                                  e,
-                                  style: TextStyle(color: AppColors.black),
-                                ),
-                              ))
-                          .toList(),
-                    )
-                  ],
-                ),
-
-                SizedBox(height: 15.sp),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: "${homeController.driverName ?? " "}  ",
-                              style: TextStyle(fontSize: 20.sp),
-                            ),
-                            WidgetSpan(
-                                child: Icon(Icons.star,
-                                    color: AppColors.yellow230)),
-                            TextSpan(
-                              text: " ${homeController.rating ?? 0} ",
-                              style: TextStyle(
-                                  fontSize: 20.sp,
-                                  color: context.theme.indicatorColor),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        SizedBox(
+                          width: 190.sp,
+                          child: Text(
+                            "Your ride OTP is",
+                            textAlign: TextAlign.start,
+                            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        Row(
+                          children: controller.otp
+                              .toString()
+                              .split("")
+                              .map((e) => Container(
+                                    margin: EdgeInsets.symmetric(horizontal: 2.sp),
+                                    alignment: Alignment.center,
+                                    width: 20.sp,
+                                    height: 25.sp,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.yellow230,
+                                      borderRadius: BorderRadius.circular(5.sp),
+                                      border: Border.all(
+                                          color: context.theme.indicatorColor.withOpacity(.5)),
+                                    ),
+                                    child: Text(
+                                      e,
+                                      style: TextStyle(color: AppColors.black),
+                                    ),
+                                  ))
+                              .toList(),
+                        )
+                      ],
+                    ),
+
+                    SizedBox(height: 15.sp),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "${controller.driverName}  ",
+                          style: TextStyle(fontSize: 20.sp),
+                        ),
+                        Icon(Icons.star, color: AppColors.yellow230),
+                        Text(
+                          " ${controller.rating} ",
+                          style: TextStyle(fontSize: 20.sp, color: context.theme.indicatorColor),
+                        ),
+                        Spacer(),
                         GestureDetector(
-                          onTap: () => homeController.makePhoneCall(),
+                          onTap: () => controller.makePhoneCall(),
                           child: CircleWithIcon(
                             height: 40.sp,
                             padding: EdgeInsets.all(5.sp),
@@ -119,100 +107,91 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ],
-                ),
 
-                SizedBox(height: 10.sp),
-                Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text("${homeController.tripType}")),
+                    SizedBox(height: 10.sp),
+                    Align(alignment: Alignment.centerLeft, child: Text("${controller.tripType}")),
 
-                SizedBox(height: 20.sp),
+                    SizedBox(height: 20.sp),
 
-                // Location Box
-                Container(
-                  padding: EdgeInsets.all(10.sp),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10.sp),
-                    border: Border.all(
-                        color:
-                            context.theme.indicatorColor.withValues(alpha: .5)),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
+                    // Location Box
+                    Container(
+                      padding: EdgeInsets.all(10.sp),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10.sp),
+                        border: Border.all(color: context.theme.indicatorColor.withValues(alpha: .5)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          SvgPicture.asset(AppIcons.pinLocationIcon,
-                              height: 30.sp),
-                          SvgPicture.asset(AppIcons.mapLine),
-                          SvgPicture.asset(AppIcons.currentLocationIcon,
-                              height: 30.sp),
+                          Column(
+                            children: [
+                              SvgPicture.asset(AppIcons.pinLocationIcon, height: 30.sp),
+                              SvgPicture.asset(AppIcons.mapLine),
+                              SvgPicture.asset(AppIcons.currentLocationIcon, height: 30.sp),
+                            ],
+                          ),
+                          SizedBox(
+                            width: 270.sp,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Text(
+                                  controller.endLocation.value,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Container(
+                                  width: double.infinity,
+                                  margin: EdgeInsets.symmetric(vertical: 10.sp),
+                                  height: 1.sp,
+                                  color: context.theme.indicatorColor.withValues(alpha: .5),
+                                ),
+                                Text(
+                                  controller.startLocation.value,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
-                      SizedBox(
-                        width: 270.sp,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+
+                    SizedBox(height: 20.sp),
+
+                    // Bottom Buttons and Price
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        YellowButton(
+                          onTap: () => Get.toNamed(AppRoutes.getTripHelp()),
+                          text: "Help",
+                          width: 220.sp,
+                        ),
+                        Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             Text(
-                              homeController.endLocation ?? "",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Container(
-                              width: double.infinity,
-                              margin: EdgeInsets.symmetric(vertical: 10.sp),
-                              height: 1.sp,
-                              color: context.theme.indicatorColor
-                                  .withValues(alpha: .5),
+                              "Estimated price\n",
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: context.theme.indicatorColor.withValues(alpha: .5),
+                              ),
                             ),
                             Text(
-                              homeController.startLocation ?? "",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              "₹ ${controller.amount} ",
+                              style: TextStyle(fontSize: 18.sp),
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                SizedBox(height: 20.sp),
-
-                // Bottom Buttons and Price
-                Row(
-                  children: [
-                    YellowButton(
-                      onTap: () => Get.toNamed(AppRoutes.getTripHelp()),
-                      text: "Help",
-                      width: 220.sp,
-                    ),
-                    SizedBox(width: 20.sp),
-                    RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: "Estimated price\n",
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color:
-                                  context.theme.indicatorColor.withOpacity(.5),
-                            ),
-                          ),
-                          TextSpan(
-                            text: "₹ ${homeController.amount ?? ""} ",
-                            style: TextStyle(fontSize: 18.sp),
-                          ),
-                        ],
-                      ),
+                      ],
                     ),
                   ],
-                ),
-              ],
+                );
+              },
             ),
           ),
         ],

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -40,7 +41,7 @@ class HomeController extends GetxController implements GetxService {
     try {
       isLoading.value = true;
       currentLocation = AppConstants.locationData;
-      log("currect location $currentLocation");
+      log("current location $currentLocation");
       List<Future> apis = [
         latestActiveRide(),
         svgToBitmapDescriptor(AppIcons.mapMarker),
@@ -52,12 +53,12 @@ class HomeController extends GetxController implements GetxService {
 
       customIcon = results[1] as BitmapDescriptor;
       destinationPositionIcon = results[2] as BitmapDescriptor;
-      if (currentLocation == null)
-        currentLocation = results[3] as loc.LocationData;
+      if (currentLocation == null) currentLocation = results[3] as loc.LocationData;
       pickUpLocation = TripsLocations(
           latitude: Rx(currentLocation?.latitude),
           longitude: Rx(currentLocation?.longitude),
           name: "".obs);
+
       isLoading.value = false;
       loc.Location().onLocationChanged.listen((newLoc) {
         saveLocationData(newLoc);
@@ -70,8 +71,7 @@ class HomeController extends GetxController implements GetxService {
               CameraUpdate.newCameraPosition(
                 CameraPosition(
                   zoom: cameraZoom.value,
-                  target:
-                      LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
+                  target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
                 ),
               ),
             );
@@ -104,10 +104,8 @@ class HomeController extends GetxController implements GetxService {
   RxString paymentType = "".obs;
   Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
   List<PaymentMethodData> paymentOption = [
-    PaymentMethodData(
-        name: "Cash", image: "currency_rupee", subtext: "Pay with cash"),
-    PaymentMethodData(
-        name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
+    PaymentMethodData(name: "Cash", image: "currency_rupee", subtext: "Pay with cash"),
+    PaymentMethodData(name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
   ];
   RxDouble cameraZoom = 14.0.obs;
   RxBool recenterLoading = false.obs;
@@ -133,15 +131,13 @@ class HomeController extends GetxController implements GetxService {
 
   void getDriverPosition() {
     try {
-      Uri url = Uri.parse(
-          "${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
+      Uri url =
+          Uri.parse("${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
       WebSocketChannel channel = WebSocketChannel.connect(url);
       channel.stream.listen(
         (value) {
-          GetDriverPostionResponseModel response =
-              getDriverPostionResponseModelFromJson(value);
-          driverPostion.value =
-              LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
+          GetDriverPostionResponseModel response = getDriverPostionResponseModelFromJson(value);
+          driverPostion.value = LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
         },
         onError: (error, s) {
           log("WebSocket error: $error", error: error, stackTrace: s);
@@ -156,11 +152,10 @@ class HomeController extends GetxController implements GetxService {
   Future<void> checkoutCashPayment() async {
     try {
       passengerState.value == PassengerState.loading;
-      PaymentSuccessModel response = await ApiServices.cashPayment(
-          body: {"ride_id": box.read(BoxKeys.rideId)});
+      PaymentSuccessModel response =
+          await ApiServices.cashPayment(body: {"ride_id": box.read(BoxKeys.rideId)});
       if (response.status == 200) {
-        Get.defaultDialog(
-            middleText: "Please Confirm Your payment with the driver");
+        Get.defaultDialog(middleText: "Please Confirm Your payment with the driver");
       }
     } finally {
       passengerState.value == PassengerState.idle;
@@ -170,9 +165,8 @@ class HomeController extends GetxController implements GetxService {
   Future<void> changePaymentMethod() async {
     passengerState.value = PassengerState.loading;
     try {
-      PaymentChangeModel paymentSetResponse =
-          await ApiServices.changePaymentType(
-              body: {"ride_id": rideID, "payment_type": paymentType.value});
+      PaymentChangeModel paymentSetResponse = await ApiServices.changePaymentType(
+          body: {"ride_id": rideID, "payment_type": paymentType.value});
       if (paymentSetResponse.status == 200) {
         Get.back();
         paymentType.value = paymentSetResponse.data?.paymentType ?? "";
@@ -196,7 +190,7 @@ class HomeController extends GetxController implements GetxService {
   }
 
   void handlePaymentError(PaymentFailureResponse response) {
-    getRidePayment(rideID ?? "");
+    getRidePayment(rideID.value);
     print(response.message);
     Get.defaultDialog(middleText: "Payment Error ${response.message}");
   }
@@ -220,7 +214,7 @@ class HomeController extends GetxController implements GetxService {
       passengerState.value == PassengerState.idle;
       Get.until((route) => route.settings.name == AppRoutes.getHome());
     } else {
-      getRidePayment(rideID ?? "");
+      getRidePayment(rideID.value);
       Get.defaultDialog(middleText: "Payment Api Error ${response.message}");
     }
   }
@@ -243,8 +237,8 @@ class HomeController extends GetxController implements GetxService {
       // isLoading.value = true;
       loadMapStyle();
       await googleMapController!.animateCamera(
-        CameraUpdate.newLatLng(LatLng(pickUpLocation?.latitude.value ?? 0.0,
-            pickUpLocation?.longitude.value ?? 0.0)),
+        CameraUpdate.newLatLng(
+            LatLng(pickUpLocation?.latitude.value ?? 0.0, pickUpLocation?.longitude.value ?? 0.0)),
       );
     } catch (error) {
       isError.value = false;
@@ -262,50 +256,37 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  TripsLocations? pickUpLocation =
-      TripsLocations(name: "".obs, latitude: 0.0.obs, longitude: 0.0.obs);
-  TripsLocations? destinationLocation =
-      TripsLocations(name: "".obs, latitude: 0.0.obs, longitude: 0.0.obs);
+  TripsLocations? pickUpLocation = null;
+  TripsLocations? destinationLocation = null;
 
   Future<String?> getLocationDetails() async {
     if (passengerState.value == PassengerState.idle) {
       GoogleLocationResponse response = await ApiServices.getCurrentLocation(
-          pickUpLocation?.latitude.value ?? 0.0,
-          pickUpLocation?.longitude.value ?? 0.0);
+          pickUpLocation?.latitude.value ?? 0.0, pickUpLocation?.longitude.value ?? 0.0);
 
       String? neighborhood = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("neighborhood")))
+          ?.firstWhereOrNull((address) => ((address.types ?? []).contains("neighborhood")))
           ?.longName;
 
       String? political = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("political")))
+          ?.firstWhereOrNull((address) => ((address.types ?? []).contains("political")))
           ?.longName;
       String? sublocality = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("sublocality")))
+          ?.firstWhereOrNull((address) => ((address.types ?? []).contains("sublocality")))
           ?.longName;
       String? locality = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("locality")))
+          ?.firstWhereOrNull((address) => ((address.types ?? []).contains("locality")))
           ?.longName;
       String? postalCode = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("postal_code")))
+          ?.firstWhereOrNull((address) => ((address.types ?? []).contains("postal_code")))
           ?.longName;
       String? premise = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("premise")))
+          ?.firstWhereOrNull((address) => ((address.types ?? []).contains("premise")))
           ?.longName;
-      return ({
-        premise,
-        neighborhood,
-        political,
-        sublocality,
-        locality,
-        postalCode
-      }.toList().where((name) => name != null).join(","));
+      return ({premise, neighborhood, political, sublocality, locality, postalCode}
+          .toList()
+          .where((name) => name != null)
+          .join(","));
     } else {
       return "";
     }
@@ -327,10 +308,7 @@ class HomeController extends GetxController implements GetxService {
 
   Rx<TripType?> selectedTripTypes = Rx<TripType?>(null);
   List<TripType> tripTypes = <TripType>[
-    TripType(
-        text: "Chauffeur",
-        image: AppIcons.chauffeurIcon,
-        typeCode: DriverTypes.chauffeur),
+    TripType(text: "Chauffeur", image: AppIcons.chauffeurIcon, typeCode: DriverTypes.chauffeur),
     TripType(text: "Cab", image: AppIcons.cabIcon, typeCode: DriverTypes.driver)
   ];
 
@@ -338,20 +316,17 @@ class HomeController extends GetxController implements GetxService {
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {
     ByteData data = await rootBundle.load(path);
-    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
-        targetWidth: width);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: width);
     ui.FrameInfo fi = await codec.getNextFrame();
-    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
-        .buffer
-        .asUint8List();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
   }
 
   int otp = 000000;
 
   Future<void> getOtp({required String type, required String rideId}) async {
     try {
-      RideOtpModel response = await ApiServices.getRideOtp(
-          queryParameter: {"ride_id": rideId, "type": type});
+      RideOtpModel response =
+          await ApiServices.getRideOtp(queryParameter: {"ride_id": rideId, "type": type});
       if (response.status == 200) {
         otp = response.data?.otp ?? 0;
       }
@@ -360,53 +335,47 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  String? driverName;
-  String? tripType;
-  int? rating;
-  String? rideType;
-  String? driverMobile;
-  String? endLocation;
-  String? passenger;
-  String? profileImage;
-  String? startLocation;
-  String? amount;
-  String? rideID;
-  String? vehicle;
+  RxString driverName = ''.obs;
+  RxString tripType = ''.obs;
+  RxInt rating = 0.obs;
+  RxString rideType = ''.obs;
+  RxString driverMobile = ''.obs;
+  RxString endLocation = ''.obs;
+  RxString passenger = ''.obs;
+  RxString profileImage = ''.obs;
+  RxString startLocation = ''.obs;
+  RxString amount = ''.obs;
+  RxString rideID = ''.obs;
+  RxString vehicle = ''.obs;
 
   Rx<LatLng?> driverPostion = Rx<LatLng?>(null);
-  Rx<RideDetailsResponseModel?> rideDetails =
-      Rx<RideDetailsResponseModel?>(null);
+  Rx<RideDetailsResponseModel?> rideDetails = Rx<RideDetailsResponseModel?>(null);
 
   Future<void> getRideDetails({required String rideId}) async {
     RideDetailsResponseModel response =
         await ApiServices.getRideDetails(queryParameter: {"ride_id": rideId});
     if (response.status == 200) {
-      driverName = response.data?.driverName;
-      rating = response.data?.rating;
-      driverMobile = response.data?.phone;
+      driverName.value = response.data?.driverName ?? "";
+      rating.value = response.data?.rating ?? 0;
+      driverMobile.value = response.data?.phone ?? "";
       if (response.data?.location?.driverType == "CHR") {
-        tripType = "Chauffeur";
+        tripType.value = "Chauffeur";
       } else {
-        tripType = "Cab";
+        tripType.value = "Cab";
       }
-      rideID = response.data?.id;
-      amount = response.data?.amount;
-      passenger = response.data?.passenger;
-      profileImage = response.data?.profileImage;
-      vehicle = response.data?.vehicle ?? "";
+      rideID.value = response.data?.id ?? "";
+      amount.value = response.data?.amount ?? "N/A";
+      passenger.value = response.data?.passenger ?? "";
+      profileImage.value = response.data?.profileImage ?? "";
+      vehicle.value = response.data?.vehicle ?? "";
+
       box.write(BoxKeys.rideId, response.data?.id);
 
       selectedTripTypes.value = response.data?.rideType == DriverTypes.chauffeur
-          ? TripType(
-              text: "Chauffeur",
-              image: AppIcons.chauffeurIcon,
-              typeCode: DriverTypes.chauffeur)
-          : TripType(
-              text: "Cab",
-              image: AppIcons.cabIcon,
-              typeCode: DriverTypes.driver);
-      startLocation = response.data?.startLocation;
-      endLocation = response.data?.endLocation;
+          ? TripType(text: "Chauffeur", image: AppIcons.chauffeurIcon, typeCode: DriverTypes.chauffeur)
+          : TripType(text: "Cab", image: AppIcons.cabIcon, typeCode: DriverTypes.driver);
+      startLocation.value = response.data?.startLocation ?? '';
+      endLocation.value = response.data?.endLocation ?? '';
     }
     print("printing ride response==================");
     print(driverName);
@@ -448,8 +417,7 @@ class HomeController extends GetxController implements GetxService {
       RideDetailsResponseModel response = await ApiServices.latestActiveRide();
       log('status ${response.data?.rideStatus}');
 
-      if (response.data == null ||
-          (response.data?.rideStatus?.isEmpty ?? false)) {
+      if (response.data == null || (response.data?.rideStatus?.isEmpty ?? false)) {
         passengerState.value = PassengerState.idle;
         return;
       }
@@ -494,28 +462,23 @@ class HomeController extends GetxController implements GetxService {
         passengerState.value = PassengerState.idle;
       }
     } catch (error, stackTrace) {
-      log('latestActiveRide catch <<<<>>>>>> $error',
-          error: error, stackTrace: stackTrace);
+      log('latestActiveRide catch <<<<>>>>>> $error', error: error, stackTrace: stackTrace);
     }
   }
 
   void loadMapStyle() async {
     final isDarkMode = box.read(BoxKeys.darkMode) == "1";
     if (isDarkMode) {
-      googleMapController!.setMapStyle(
-          await rootBundle.loadString('assets/map_theme/dark_theme.json'));
+      googleMapController!.setMapStyle(await rootBundle.loadString('assets/map_theme/dark_theme.json'));
     } else {
-      googleMapController!.setMapStyle(
-          await rootBundle.loadString('assets/map_theme/light_theme.json'));
+      googleMapController!.setMapStyle(await rootBundle.loadString('assets/map_theme/light_theme.json'));
     }
   }
 
-  Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName,
-      {int size = 40}) async {
+  Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName, {int size = 40}) async {
     String svgString = await rootBundle.loadString(assetName);
 
-    final PictureInfo pictureInfo =
-        await vg.loadPicture(SvgStringLoader(svgString), null);
+    final PictureInfo pictureInfo = await vg.loadPicture(SvgStringLoader(svgString), null);
 
     final double scaleFactor = .9;
     final int scaledSize = (size * scaleFactor).toInt();
@@ -530,8 +493,7 @@ class HomeController extends GetxController implements GetxService {
     final ui.Picture picture = recorder.endRecording();
     final ui.Image image = await picture.toImage(scaledSize, scaledSize);
 
-    final ByteData? byteData =
-        await image.toByteData(format: ui.ImageByteFormat.png);
+    final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     if (byteData == null) throw Exception("Failed to convert SVG to ByteData");
 
     final Uint8List imageBytes = byteData.buffer.asUint8List();

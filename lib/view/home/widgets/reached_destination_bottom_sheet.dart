@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/assets/icons.dart';
+import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
@@ -51,6 +53,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
   }
 
   Widget _buildOtpSection(BuildContext context) {
+    HomeController controller = Get.find<HomeController>();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -59,7 +62,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
           style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
         ),
         Row(
-          children: homeController.otp
+          children: controller.otp
               .toString()
               .split("")
               .map((e) => Container(
@@ -69,8 +72,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                     height: 25.sp,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(5.sp),
-                      border: Border.all(
-                          color: context.theme.indicatorColor.withOpacity(.5)),
+                      border: Border.all(color: context.theme.indicatorColor.withValues(alpha: .5)),
                     ),
                     child: Text(e),
                   ))
@@ -81,36 +83,40 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
   }
 
   Widget _buildDriverInfo(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: "${homeController.driverName ?? " "}  ",
-                style: TextStyle(fontSize: 20.sp),
+    return GetX<HomeController>(
+      builder: (controller) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: "${controller.driverName}  ",
+                    style: TextStyle(fontSize: 20.sp),
+                  ),
+                  WidgetSpan(
+                    child: Icon(Icons.star, color: AppColors.yellow230),
+                  ),
+                  TextSpan(
+                    text: "  ${controller.rating} ",
+                    style: TextStyle(fontSize: 20.sp),
+                  ),
+                ],
               ),
-              WidgetSpan(
-                child: Icon(Icons.star, color: AppColors.yellow230),
+            ),
+            GestureDetector(
+              onTap: controller.makePhoneCall,
+              child: CircleWithIcon(
+                height: 40.sp,
+                padding: EdgeInsets.all(5.sp),
+                color: AppColors.yellow230,
+                child: Icon(Icons.phone, color: AppColors.black),
               ),
-              TextSpan(
-                text: "  ${homeController.rating ?? 0} ",
-                style: TextStyle(fontSize: 20.sp),
-              ),
-            ],
-          ),
-        ),
-        GestureDetector(
-          onTap: homeController.makePhoneCall,
-          child: CircleWithIcon(
-            height: 40.sp,
-            padding: EdgeInsets.all(5.sp),
-            color: AppColors.yellow230,
-            child: Icon(Icons.phone, color: AppColors.black),
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -119,7 +125,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
       padding: EdgeInsets.all(10.sp),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10.sp),
-        border: Border.all(color: context.theme.indicatorColor.withOpacity(.5)),
+        border: Border.all(color: context.theme.indicatorColor.withValues(alpha: .5)),
       ),
       child: Row(
         children: [
@@ -132,21 +138,25 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
           ),
           SizedBox(width: 10.sp),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  homeController.endLocation ?? "End Location",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Divider(color: context.theme.indicatorColor.withOpacity(.5)),
-                Text(
-                  homeController.startLocation ?? "Start Location",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+            child: GetX<HomeController>(
+              builder: (controller) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      controller.endLocation.value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Divider(color: context.theme.indicatorColor.withOpacity(.5)),
+                    Text(
+                      controller.startLocation.value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -155,33 +165,36 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
   }
 
   Widget _buildFooterSection(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        YellowButton(
-          onTap: () => Get.toNamed(AppRoutes.tripHelp),
-          text: "Help",
-          width: 220.sp,
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+    return GetX<HomeController>(
+      builder: (controller) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              "Estimated price",
-              style: TextStyle(
-                  fontSize: 12.sp,
-                  color: context.theme.indicatorColor.withOpacity(.5)),
+            YellowButton(
+              onTap: () => Get.toNamed(AppRoutes.tripHelp),
+              text: "Help",
+              width: 220.sp,
             ),
-            Text(
-              "₹ ${homeController.amount ?? "-"}",
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  "Estimated price",
+                  style: TextStyle(
+                      fontSize: 12.sp, color: context.theme.indicatorColor.withValues(alpha: .5)),
+                ),
+                Text(
+                  "₹ ${controller.amount}",
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }
