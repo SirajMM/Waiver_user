@@ -1,0 +1,2 @@
+/Users/rijassulaimannalakath/projects/waiver_user_app/android/app/.cxx/Debug/1p5a503s/x86/CMakeFiles/edit_cache.dir
+/Users/rijassulaimannalakath/projects/waiver_user_app/android/app/.cxx/Debug/1p5a503s/x86/CMakeFiles/rebuild_cache.dir

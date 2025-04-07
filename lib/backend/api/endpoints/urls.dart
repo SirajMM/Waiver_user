@@ -67,5 +67,6 @@ class AppUrls {
   static String cashPayment = "/api/v1/ride/cash-payment/";
   static String removeFavoriteDriver = "/api/v1/customer/remove-favourite-driver/";
   static String tripCancelReasons = "/api/v1/ride/user-ride-cancel-reasons/";
-  static String getReferralCode = "/api/v1/home/get-referral-code/";
+  static String getReferralCode = "/api/v1/home/referral/";
+  static String reviewRide = "/api/v2/user/review-ride/";
 }

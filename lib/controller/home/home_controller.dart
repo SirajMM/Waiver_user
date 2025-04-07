@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -95,11 +94,11 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  // @override
-  // void dispose() {
-  //   razorpay.clear();
-  //   super.dispose();
-  // }
+  @override
+  void dispose() {
+    razorpay.clear();
+    super.dispose();
+  }
 
   RxString paymentType = "".obs;
   Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
@@ -109,6 +108,7 @@ class HomeController extends GetxController implements GetxService {
   ];
   RxDouble cameraZoom = 14.0.obs;
   RxBool recenterLoading = false.obs;
+  RxBool reviewBtLoading = false.obs;
   void checkOut(amount) {
     var options = {
       'key': 'rzp_live_AGIJ73c4q0mVTI',
@@ -163,20 +163,22 @@ class HomeController extends GetxController implements GetxService {
   }
 
   Future<void> changePaymentMethod() async {
-    passengerState.value = PassengerState.loading;
     try {
+      passengerState.value = PassengerState.loading;
       PaymentChangeModel paymentSetResponse = await ApiServices.changePaymentType(
-          body: {"ride_id": rideID, "payment_type": paymentType.value});
+          body: {"ride_id": rideID.value, "payment_type": paymentType.value});
       if (paymentSetResponse.status == 200) {
         Get.back();
         paymentType.value = paymentSetResponse.data?.paymentType ?? "";
         print(paymentType.value);
         print(paymentSetResponse.data?.paymentType);
         Get.defaultDialog(middleText: "Your Payment Method Has been changed");
-        passengerState.value = PassengerState.makingPayment;
       }
-    } catch (e) {
+    } catch (e, s) {
+      log(e.toString(), error: e, stackTrace: s);
       AppConstants.showToast(message: 'Oops Something went wrong');
+    } finally {
+      passengerState.value = PassengerState.makingPayment;
     }
   }
 
@@ -519,6 +521,31 @@ class HomeController extends GetxController implements GetxService {
         },
       );
       cameraZoom.value = 14.0;
+    }
+  }
+
+  Future<void> postReview() async {
+    try {
+      reviewBtLoading.value = true;
+      final res = await ApiServices.postReview(body: {
+        "driver": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "ride": rideID.value,
+        "review": "string",
+        "rating": 3
+      });
+      if (res.statusCode == 200) {
+        Get.defaultDialog(middleText: "Review has been posted");
+        passengerState.value = PassengerState.idle;
+        Get.until((route) => route.settings.name == AppRoutes.getHome());
+      } else {
+        AppConstants.showToast(message: 'Failed to post review');
+        passengerState.value = PassengerState.idle;
+        Get.until((route) => route.settings.name == AppRoutes.getHome());
+      }
+    } catch (e) {
+      AppConstants.showToast(message: 'Oops Something went wrong');
+    } finally {
+      reviewBtLoading.value = false;
     }
   }
 

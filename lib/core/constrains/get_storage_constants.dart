@@ -62,4 +62,5 @@ enum PassengerState {
   goingToDestination,
   reachedDestination,
   makingPayment,
+  review
 }

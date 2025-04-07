@@ -131,8 +131,16 @@ class MyApp extends StatelessWidget {
 
 Future<void> requestPermissions() async {
   try {
-    if (await Permission.notification.isDenied) {
-      await Permission.notification.request();
+    if (Platform.isIOS) {
+      await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+    } else {
+      if (await Permission.notification.isDenied) {
+        await Permission.notification.request();
+      }
     }
 
     LocationPermission locationPermission = await Geolocator.checkPermission();

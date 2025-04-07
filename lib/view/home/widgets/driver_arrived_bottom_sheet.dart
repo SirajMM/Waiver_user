@@ -175,7 +175,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             Text(
-                              "Estimated price\n",
+                              "Estimated price",
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: context.theme.indicatorColor.withValues(alpha: .5),

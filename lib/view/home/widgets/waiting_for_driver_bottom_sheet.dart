@@ -135,10 +135,10 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                           ),
                           Column(
                             mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               Text(
-                                "Estimated price\n",
+                                "Estimated price",
                                 style: TextStyle(
                                     fontSize: 12.sp,
                                     color: context.theme.indicatorColor.withValues(alpha: .5)),

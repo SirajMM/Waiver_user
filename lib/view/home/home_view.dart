@@ -16,6 +16,7 @@ import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/helper/router.dart';
+import 'package:waiver_user/view/home/widgets/review_bottom_sheet.dart';
 import 'package:waiver_user/view/left_menu/left_menu_view.dart';
 
 import '../../backend/model/home/home_model.dart';
@@ -67,7 +68,7 @@ class HomeScreen extends StatelessWidget {
                   switch (controller.passengerState.value) {
                     case PassengerState.idle:
                       return SearchDestination();
-                    // return MakingPaymentBottomSheet();
+                    // return ReviewBottomSheet();
                     case PassengerState.waitingForDriver:
                       return WaitingForDriverBottomSheet();
                     case PassengerState.driverArrived:
@@ -78,6 +79,8 @@ class HomeScreen extends StatelessWidget {
                       return ReachedDestinationBottomSheet();
                     case PassengerState.makingPayment:
                       return MakingPaymentBottomSheet();
+                    case PassengerState.review:
+                      return ReviewBottomSheet();
                     case PassengerState.loading:
                       return LoadingBottomSheet();
                   }

@@ -86,25 +86,17 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
     return GetX<HomeController>(
       builder: (controller) {
         return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: "${controller.driverName}  ",
-                    style: TextStyle(fontSize: 20.sp),
-                  ),
-                  WidgetSpan(
-                    child: Icon(Icons.star, color: AppColors.yellow230),
-                  ),
-                  TextSpan(
-                    text: "  ${controller.rating} ",
-                    style: TextStyle(fontSize: 20.sp),
-                  ),
-                ],
-              ),
+            Text(
+              "${controller.driverName}  ",
+              style: TextStyle(fontSize: 20.sp),
             ),
+            Icon(Icons.star, color: AppColors.yellow230),
+            Text(
+              "  ${controller.rating} ",
+              style: TextStyle(fontSize: 20.sp),
+            ),
+            Spacer(),
             GestureDetector(
               onTap: controller.makePhoneCall,
               child: CircleWithIcon(

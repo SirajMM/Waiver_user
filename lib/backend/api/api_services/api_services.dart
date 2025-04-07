@@ -547,4 +547,12 @@ class ApiServices extends GetxService {
       throw Exception(response.body);
     }
   }
+
+  static Future<http.Response> postReview({required Map<String, dynamic> body}) async {
+    return await Interceptor().post(
+      Uri.https(AppUrls.base, AppUrls.reviewRide),
+      body: json.encode(body),
+      headers: {"Authorization": getToken(), 'Content-Type': 'application/json'},
+    );
+  }
 }

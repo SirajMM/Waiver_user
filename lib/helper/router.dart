@@ -185,7 +185,11 @@ class AppRoutes {
         name: AppRoutes.tripDetails,
         page: () => const TripDetailsScreen(),
         binding: TripDetailsControllerBinding()),
-    GetPage(name: AppRoutes.refer, page: () => const ReferScreen(), binding: ReferBinding()),
+    GetPage(
+      name: AppRoutes.refer,
+      page: () => const ReferScreen(),
+      binding: ReferBinding(),
+    ),
     GetPage(
         name: AppRoutes.notification,
         page: () => const NotificationScreen(),

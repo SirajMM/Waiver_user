@@ -180,7 +180,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              "₹ ${controller.amount ?? 'N/A'}",
+                              "₹ ${controller.amount}",
                               style: TextStyle(
                                 fontSize: 18.sp,
                               ),
