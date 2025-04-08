@@ -45,7 +45,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                   children: [
                     Center(
                       child: Text(
-                        "${controller.driverName ?? 'Driver'} is taking you to your destination",
+                        "${controller.driverName} is taking you to your destination",
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 16.sp,
@@ -60,28 +60,24 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Flexible(
-                          child: RichText(
-                            text: TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: "${controller.driverName ?? ' '} ",
-                                  style: TextStyle(
-                                    fontSize: 20.sp,
-                                  ),
+                          child: Row(
+                            children: [
+                              Text(
+                                "${controller.driverName} ",
+                                style: TextStyle(
+                                  fontSize: 20.sp,
                                 ),
-                                WidgetSpan(
-                                  child: Icon(
-                                    Icons.star,
-                                    color: AppColors.yellow230,
-                                    size: 18.sp,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: "  ${controller.rating} ",
-                                  style: TextStyle(fontSize: 20.sp),
-                                ),
-                              ],
-                            ),
+                              ),
+                              Icon(
+                                Icons.star,
+                                color: AppColors.yellow230,
+                                size: 18.sp,
+                              ),
+                              Text(
+                                "  ${controller.rating} ",
+                                style: TextStyle(fontSize: 20.sp),
+                              ),
+                            ],
                           ),
                         ),
                         Row(
@@ -104,7 +100,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                     ),
                     SizedBox(height: 5.sp),
                     Text(
-                      "(${controller.tripType})",
+                      "${controller.tripType}",
                       style: TextStyle(fontSize: 14.sp),
                     ),
                     SizedBox(height: 20.sp),
@@ -145,7 +141,9 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(fontSize: 14.sp),
                                 ),
-                                Divider(color: context.theme.indicatorColor.withOpacity(.5)),
+                                Divider(
+                                    color: context.theme.indicatorColor
+                                        .withOpacity(.5)),
                                 Text(
                                   controller.startLocation.value,
                                   maxLines: 1,
@@ -176,7 +174,8 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                               "Estimated price",
                               style: TextStyle(
                                 fontSize: 12.sp,
-                                color: context.theme.indicatorColor.withOpacity(.5),
+                                color: context.theme.indicatorColor
+                                    .withOpacity(.5),
                               ),
                             ),
                             Text(
