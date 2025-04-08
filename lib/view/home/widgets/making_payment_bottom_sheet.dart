@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
+import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/view/home/home_view.dart';
 
@@ -27,8 +28,9 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     blurRadius: 5,
                     spreadRadius: 5)
               ],
-              borderRadius:
-                  BorderRadius.only(topRight: Radius.circular(10.sp), topLeft: Radius.circular(10.sp))),
+              borderRadius: BorderRadius.only(
+                  topRight: Radius.circular(10.sp),
+                  topLeft: Radius.circular(10.sp))),
           width: Get.width,
           child: GetX<HomeController>(
             builder: (controller) {
@@ -45,7 +47,8 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                   ),
                   Text(
                     controller.driverName.value,
-                    style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w500),
+                    style:
+                        TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w500),
                   ),
                   SizedBox(
                     height: 5.sp,
@@ -55,7 +58,8 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w400,
-                        color: context.theme.indicatorColor.withValues(alpha: .5)),
+                        color:
+                            context.theme.indicatorColor.withValues(alpha: .5)),
                   ),
 
                   Container(
@@ -67,10 +71,12 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                   Container(
                     width: Get.width,
                     color: context.theme.cardColor,
-                    padding: EdgeInsets.symmetric(vertical: 15.sp, horizontal: 10),
+                    padding:
+                        EdgeInsets.symmetric(vertical: 15.sp, horizontal: 10),
                     child: Text(
                       "Invoice",
-                      style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w500, fontSize: 16.sp),
                     ),
                   ),
                   SizedBox(
@@ -102,19 +108,23 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     height: 1.sp,
                   ),
 
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(
-                      "Grand total",
-                      style: TextStyle(
-                          color: context.theme.indicatorColor.withValues(alpha: .5),
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      "₹ ${controller.total}",
-                      style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
-                    )
-                  ]),
+                  Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Grand total",
+                          style: TextStyle(
+                              color: context.theme.indicatorColor
+                                  .withValues(alpha: .5),
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          "₹ ${controller.total}",
+                          style: TextStyle(
+                              fontSize: 18.sp, fontWeight: FontWeight.w700),
+                        )
+                      ]),
                   SizedBox(
                     height: 15.sp,
                   ),
