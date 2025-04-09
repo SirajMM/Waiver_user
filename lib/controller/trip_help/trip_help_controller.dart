@@ -45,6 +45,7 @@ class TripHelpController extends GetxController implements GetxService {
         });
         if (response.status == 200) {
           box.remove(BoxKeys.rideId);
+          box.remove(BoxKeys.driverId);
           selectedValue.value = null;
           selectedId = null;
           homeController.passengerState.value == PassengerState.idle;

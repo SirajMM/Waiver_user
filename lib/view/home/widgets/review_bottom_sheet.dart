@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
+import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 
 import '../../../core/colors/app_colors.dart';
@@ -15,36 +16,34 @@ class ReviewBottomSheet extends StatefulWidget {
 }
 
 class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
-  late TextEditingController _reviewController;
-  double _rating = 0.0;
-
   @override
   void initState() {
     super.initState();
-    _reviewController = TextEditingController();
+    Get.find<HomeController>().reviewController = TextEditingController();
   }
 
   @override
   void dispose() {
-    _reviewController.dispose();
+    Get.find<HomeController>().reviewController.dispose();
     super.dispose();
   }
 
-  void _submitReview() {
-    if (_reviewController.text.isNotEmpty && _rating > 0) {
-      print('Review: ${_reviewController.text}, Rating: $_rating');
-      Navigator.pop(context); // Close bottom sheet
-    }
-  }
+  // void _submitReview() {
+  //   if (_reviewController.text.isNotEmpty && _rating > 0) {
+  //     print('Review: ${_reviewController.text}, Rating: $_rating');
+  //     Navigator.pop(context); // Close bottom sheet
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
+    final HomeController homeController = Get.find<HomeController>();
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Recenter(),
         Container(
-          padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
+          padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 20.sp),
           decoration: BoxDecoration(
             color: context.theme.primaryColor,
             boxShadow: [
@@ -61,6 +60,15 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              Align(
+                  alignment: Alignment.topRight,
+                  child: InkWell(
+                      onTap: () => {
+                            homeController.passengerState.value =
+                                PassengerState.idle,
+                            homeController.recenter()
+                          },
+                      child: Icon(Icons.clear))),
               Text(
                 "Post a Review",
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -79,9 +87,7 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
                   color: Colors.amber,
                 ),
                 onRatingUpdate: (rating) {
-                  setState(() {
-                    _rating = rating;
-                  });
+                  homeController.postRating.value = rating;
                 },
               ),
 
@@ -89,21 +95,24 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
 
               // Review TextField
               TextField(
-                controller: _reviewController,
+                controller: homeController.reviewController,
                 maxLines: 3,
                 decoration: InputDecoration(
                   hintText: "Write your review...",
                   border: OutlineInputBorder(),
                   focusedBorder: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: context.theme.dividerColor, width: 2), // Focused border color
+                    borderSide: BorderSide(
+                        color: context.theme.dividerColor,
+                        width: 2), // Focused border color
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey), // Default border color
+                    borderSide:
+                        BorderSide(color: Colors.grey), // Default border color
                   ),
                   focusedErrorBorder: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: AppColors.yellow230), // Error border color when focused
+                    borderSide: BorderSide(
+                        color: AppColors
+                            .yellow230), // Error border color when focused
                   ),
                 ),
               ),
@@ -116,9 +125,7 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
                   return YellowButton(
                     text: "Submit Review",
                     isLoading: controller.reviewBtLoading.value,
-                    onTap: () {
-                      controller.postReview();
-                    },
+                    onTap: controller.postReview,
                   );
                 },
               ),

@@ -10,6 +10,7 @@ class BoxKeys {
   static String baseUrl = "baseUrl";
   static String baseUrlImage = "baseUrlImage";
   static String rideId = "rideId";
+  static String driverId = "driverId";
   static String paymentMethod = "paymentMethod";
   static String paymentType = "paymentType";
   static String lastLocation = "lastLocation";

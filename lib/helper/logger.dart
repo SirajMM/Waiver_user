@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 
@@ -60,7 +62,14 @@ class Interceptor {
     _logger.i(
         'Response: ${response.statusCode} ${response.reasonPhrase} url : $url');
     _logger.d('Headers: ${response.headers}');
-    _logger.d('Body: ${response.body}');
+
+    try {
+      var jsonBody = jsonDecode(response.body);
+      var prettyBody = JsonEncoder.withIndent('  ').convert(jsonBody);
+      _logger.d('Body:\n$prettyBody');
+    } catch (e) {
+      _logger.d('Body:\n${response.body}');
+    }
   }
 
   void close() {

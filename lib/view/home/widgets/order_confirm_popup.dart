@@ -85,7 +85,7 @@ class _OrderConfirmBodyState extends State<OrderConfirmBody> {
             String minutes = (seconds ~/ 60).toString().padLeft(2, '0');
             String sec = (seconds % 60).toString().padLeft(2, '0');
             return Text(
-              "Ride will be canceled in: $minutes:$sec",
+              "This request will expire in : $minutes:$sec",
               style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,

@@ -29,6 +29,8 @@ import 'package:waiver_user/helper/logger.dart';
 import 'package:waiver_user/main.dart';
 import 'package:waiver_user/backend/model/subscrption/subscription_model.dart';
 
+import '../../model/refer/refer_model.dart';
+
 class ApiServices extends GetxService {
   final String appBaseUrl;
   ApiServices({required this.appBaseUrl});
@@ -39,8 +41,8 @@ class ApiServices extends GetxService {
 
   static Future<GetPredictionsResponseModel> getSuggestion(
       {required Map<String, dynamic> queryParameters}) async {
-    var response = await Interceptor()
-        .get(Uri.https(AppUrls.mapGoogleapisBase, AppUrls.googleMapAutocomplete, queryParameters));
+    var response = await Interceptor().get(Uri.https(AppUrls.mapGoogleapisBase,
+        AppUrls.googleMapAutocomplete, queryParameters));
 
     if (response.statusCode == 200) {
       return getPredictionsResponseModelFromJson(response.body);
@@ -49,9 +51,12 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<SendPhoneOtpResponseModel> sendPhoneOtp({required Map<String, String> body}) async {
-    http.Response response = await Interceptor().post(Uri.https(AppUrls.base, AppUrls.sendPhoneOtp),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body);
+  static Future<SendPhoneOtpResponseModel> sendPhoneOtp(
+      {required Map<String, String> body}) async {
+    http.Response response = await Interceptor().post(
+        Uri.https(AppUrls.base, AppUrls.sendPhoneOtp),
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: body);
 
     // if (response.statusCode == 200) {
     return sendPhoneOtpResponseModelFromJson(response.body);
@@ -60,9 +65,12 @@ class ApiServices extends GetxService {
     // }
   }
 
-  static Future<VerifyOtpResponseModel> phoneAuth({required Map<String, String> body}) async {
-    http.Response response = await Interceptor().post(Uri.https(AppUrls.base, AppUrls.phoneAuth),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body);
+  static Future<VerifyOtpResponseModel> phoneAuth(
+      {required Map<String, String> body}) async {
+    http.Response response = await Interceptor().post(
+        Uri.https(AppUrls.base, AppUrls.phoneAuth),
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: body);
 
     // if (response.statusCode == 200) {
     return verifyOtpResponseModelFromJson(response.body);
@@ -74,7 +82,10 @@ class ApiServices extends GetxService {
   static Future<GetNotificationsResponseModel> getNotifications() async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.notifications),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -87,7 +98,10 @@ class ApiServices extends GetxService {
   static Future<GetVehicles> getVehicles() async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.vehicles),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -97,9 +111,11 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<GoogleLocationResponse> getCurrentLocation(double latitude, double longitude) async {
+  static Future<GoogleLocationResponse> getCurrentLocation(
+      double latitude, double longitude) async {
     http.Response response = await Interceptor().get(
-      Uri.parse("${AppUrls.googleLocationUrl}$latitude,$longitude${AppUrls.googleApiKeyUrl}"),
+      Uri.parse(
+          "${AppUrls.googleLocationUrl}$latitude,$longitude${AppUrls.googleApiKeyUrl}"),
     );
 
     //
@@ -113,7 +129,10 @@ class ApiServices extends GetxService {
   static Future<GetHelpCategoriesResponseModel> getHelpCategories() async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.helpCategories),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -123,10 +142,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<FaqResponseModel> getFaqs({required Map<String, String> queryParameter}) async {
+  static Future<FaqResponseModel> getFaqs(
+      {required Map<String, String> queryParameter}) async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.faqs, queryParameter),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -144,7 +167,10 @@ class ApiServices extends GetxService {
         AppUrls.savePreference,
       ),
       body: body,
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -160,7 +186,10 @@ class ApiServices extends GetxService {
         AppUrls.base,
         AppUrls.savePreference,
       ),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -170,13 +199,17 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<LogoutResponseModel> logout({required Map<String, String> body}) async {
+  static Future<LogoutResponseModel> logout(
+      {required Map<String, String> body}) async {
     http.Response response = await Interceptor().post(
       Uri.https(
         AppUrls.base,
         AppUrls.logout,
       ),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -186,13 +219,17 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<LogoutResponseModel> deleteAccount({required Map<String, String> body}) async {
+  static Future<LogoutResponseModel> deleteAccount(
+      {required Map<String, String> body}) async {
     http.Response response = await Interceptor().post(
       Uri.https(
         AppUrls.base,
         AppUrls.deleteAccount,
       ),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -202,9 +239,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<SetupAccountResponseModel> registerAccount({required Map<String, String> body}) async {
-    http.Response response = await Interceptor().post(Uri.https(AppUrls.base, AppUrls.setupAccount),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+  static Future<SetupAccountResponseModel> registerAccount(
+      {required Map<String, String> body}) async {
+    http.Response response = await Interceptor().post(
+        Uri.https(AppUrls.base, AppUrls.setupAccount),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          "Authorization": getToken()
+        },
         body: body);
 
     if (response.statusCode == 200) {
@@ -214,9 +256,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<RideOptionsResponse> getRideOptions({required Map<String, dynamic> body}) async {
-    http.Response response = await Interceptor().post(Uri.https(AppUrls.base, AppUrls.getRideOptions),
-        headers: {'Content-Type': 'application/json', "Authorization": getToken()},
+  static Future<RideOptionsResponse> getRideOptions(
+      {required Map<String, dynamic> body}) async {
+    http.Response response = await Interceptor().post(
+        Uri.https(AppUrls.base, AppUrls.getRideOptions),
+        headers: {
+          'Content-Type': 'application/json',
+          "Authorization": getToken()
+        },
         body: json.encode(body));
 
     if (response.statusCode == 200) {
@@ -226,9 +273,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<BookRideResponse> bookRide({required Map<String, dynamic> body}) async {
-    http.Response response = await Interceptor().post(Uri.https(AppUrls.base, AppUrls.bookRide),
-        headers: {'Content-Type': 'application/json', "Authorization": getToken()},
+  static Future<BookRideResponse> bookRide(
+      {required Map<String, dynamic> body}) async {
+    http.Response response = await Interceptor().post(
+        Uri.https(AppUrls.base, AppUrls.bookRide),
+        headers: {
+          'Content-Type': 'application/json',
+          "Authorization": getToken()
+        },
         body: json.encode(body));
 
     if (response.statusCode == 200 || response.statusCode == 201) {
@@ -238,10 +290,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<GetRidesResponseModel> getRides({required Map<String, dynamic> queryParameter}) async {
+  static Future<GetRidesResponseModel> getRides(
+      {required Map<String, dynamic> queryParameter}) async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.rides, queryParameter),
-      headers: {'Content-Type': 'application/json', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/json',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -253,8 +309,12 @@ class ApiServices extends GetxService {
 
   static Future<AddFavoriteDriverResponseModel> addFavoriteDriver(
       {required Map<String, String> body}) async {
-    http.Response response = await Interceptor().post(Uri.https(AppUrls.base, AppUrls.addFavoriteDriver),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+    http.Response response = await Interceptor().post(
+        Uri.https(AppUrls.base, AppUrls.addFavoriteDriver),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          "Authorization": getToken()
+        },
         body: body);
 
     if (response.statusCode == 200) {
@@ -268,7 +328,10 @@ class ApiServices extends GetxService {
       {required Map<String, String> body}) async {
     http.Response response = await Interceptor().post(
         Uri.https(AppUrls.base, AppUrls.removeFavoriteDriver),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          "Authorization": getToken()
+        },
         body: body);
 
     if (response.statusCode == 200) {
@@ -284,7 +347,10 @@ class ApiServices extends GetxService {
         AppUrls.base,
         AppUrls.favoriteDrivers,
       ),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -300,7 +366,10 @@ class ApiServices extends GetxService {
         AppUrls.base,
         AppUrls.subscriptionTypes,
       ),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -314,7 +383,10 @@ class ApiServices extends GetxService {
       {required Map<String, String> queryParameter}) async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.rideDetails, queryParameter),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -327,7 +399,10 @@ class ApiServices extends GetxService {
   static Future<RideDetailsResponseModel> latestActiveRide() async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.latestActiveRide),
-      headers: {"Authorization": getToken(), 'Content-Type': 'application/json'},
+      headers: {
+        "Authorization": getToken(),
+        'Content-Type': 'application/json'
+      },
     );
 
     if (response.statusCode == 200) {
@@ -337,10 +412,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<RideOtpModel> getRideOtp({required Map<String, dynamic> queryParameter}) async {
+  static Future<RideOtpModel> getRideOtp(
+      {required Map<String, dynamic> queryParameter}) async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.getRideOtp, queryParameter),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -354,7 +433,10 @@ class ApiServices extends GetxService {
       {required Map<String, dynamic> queryParameter}) async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.getRidePayment, queryParameter),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -367,7 +449,10 @@ class ApiServices extends GetxService {
   static Future<GetVehicleTypeResponseModel> getVehicleTypes() async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.vehicleTypes),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -377,9 +462,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<AddvehicleResponseModel> addVehicle({required Map<String, dynamic> body}) async {
-    http.Response response = await Interceptor().post(Uri.https(AppUrls.base, AppUrls.addVehicle),
-        headers: {'Content-Type': 'application/json', "Authorization": getToken()},
+  static Future<AddvehicleResponseModel> addVehicle(
+      {required Map<String, dynamic> body}) async {
+    http.Response response = await Interceptor().post(
+        Uri.https(AppUrls.base, AppUrls.addVehicle),
+        headers: {
+          'Content-Type': 'application/json',
+          "Authorization": getToken()
+        },
         body: json.encode(body));
 
     if (response.statusCode == 200) {
@@ -392,7 +482,10 @@ class ApiServices extends GetxService {
   static Future<GetProfileResponseModel> getProfile() async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.profile),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -402,9 +495,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<EditProfileResponseModel> editProfile({required Map<String, String> body}) async {
-    http.Response response = await Interceptor().put(Uri.https(AppUrls.base, AppUrls.editProfile),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+  static Future<EditProfileResponseModel> editProfile(
+      {required Map<String, String> body}) async {
+    http.Response response = await Interceptor().put(
+        Uri.https(AppUrls.base, AppUrls.editProfile),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          "Authorization": getToken()
+        },
         body: body);
 
     if (response.statusCode == 200) {
@@ -417,7 +515,10 @@ class ApiServices extends GetxService {
   static Future<CouponResponseModel> getCoupon() async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.coupon),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -427,9 +528,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<RemoveVehicleResponseModel> removeVehicle({required Map<String, String> body}) async {
-    http.Response response = await Interceptor().post(Uri.https(AppUrls.base, AppUrls.removeVehicle),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+  static Future<RemoveVehicleResponseModel> removeVehicle(
+      {required Map<String, String> body}) async {
+    http.Response response = await Interceptor().post(
+        Uri.https(AppUrls.base, AppUrls.removeVehicle),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          "Authorization": getToken()
+        },
         body: body);
 
     if (response.statusCode == 200) {
@@ -442,7 +548,10 @@ class ApiServices extends GetxService {
   static Future<GetTransmissionTypeResponseModel> getTransmissionTypes() async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.transmissionTypes),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -455,7 +564,10 @@ class ApiServices extends GetxService {
   static Future<TripCancelResponseModel> getRideCancelReasons() async {
     http.Response response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.tripCancelReasons),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken()
+      },
     );
 
     if (response.statusCode == 200) {
@@ -465,18 +577,31 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<http.Response> getReferralCode() async {
-    return await Interceptor().get(
+  static Future<InviteFriendsResponse> getReferralCode() async {
+    final response = await http.get(
       Uri.https(AppUrls.base, AppUrls.getReferralCode),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        "Authorization": getToken(),
+      },
     );
+
+    if (response.statusCode == 200) {
+      return InviteFriendsResponse.fromJson(json.decode(response.body));
+    } else {
+      throw Exception("Failed to load referral code");
+    }
   }
 
-  static Future<CancelRideModel> cancelRide({required Map<String, dynamic> body}) async {
+  static Future<CancelRideModel> cancelRide(
+      {required Map<String, dynamic> body}) async {
     http.Response response = await Interceptor().put(
       Uri.https(AppUrls.base, AppUrls.cancelRide),
       body: json.encode(body),
-      headers: {"Authorization": getToken(), 'Content-Type': 'application/json'},
+      headers: {
+        "Authorization": getToken(),
+        'Content-Type': 'application/json'
+      },
     );
 
     if (response.statusCode == 200) {
@@ -486,11 +611,15 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<PaymentSuccessModel> paymentSuccess({required Map<String, dynamic> body}) async {
+  static Future<PaymentSuccessModel> paymentSuccess(
+      {required Map<String, dynamic> body}) async {
     http.Response response = await Interceptor().post(
       Uri.https(AppUrls.base, AppUrls.paymentSuccess),
       body: json.encode(body),
-      headers: {"Authorization": getToken(), 'Content-Type': 'application/json'},
+      headers: {
+        "Authorization": getToken(),
+        'Content-Type': 'application/json'
+      },
     );
 
     if (response.statusCode == 200) {
@@ -520,11 +649,15 @@ class ApiServices extends GetxService {
   //   }
   // }
 
-  static Future<PaymentSuccessModel> cashPayment({required Map<String, dynamic> body}) async {
+  static Future<PaymentSuccessModel> cashPayment(
+      {required Map<String, dynamic> body}) async {
     http.Response response = await Interceptor().post(
       Uri.https(AppUrls.base, AppUrls.cashPayment),
       body: json.encode(body),
-      headers: {"Authorization": getToken(), 'Content-Type': 'application/json'},
+      headers: {
+        "Authorization": getToken(),
+        'Content-Type': 'application/json'
+      },
     );
 
     if (response.statusCode == 200) {
@@ -534,11 +667,15 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<PaymentChangeModel> changePaymentType({required Map<String, dynamic> body}) async {
+  static Future<PaymentChangeModel> changePaymentType(
+      {required Map<String, dynamic> body}) async {
     http.Response response = await Interceptor().post(
       Uri.https(AppUrls.base, AppUrls.paymentTypePushNotification),
       body: json.encode(body),
-      headers: {"Authorization": getToken(), 'Content-Type': 'application/json'},
+      headers: {
+        "Authorization": getToken(),
+        'Content-Type': 'application/json'
+      },
     );
 
     if (response.statusCode == 200) {
@@ -548,11 +685,15 @@ class ApiServices extends GetxService {
     }
   }
 
-  static Future<http.Response> postReview({required Map<String, dynamic> body}) async {
+  static Future<http.Response> postReview(
+      {required Map<String, dynamic> body}) async {
     return await Interceptor().post(
       Uri.https(AppUrls.base, AppUrls.reviewRide),
       body: json.encode(body),
-      headers: {"Authorization": getToken(), 'Content-Type': 'application/json'},
+      headers: {
+        "Authorization": getToken(),
+        'Content-Type': 'application/json'
+      },
     );
   }
 }

@@ -213,6 +213,7 @@ class RideOptionsController extends GetxController implements GetxService {
           } else {
             BookRideResponse response = await ApiServices.bookRide(body: body);
             box.write(BoxKeys.rideId, response.data?.id);
+            box.write(BoxKeys.driverId, response.data?.driver);
             if (response.status == 200 || response.status == 201) {
               // PaymentSuccessModel paymentSetResponse =
               //     await ApiServices.setPaymentType(body: {
@@ -244,6 +245,7 @@ class RideOptionsController extends GetxController implements GetxService {
         } else {
           BookRideResponse response = await ApiServices.bookRide(body: body);
           box.write(BoxKeys.rideId, response.data?.id);
+          box.write(BoxKeys.driverId, response.data?.driver);
           if (response.status == 200) {
             // PaymentSuccessModel paymentSetResponse =
             //     await ApiServices.setPaymentType(body: {

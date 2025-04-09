@@ -63,11 +63,12 @@ class NotificationService {
     _showNotification(notification: notification);
 
     HomeController homeController = Get.find<HomeController>();
-    log("notification.data");
-    log(notification.data.toString());
+
+    log("notification data ${notification.data}");
+
     OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
     box.write(BoxKeys.paymentType, data.paymentType);
-    print(data.rideStatus);
+    log("ride status ${data.rideStatus}");
 
     if (data.rideStatus == "ACD") {
       Get.until((route) => route.settings.name == AppRoutes.home);
@@ -90,12 +91,10 @@ class NotificationService {
       await homeController.getOtp(type: "ADO", rideId: data.rideId ?? "");
       homeController.passengerState.value = PassengerState.reachedDestination;
     } else if (data.rideStatus == "PID") {
-      print("notification Pid");
       homeController.passengerState.value = PassengerState.loading;
       await homeController.getRideDetails(rideId: data.rideId ?? "");
       await homeController.getRidePayment(data.rideId ?? "");
       homeController.passengerState.value = PassengerState.makingPayment;
-      print("notification Pid screen");
     } else if (data.rideStatus == "CAD") {
       homeController.passengerState.value = PassengerState.idle;
       homeController.destinationLocation = null;
@@ -107,8 +106,9 @@ class NotificationService {
       homeController.passengerState.value = PassengerState.idle;
       homeController.driverPostion.value = null;
       homeController.destinationLocation = null;
-      homeController.recenter();
       // homeController.passengerState.value = PassengerState.review;
+    } else if (data.rideStatus == "RID") {
+      homeController.passengerState.value = PassengerState.review;
     }
   }
 

@@ -31,7 +31,8 @@ class HomeController extends GetxController implements GetxService {
   late Razorpay razorpay;
   RxInt remainingTime = 180.obs;
   Timer? timer;
-
+  RxDouble postRating = 0.0.obs;
+  late TextEditingController reviewController;
   @override
   void onInit() async {
     super.onInit();
@@ -403,6 +404,7 @@ class HomeController extends GetxController implements GetxService {
       vehicle.value = response.data?.vehicle ?? "";
 
       box.write(BoxKeys.rideId, response.data?.id);
+      box.write(BoxKeys.driverId, response.data?.driver);
 
       selectedTripTypes.value = response.data?.rideType == DriverTypes.chauffeur
           ? TripType(
@@ -570,17 +572,25 @@ class HomeController extends GetxController implements GetxService {
 
   Future<void> postReview() async {
     try {
+      if (reviewController.text.isEmpty && postRating != 0) {
+        AppConstants.showToast(
+            message: 'Select a rating and write your review');
+        return;
+      }
       reviewBtLoading.value = true;
+      String? driverId = box.read(BoxKeys.driverId) ?? "";
       final res = await ApiServices.postReview(body: {
-        "driver": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "driver": driverId,
         "ride": rideID.value,
-        "review": "string",
-        "rating": 3
+        "review": reviewController.text,
+        "rating": postRating.value
       });
       if (res.statusCode == 200) {
-        Get.defaultDialog(middleText: "Review has been posted");
+        AppConstants.showToast(
+            message: 'Review Posted Successfully.', isSuccess: true);
         passengerState.value = PassengerState.idle;
         Get.until((route) => route.settings.name == AppRoutes.getHome());
+        postRating.value = 0.0;
       } else {
         AppConstants.showToast(message: 'Failed to post review');
         passengerState.value = PassengerState.idle;
@@ -590,6 +600,7 @@ class HomeController extends GetxController implements GetxService {
       AppConstants.showToast(message: 'Oops Something went wrong');
     } finally {
       reviewBtLoading.value = false;
+      recenter();
     }
   }
 
