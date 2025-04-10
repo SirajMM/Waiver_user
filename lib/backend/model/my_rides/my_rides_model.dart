@@ -87,6 +87,7 @@ class Result {
   String? driverProfileImage;
   bool? isPaid;
   RxBool? isFavDriver;
+  String? rating;
   RxBool? isFaveIconLoading;
   dynamic paidTime;
   dynamic created;
@@ -123,6 +124,7 @@ class Result {
     this.driver,
     this.passenger,
     this.userVehicle,
+    this.rating,
   });
 
   factory Result.fromJson(Map<String, dynamic> json) => Result(
@@ -148,6 +150,7 @@ class Result {
         isFavDriver: RxBool(json["is_favourite_driver"]),
         isFaveIconLoading: RxBool(false),
         paidTime: json["paid_time"],
+        rating: json["rating"].toString(),
         created: json["created"],
         createdAt: json["created_at"] == null
             ? null
@@ -181,6 +184,7 @@ class Result {
         "is_favourite_driver": isFavDriver!.value,
         "paid_time": paidTime,
         "created": created,
+        "rating": rating,
         "created_at":
             "${createdAt!.year.toString().padLeft(4, '0')}-${createdAt!.month.toString().padLeft(2, '0')}-${createdAt!.day.toString().padLeft(2, '0')}",
         "updated_at":

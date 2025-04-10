@@ -64,11 +64,10 @@ class HomeScreen extends StatelessWidget {
             : Scaffold(
                 extendBodyBehindAppBar: true,
                 appBar: HomePageAppBar(),
-                bottomSheet: GetX<HomeController>(builder: (controller) {
+                bottomSheet: Obx(() {
                   switch (controller.passengerState.value) {
                     case PassengerState.idle:
                       return SearchDestination();
-                    // return ReviewBottomSheet();
                     case PassengerState.waitingForDriver:
                       return WaitingForDriverBottomSheet();
                     case PassengerState.driverArrived:

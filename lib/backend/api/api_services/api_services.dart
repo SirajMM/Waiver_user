@@ -47,7 +47,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return getPredictionsResponseModelFromJson(response.body);
     } else {
-      throw Exception('Failed to load data');
+      throw HttpException('Failed to load data');
     }
   }
 
@@ -61,7 +61,7 @@ class ApiServices extends GetxService {
     // if (response.statusCode == 200) {
     return sendPhoneOtpResponseModelFromJson(response.body);
     // } else {
-    //   throw Exception(response.body);
+    //   throw HttpException(response.body);
     // }
   }
 
@@ -91,7 +91,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return getNotificationsResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -107,7 +107,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return getVehiclesFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -122,7 +122,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return googleLocationResponseFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -138,7 +138,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return getHelpCategoriesResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -155,7 +155,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return faqResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -176,7 +176,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return updatePreferenceResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -195,7 +195,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return updatePreferenceResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -215,7 +215,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return logoutResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -235,7 +235,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return logoutResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -252,7 +252,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return setupAccountResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -286,7 +286,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200 || response.statusCode == 201) {
       return bookRideResponseFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -303,7 +303,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return getRidesResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -320,7 +320,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return addFavoriteDriverResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -337,7 +337,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return addFavoriteDriverResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -356,7 +356,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return getFavoriteDriversResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -375,7 +375,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return subscriptionTypesFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -392,7 +392,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return RideDetailsResponseModel.fromRawJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -408,7 +408,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return RideDetailsResponseModel.fromRawJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -425,7 +425,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return rideOtpModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -442,7 +442,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return ridePaymentresponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -458,7 +458,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return getVehicleTypeResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -475,7 +475,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return addvehicleResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -491,7 +491,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return getProfileResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -508,7 +508,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return editProfileResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -524,7 +524,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return couponResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -541,7 +541,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return removeVehicleResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -557,7 +557,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return getTransmissionTypeResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -573,7 +573,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return tripCancelResponseModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -589,7 +589,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return InviteFriendsResponse.fromJson(json.decode(response.body));
     } else {
-      throw Exception("Failed to load referral code");
+      throw HttpException("Failed to load referral code");
     }
   }
 
@@ -607,7 +607,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return cancelRideFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -625,7 +625,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return paymentSuccessModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -645,7 +645,7 @@ class ApiServices extends GetxService {
   //   if (response.statusCode == 200) {
   //     return paymentSuccessModelFromJson(response.body);
   //   } else {
-  //     throw Exception(response.body);
+  //     throw HttpException(response.body);
   //   }
   // }
 
@@ -663,7 +663,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return paymentSuccessModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 
@@ -681,7 +681,7 @@ class ApiServices extends GetxService {
     if (response.statusCode == 200) {
       return paymentChangeModelFromJson(response.body);
     } else {
-      throw Exception(response.body);
+      throw HttpException(response.body);
     }
   }
 

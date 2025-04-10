@@ -48,7 +48,7 @@ class TripHelpController extends GetxController implements GetxService {
           box.remove(BoxKeys.driverId);
           selectedValue.value = null;
           selectedId = null;
-          homeController.passengerState.value == PassengerState.idle;
+          homeController.passengerState.value = PassengerState.idle;
           homeController.cancelTimer();
           homeController.destinationLocation = null;
           Get.until((route) => route.settings.name == AppRoutes.getHome());

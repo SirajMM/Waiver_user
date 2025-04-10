@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -370,7 +371,7 @@ class HomeController extends GetxController implements GetxService {
 
   RxString driverName = ''.obs;
   RxString tripType = ''.obs;
-  RxInt rating = 0.obs;
+  RxString rating = '0'.obs;
   RxString rideType = ''.obs;
   RxString driverMobile = ''.obs;
   RxString endLocation = ''.obs;
@@ -386,46 +387,52 @@ class HomeController extends GetxController implements GetxService {
       Rx<RideDetailsResponseModel?>(null);
 
   Future<void> getRideDetails({required String rideId}) async {
-    RideDetailsResponseModel response =
-        await ApiServices.getRideDetails(queryParameter: {"ride_id": rideId});
-    if (response.status == 200) {
-      driverName.value = response.data?.driverName ?? "";
-      rating.value = response.data?.rating ?? 0;
-      driverMobile.value = response.data?.phone ?? "";
-      if (response.data?.location?.driverType == "CHR") {
-        tripType.value = "Chauffeur";
-      } else {
-        tripType.value = "Cab";
+    try {
+      RideDetailsResponseModel response =
+          await ApiServices.getRideDetails(queryParameter: {"ride_id": rideId});
+      if (response.status == 200) {
+        driverName.value = response.data?.driverName ?? "";
+        rating.value = response.data?.rating ?? '0';
+        driverMobile.value = response.data?.phone ?? "";
+        if (response.data?.location?.driverType == "CHR") {
+          tripType.value = "Chauffeur";
+        } else {
+          tripType.value = "Cab";
+        }
+        rideID.value = response.data?.id ?? "";
+        amount.value = response.data?.amount ?? "N/A";
+        passenger.value = response.data?.passenger ?? "";
+        profileImage.value = response.data?.profileImage ?? "";
+        vehicle.value = response.data?.vehicle ?? "";
+
+        box.write(BoxKeys.rideId, response.data?.id);
+        box.write(BoxKeys.driverId, response.data?.driver);
+
+        selectedTripTypes.value =
+            response.data?.rideType == DriverTypes.chauffeur
+                ? TripType(
+                    text: "Chauffeur",
+                    image: AppIcons.chauffeurIcon,
+                    typeCode: DriverTypes.chauffeur)
+                : TripType(
+                    text: "Cab",
+                    image: AppIcons.cabIcon,
+                    typeCode: DriverTypes.driver);
+        startLocation.value = response.data?.startLocation ?? '';
+        endLocation.value = response.data?.endLocation ?? '';
       }
-      rideID.value = response.data?.id ?? "";
-      amount.value = response.data?.amount ?? "N/A";
-      passenger.value = response.data?.passenger ?? "";
-      profileImage.value = response.data?.profileImage ?? "";
-      vehicle.value = response.data?.vehicle ?? "";
-
-      box.write(BoxKeys.rideId, response.data?.id);
-      box.write(BoxKeys.driverId, response.data?.driver);
-
-      selectedTripTypes.value = response.data?.rideType == DriverTypes.chauffeur
-          ? TripType(
-              text: "Chauffeur",
-              image: AppIcons.chauffeurIcon,
-              typeCode: DriverTypes.chauffeur)
-          : TripType(
-              text: "Cab",
-              image: AppIcons.cabIcon,
-              typeCode: DriverTypes.driver);
-      startLocation.value = response.data?.startLocation ?? '';
-      endLocation.value = response.data?.endLocation ?? '';
+      print("printing ride response==================");
+      print(driverName);
+      print(rating);
+      print(rideID);
+      print(amount);
+      print(passenger);
+      print(profileImage);
+      print(vehicle);
+    } catch (e, s) {
+      passengerState.value = PassengerState.idle;
+      AppConstants.handleError(e, s: s);
     }
-    print("printing ride response==================");
-    print(driverName);
-    print(rating);
-    print(rideID);
-    print(amount);
-    print(passenger);
-    print(profileImage);
-    print(vehicle);
   }
 
   String? total;

@@ -153,7 +153,7 @@ class MyRideWidget extends StatelessWidget {
                               color: AppColors.yellow,
                             ),
                             Text(
-                              (0.0).toString(),
+                              item.rating ?? "0.0",
                               style: TextStyle(
                                   fontSize: 14.sp, fontWeight: FontWeight.w500),
                             ),

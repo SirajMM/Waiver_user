@@ -47,7 +47,7 @@ class GetFavoriteDriversResponseModel {
 class FavoriteDriverData {
   String? id;
   dynamic driverName;
-  int? rating;
+  String? rating;
   bool? isOnline;
   DateTime? createdAt;
   DateTime? updatedAt;
@@ -73,7 +73,7 @@ class FavoriteDriverData {
       FavoriteDriverData(
         id: json["id"],
         driverName: json["driver_name"],
-        rating: json["rating"],
+        rating: json["rating"].toString(),
         isOnline: json["is_online"],
         createdAt: json["created_at"] == null
             ? null
@@ -90,7 +90,7 @@ class FavoriteDriverData {
   Map<String, dynamic> toJson() => {
         "id": id,
         "driver_name": driverName,
-        "rating": rating,
+        "rating": double.tryParse(rating ?? '') ?? 0.0,
         "is_online": isOnline,
         "created_at":
             "${createdAt!.year.toString().padLeft(4, '0')}-${createdAt!.month.toString().padLeft(2, '0')}-${createdAt!.day.toString().padLeft(2, '0')}",

@@ -1,5 +1,10 @@
+import 'dart:async';
+import 'dart:developer';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart';
 import 'package:intl/intl.dart';
 import 'package:location/location.dart';
 import 'package:toastification/toastification.dart';
@@ -43,6 +48,39 @@ class AppConstants {
       alignment: Alignment.bottomCenter,
       animationDuration: Duration(milliseconds: 500),
     );
+  }
+
+  static void handleError(Object e, {StackTrace? s}) {
+    log('Error: $e', error: e, stackTrace: s);
+    String errorMessage;
+    if (e is SocketException) {
+      errorMessage = 'Network error: ${e.message}';
+    } else if (e is HttpException) {
+      errorMessage = e.message;
+    } else if (e is TimeoutException) {
+      errorMessage = 'Request timed out. Please try again.';
+    } else if (e is ClientException) {
+      errorMessage = 'Connection failed: ${e.message}';
+    } else if (e is FormatException) {
+      errorMessage = e.message;
+    } else if (e is Exception) {
+      String fullError = e.toString();
+      errorMessage = fullError.startsWith('Exception: ')
+          ? fullError.substring('Exception: '.length)
+          : fullError;
+    } else if (e is Error) {
+      errorMessage = e.toString();
+    } else {
+      errorMessage = e.toString();
+    }
+
+    if (errorMessage.isEmpty ||
+        errorMessage == 'Exception' ||
+        errorMessage == e.runtimeType.toString()) {
+      errorMessage = 'An unexpected error occurred. Please try again.';
+    }
+
+    AppConstants.showToast(message: errorMessage);
   }
 }
 
