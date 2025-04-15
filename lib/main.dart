@@ -56,13 +56,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
-  await requestPermissions();
 
   await Firebase.initializeApp(
     name: "client",
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
+  await requestPermissions();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   startReceivePort();
@@ -151,10 +150,10 @@ Future<void> requestPermissions() async {
       await Geolocator.requestPermission();
     }
 
-    String? fcmToken = await FirebaseMessaging.instance.getToken();
-    print("FCM Token after permissions: $fcmToken");
+    // String? fcmToken = await FirebaseMessaging.instance.getToken();
+    // print("FCM Token after permissions: $fcmToken");
   } catch (e) {
-    print("Error requesting permissions: $e");
+    log("Error requesting permissions: $e");
   }
 }
 

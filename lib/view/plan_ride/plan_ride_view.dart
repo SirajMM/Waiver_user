@@ -102,6 +102,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   AppTextFormField(
+                    focusNode: planRideController.pickupLocFocusNode,
                     onChange: (location) {
                       _debouncer.run(
                         () {
@@ -125,6 +126,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     height: 1.sp,
                   ),
                   AppTextFormField(
+                    focusNode: planRideController.dropLocFocusNode,
                     onChange: (location) {
                       _debouncer.run(
                         () {

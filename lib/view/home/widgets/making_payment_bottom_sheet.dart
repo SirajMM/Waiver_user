@@ -28,9 +28,8 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     blurRadius: 5,
                     spreadRadius: 5)
               ],
-              borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(10.sp),
-                  topLeft: Radius.circular(10.sp))),
+              borderRadius:
+                  BorderRadius.only(topRight: Radius.circular(10.sp), topLeft: Radius.circular(10.sp))),
           width: Get.width,
           child: GetX<HomeController>(
             builder: (controller) {
@@ -41,14 +40,12 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                   SizedBox(
                     height: 10.sp,
                   ),
-
                   SizedBox(
                     height: 12.sp,
                   ),
                   Text(
                     controller.driverName.value,
-                    style:
-                        TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w500),
                   ),
                   SizedBox(
                     height: 5.sp,
@@ -58,31 +55,25 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w400,
-                        color:
-                            context.theme.indicatorColor.withValues(alpha: .5)),
+                        color: context.theme.indicatorColor.withValues(alpha: .5)),
                   ),
-
                   Container(
                     margin: EdgeInsets.symmetric(vertical: 16.sp),
                     color: AppColors.grey229,
                     height: 1.sp,
                   ),
-
                   Container(
                     width: Get.width,
                     color: context.theme.cardColor,
-                    padding:
-                        EdgeInsets.symmetric(vertical: 15.sp, horizontal: 10),
+                    padding: EdgeInsets.symmetric(vertical: 15.sp, horizontal: 10),
                     child: Text(
                       "Invoice",
-                      style: TextStyle(
-                          fontWeight: FontWeight.w500, fontSize: 16.sp),
+                      style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
                     ),
                   ),
                   SizedBox(
                     height: 16.sp,
                   ),
-
                   InvoiceListingItem(
                     text: "Trip Fare",
                     amount: controller.fare,
@@ -101,30 +92,24 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     text: "Tax",
                     amount: controller.tax,
                   ),
-
                   Container(
                     margin: EdgeInsets.symmetric(vertical: 10.sp),
                     color: AppColors.grey229,
                     height: 1.sp,
                   ),
-
-                  Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          "Grand total",
-                          style: TextStyle(
-                              color: context.theme.indicatorColor
-                                  .withValues(alpha: .5),
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          "₹ ${controller.total}",
-                          style: TextStyle(
-                              fontSize: 18.sp, fontWeight: FontWeight.w700),
-                        )
-                      ]),
+                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Text(
+                      "Grand total",
+                      style: TextStyle(
+                          color: context.theme.indicatorColor.withValues(alpha: .5),
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      "₹ ${controller.total}",
+                      style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w700),
+                    )
+                  ]),
                   SizedBox(
                     height: 15.sp,
                   ),
@@ -138,24 +123,6 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                   SizedBox(
                     height: 15.sp,
                   ),
-                  // Padding(
-                  //   padding: EdgeInsets.symmetric(horizontal: 24.sp),
-                  //   child: Row(
-                  //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //     children: [
-                  //       Text(
-                  //         "Your Payment",
-                  //         style: TextStyle(fontSize: 14.sp),
-                  //       ),
-                  //       Text(
-                  //         "₹" +
-                  //             RideStartController.to.paymentData.value.total.toString(),
-                  //         style: TextStyle(fontSize: 14.sp),
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
-
                   GreenButton(
                     text: "Pay Now",
                     onTap: () {

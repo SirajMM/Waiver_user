@@ -25,14 +25,14 @@ class CouponsScreen extends StatelessWidget {
                 : controller.isError.value
                     ? ErrorPage()
                     : controller.couponData.isNotEmpty
-                        ? ListView(
-                            children: controller.couponData
-                                .map((element) => CouponWidget(item: element))
-                                .toList(),
+                        ? ListView.separated(
+                            padding: EdgeInsets.symmetric(horizontal: 10),
+                            itemCount: controller.couponData.length,
+                            itemBuilder: (context, index) =>
+                                CouponWidget(item: controller.couponData[index]),
+                            separatorBuilder: (context, index) => SizedBox(height: 10.h),
                           )
-                        : EmptyPage(
-                            text: "No coupons found",
-                          );
+                        : EmptyPage(text: "No coupons found");
           },
         ));
   }
@@ -46,21 +46,18 @@ class CouponWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 67.sp,
+      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 10.sp),
       decoration: BoxDecoration(
         color: context.theme.cardColor,
         borderRadius: BorderRadius.circular(15),
       ),
       width: Get.width,
-      margin: EdgeInsets.all(24.sp),
-      padding: EdgeInsets.symmetric(horizontal: 16.sp),
       child: Row(
         children: [
           Container(
             height: 40.sp,
             width: 40.sp,
-            decoration:
-                BoxDecoration(shape: BoxShape.circle, color: AppColors.violet2),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.violet2),
             child: Center(
               child: Image.asset(
                 height: 20.sp,

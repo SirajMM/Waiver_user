@@ -14,12 +14,23 @@ import '../../backend/model/home/home_model.dart';
 class PlanRideController extends GetxController {
   PlanRideParser parser;
   PlanRideController({required this.parser});
-  final HomeController homeController = Get.find();
+  final HomeController homeController = Get.find<HomeController>();
+  late FocusNode pickupLocFocusNode;
+  late FocusNode dropLocFocusNode;
   @override
   void onInit() {
     super.onInit();
+    pickupLocFocusNode = FocusNode();
+    dropLocFocusNode = FocusNode();
     controllerPickUp.text = homeController.pickUpLocation?.name.value ?? "";
     homeController.destinationLocation = null;
+  }
+
+  @override
+  void dispose() {
+    pickupLocFocusNode.dispose();
+    dropLocFocusNode.dispose();
+    super.dispose();
   }
 
   TextEditingController controllerPickUp = TextEditingController();
@@ -32,6 +43,7 @@ class PlanRideController extends GetxController {
     try {
       var selectedLocation = await locationFromAddress(location.description ?? "");
       if (isDestinationSelected) {
+        dropLocFocusNode.unfocus();
         // homeController.destinationLocation?.name.value = location.description ?? "";
         // homeController.destinationLocation?.latitude.value = selectedLocation.first.latitude;
         // homeController.destinationLocation?.longitude.value = selectedLocation.first.longitude;
@@ -42,6 +54,8 @@ class PlanRideController extends GetxController {
           name: RxString(location.description ?? ''),
         );
       } else {
+        pickupLocFocusNode.unfocus();
+
         controllerPickUp.text = location.description ?? "";
         // homeController.pickUpLocation?.name.value = location.description ?? "";
         // homeController.pickUpLocation?.latitude.value = selectedLocation.first.latitude;
@@ -73,6 +87,7 @@ class PlanRideController extends GetxController {
 
   Future<void> getSuggestion({required String location, bool isKeralaOnly = false}) async {
     try {
+      if (location.isEmpty) return;
       isSuggestionLoading.value = true;
       Map<String, String> queryParams = {
         "input": location,

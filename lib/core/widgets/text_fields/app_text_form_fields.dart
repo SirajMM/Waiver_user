@@ -15,6 +15,7 @@ class AppTextFormField extends StatelessWidget {
   final Widget? suffixIcon;
   final Widget? prefixIcon;
   final InputBorder? border;
+  final FocusNode? focusNode;
   final void Function()? onTap;
   String? errorText;
   final String? Function(String?)? validator;
@@ -40,6 +41,7 @@ class AppTextFormField extends StatelessWidget {
       this.border,
       required this.header,
       this.textInputType,
+      this.focusNode,
       this.inputFormatters});
 
   @override
@@ -53,9 +55,7 @@ class AppTextFormField extends StatelessWidget {
                   Text(
                     header.tr,
                     style: TextStyle(
-                        fontSize: 15.sp,
-                        color: themeColors["Black"],
-                        fontWeight: FontWeight.w600),
+                        fontSize: 15.sp, color: themeColors["Black"], fontWeight: FontWeight.w600),
                   ),
                   SizedBox(
                     height: 7.sp,
@@ -65,11 +65,11 @@ class AppTextFormField extends StatelessWidget {
             : const SizedBox(),
         TextFormField(
           onTap: onTap,
+          focusNode: focusNode,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           controller: controller,
           style: TextStyle(
-              fontSize: 16.sp,
-              color: (readOnly ?? false) ? AppColors.black : AppColors.grey93),
+              fontSize: 16.sp, color: (readOnly ?? false) ? AppColors.black : AppColors.grey93),
           readOnly: readOnly ?? false,
           validator: validator,
           onChanged: onChange,
@@ -107,12 +107,8 @@ class AppTextFormField extends StatelessWidget {
                   ),
             counterText: "",
             hintText: placeHolder,
-            hintStyle: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w400,
-                color: AppColors.grey122),
-            contentPadding:
-                EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
+            hintStyle: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w400, color: AppColors.grey122),
+            contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
             alignLabelWithHint: true,
             errorText: (errorText ?? "").isEmpty ? null : errorText,
             filled: true,
@@ -122,31 +118,23 @@ class AppTextFormField extends StatelessWidget {
             border: border ??
                 OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
             enabledBorder: border ??
                 OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
             focusedBorder: border ??
                 OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
             disabledBorder: border ??
                 OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
           ),
         )
       ],
@@ -213,8 +201,7 @@ class AppDropDownFormField<T> extends StatelessWidget {
                 style: TextStyle(fontSize: 16.sp, color: AppColors.grey93),
                 decoration: InputDecoration(
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
-                        horizontal: 15.sp, vertical: 13.sp),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
                     floatingLabelAlignment: FloatingLabelAlignment.start,
                     floatingLabelBehavior: FloatingLabelBehavior.auto,
                     filled: true,
@@ -224,27 +211,19 @@ class AppDropDownFormField<T> extends StatelessWidget {
                         : context.theme.primaryColor,
                     border: OutlineInputBorder(
                         borderSide: BorderSide(
-                            color: (readOnly ?? false)
-                                ? AppColors.grey249
-                                : AppColors.grey155),
+                            color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155),
                         borderRadius: BorderRadius.circular(8.sp)),
                     focusedBorder: OutlineInputBorder(
                         borderSide: BorderSide(
-                            color: (readOnly ?? false)
-                                ? AppColors.grey249
-                                : AppColors.grey155),
+                            color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155),
                         borderRadius: BorderRadius.circular(8.sp)),
                     focusedErrorBorder: OutlineInputBorder(
                         borderSide: BorderSide(
-                            color: (readOnly ?? false)
-                                ? AppColors.grey249
-                                : AppColors.grey155),
+                            color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155),
                         borderRadius: BorderRadius.circular(8.sp)),
                     enabledBorder: OutlineInputBorder(
                         borderSide: BorderSide(
-                            color: (readOnly ?? false)
-                                ? AppColors.grey249
-                                : AppColors.grey155),
+                            color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155),
                         borderRadius: BorderRadius.circular(8.sp))),
                 isDense: true,
                 iconEnabledColor: AppColors.grey122,
@@ -254,8 +233,7 @@ class AppDropDownFormField<T> extends StatelessWidget {
                           value: e,
                           child: Text(
                             label(e) ?? "",
-                            style: TextStyle(
-                                fontSize: 16.sp, color: AppColors.grey93),
+                            style: TextStyle(fontSize: 16.sp, color: AppColors.grey93),
                           ),
                         ))
                     .toList(),
@@ -268,9 +246,7 @@ class AppDropDownFormField<T> extends StatelessWidget {
   }
 }
 
-Map<String, Color> themeColors = {
-  "Black": Get.testMode ? AppColors.black : AppColors.white
-};
+Map<String, Color> themeColors = {"Black": Get.testMode ? AppColors.black : AppColors.white};
 
 fu() {}
 
