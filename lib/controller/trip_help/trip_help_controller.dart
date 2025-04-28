@@ -25,8 +25,7 @@ class TripHelpController extends GetxController implements GetxService {
 
   getTripCancelReasons() async {
     try {
-      TripCancelResponseModel response =
-          await ApiServices.getRideCancelReasons();
+      TripCancelResponseModel response = await ApiServices.getRideCancelReasons();
       tripCancelData.value = response.data ?? [];
     } catch (e) {
       AppConstants.showToast(message: 'Something went wrong');
@@ -51,6 +50,7 @@ class TripHelpController extends GetxController implements GetxService {
           homeController.passengerState.value = PassengerState.idle;
           homeController.cancelTimer();
           homeController.destinationLocation = null;
+          homeController.driverPostion.value = null;
           Get.until((route) => route.settings.name == AppRoutes.getHome());
           if (Get.isBottomSheetOpen ?? false) {
             Get.back();

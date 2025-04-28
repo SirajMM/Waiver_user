@@ -8,6 +8,8 @@ import 'package:waiver_user/core/widgets/text_fields/app_text_form_fields.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/view/home/home_view.dart';
 
+import '../../../controller/home/home_controller.dart';
+
 class SearchDestination extends StatelessWidget {
   const SearchDestination({super.key});
 
@@ -37,9 +39,10 @@ class SearchDestination extends StatelessWidget {
             children: [
               AppTextFormField(
                   readOnly: true,
-                  onTap: () => Get.toNamed(
-                        AppRoutes.getSelectLocations(),
-                      ),
+                  onTap: () {
+                    Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
+                    Get.find<HomeController>().isFromFav.value = false;
+                  },
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(5.sp),
                       borderSide: BorderSide(color: AppColors.grey93)),

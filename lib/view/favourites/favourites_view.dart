@@ -5,8 +5,10 @@ import 'package:get/get.dart'; // Use the correct GetX import
 import 'package:waiver_user/assets/images.dart';
 import 'package:waiver_user/backend/model/favourite/favourites_model.dart';
 import 'package:waiver_user/controller/favourite/favourites_controller.dart';
+import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
+import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/app_network_image.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/helper/router.dart';
@@ -72,8 +74,7 @@ class FavouritesScreen extends StatelessWidget {
                           ),
                           Text(
                             "Add Favourite Drivers",
-                            style: TextStyle(
-                                fontWeight: FontWeight.w500, fontSize: 16.sp),
+                            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
                           )
                         ],
                       ),
@@ -106,93 +107,106 @@ class FavoriteDriverWidget extends StatelessWidget {
         color: context.theme.cardColor,
         borderRadius: BorderRadius.circular(15),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
         children: [
-          // Driver Image
-          AppNetworkImage(
-            imageUrl: item.driverProfileImage ?? "",
-            width: 40.sp,
-            fit: BoxFit.fitWidth,
-            radius: 20,
-          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Driver Image
+              AppNetworkImage(
+                imageUrl: item.driverProfileImage ?? "",
+                width: 40.sp,
+                fit: BoxFit.fitWidth,
+                radius: 20,
+              ),
 
-          SizedBox(width: 12.sp),
+              SizedBox(width: 12.sp),
 
-          // Driver Name & Status
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.driverName ?? "Not Available",
-                  style:
-                      TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
-                ),
-                SizedBox(height: 4.sp),
-                Row(
+              // Driver Name & Status
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      height: 8.sp,
-                      width: 8.sp,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: (item.isOnline ?? false)
-                            ? AppColors.green19
-                            : AppColors.red,
-                      ),
-                    ),
-                    SizedBox(width: 4.sp),
                     Text(
-                      (item.isOnline ?? false) ? "Online" : "Offline",
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: (item.isOnline ?? false)
-                            ? AppColors.green19
-                            : AppColors.red,
-                      ),
+                      item.driverName ?? "Not Available",
+                      style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
+                    ),
+                    SizedBox(height: 4.sp),
+                    Row(
+                      children: [
+                        Container(
+                          height: 8.sp,
+                          width: 8.sp,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: (item.isOnline ?? false) ? AppColors.green19 : AppColors.red,
+                          ),
+                        ),
+                        SizedBox(width: 4.sp),
+                        Text(
+                          (item.isOnline ?? false) ? "Online" : "Offline",
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: (item.isOnline ?? false) ? AppColors.green19 : AppColors.red,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
+              ),
 
-          // Rating
-          Row(
-            children: [
-              Icon(Icons.star_rate_rounded,
-                  size: 20.sp, color: AppColors.yellow),
-              SizedBox(width: 4.sp),
-              Text(
-                (item.rating ?? 0.0).toString(),
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
+              // Rating
+              Row(
+                children: [
+                  Icon(Icons.star_rate_rounded, size: 20.sp, color: AppColors.yellow),
+                  SizedBox(width: 4.sp),
+                  Text(
+                    (item.rating ?? 0.0).toString(),
+                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+              SizedBox(width: 20.sp),
+
+              GestureDetector(
+                onTap: () => controller.removeFavorite(item),
+                child: Container(
+                  height: 30.sp,
+                  width: 30.sp,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.yellow230,
+                  ),
+                  child: Obx(() {
+                    return Center(
+                        child: item.isDeleteButtonLoading!.value
+                            ? CupertinoActivityIndicator(color: AppColors.black)
+                            : Icon(
+                                Icons.delete_outline,
+                                size: 18.sp,
+                                color: AppColors.black10,
+                              ));
+                  }),
+                ),
               ),
             ],
           ),
-          SizedBox(width: 20.sp),
-
-          GestureDetector(
-            onTap: () => controller.removeFavorite(item),
-            child: Container(
-              height: 30.sp,
-              width: 30.sp,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.yellow230,
-              ),
-              child: Obx(() {
-                return Center(
-                    child: item.isDeleteButtonLoading!.value
-                        ? CupertinoActivityIndicator(color: AppColors.black)
-                        : Icon(
-                            Icons.delete_outline,
-                            size: 18.sp,
-                            color: AppColors.black10,
-                          ));
-              }),
+          SizedBox(height: 20),
+          if (item.isOnline ?? false)
+            YellowButton(
+              height: 35,
+              text: 'Book Ride',
+              fontSize: 16,
+              onTap: () {
+                Get.find<HomeController>().isFromFav.value = true;
+                Get.find<HomeController>().driverId.value = item.driver ?? "";
+                Get.toNamed(
+                  AppRoutes.getSelectLocations(),
+                  arguments: {'fromFav': true},
+                );
+              },
             ),
-          ),
         ],
       ),
     );

@@ -14,12 +14,16 @@ import '../../backend/model/home/home_model.dart';
 class PlanRideController extends GetxController {
   PlanRideParser parser;
   PlanRideController({required this.parser});
+  late final Map<String, dynamic> args;
+  late final bool isFromFav;
   final HomeController homeController = Get.find<HomeController>();
   late FocusNode pickupLocFocusNode;
   late FocusNode dropLocFocusNode;
   @override
   void onInit() {
     super.onInit();
+    args = Get.arguments as Map<String, dynamic>;
+    isFromFav = args['fromFav'] ?? false;
     pickupLocFocusNode = FocusNode();
     dropLocFocusNode = FocusNode();
     controllerPickUp.text = homeController.pickUpLocation?.name.value ?? "";
@@ -76,7 +80,7 @@ class PlanRideController extends GetxController {
   void confirmLocation() {
     if (homeController.pickUpLocation?.latitude != null &&
         homeController.destinationLocation?.latitude != null) {
-      Get.toNamed(AppRoutes.getRideOptions());
+      Get.toNamed(AppRoutes.getRideOptions(), arguments: {'fromFav': isFromFav});
     } else {
       AppConstants.showToast(
           message: homeController.pickUpLocation?.latitude == null

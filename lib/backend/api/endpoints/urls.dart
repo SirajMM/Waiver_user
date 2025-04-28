@@ -69,4 +69,5 @@ class AppUrls {
   static String tripCancelReasons = "/api/v1/ride/user-ride-cancel-reasons/";
   static String getReferralCode = "/api/v1/home/referral/";
   static String reviewRide = "/api/v2/user/review-ride/";
+  static String bookFavRide = "/api/v2/user/book-favourite-ride/";
 }
