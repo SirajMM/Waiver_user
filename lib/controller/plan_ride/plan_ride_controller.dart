@@ -91,7 +91,10 @@ class PlanRideController extends GetxController {
 
   Future<void> getSuggestion({required String location, bool isKeralaOnly = false}) async {
     try {
-      if (location.isEmpty) return;
+      if (location.isEmpty) {
+        placesList.clear();
+        return;
+      }
       isSuggestionLoading.value = true;
       Map<String, String> queryParams = {
         "input": location,
