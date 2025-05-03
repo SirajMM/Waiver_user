@@ -40,8 +40,13 @@ class SearchDestination extends StatelessWidget {
               AppTextFormField(
                   readOnly: true,
                   onTap: () {
-                    Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
-                    Get.find<HomeController>().isFromFav.value = false;
+                    final HomeController hController =
+                        Get.find<HomeController>();
+                    Get.toNamed(AppRoutes.getSelectLocations(),
+                        arguments: {'fromFav': false});
+                    hController.isFromFav.value = false;
+                    hController.driverType.value = "";
+                    hController.driverId.value = "";
                   },
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(5.sp),

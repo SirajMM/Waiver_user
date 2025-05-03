@@ -5,6 +5,9 @@ import 'package:waiver_user/backend/model/my_rides/my_rides_model.dart';
 import 'package:waiver_user/backend/parser/favourite/favourite_parser.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
 
+import '../../helper/router.dart';
+import '../home/home_controller.dart';
+
 class FavouritesController extends GetxController {
   final FavouritesParser parser;
   FavouritesController({required this.parser});
@@ -52,5 +55,17 @@ class FavouritesController extends GetxController {
     } finally {
       item.isDeleteButtonLoading!.value = false;
     }
+  }
+
+  void bookFromFav(FavoriteDriverData item) {
+    final homeController = Get.find<HomeController>();
+    homeController.isFromFav.value = true;
+    homeController.driverId.value = item.driver ?? "";
+    homeController.driverType.value = item.driverType ?? '';
+
+    Get.toNamed(
+      AppRoutes.getSelectLocations(),
+      arguments: {'fromFav': true},
+    );
   }
 }

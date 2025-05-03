@@ -48,6 +48,7 @@ class FavoriteDriverData {
   String? id;
   dynamic driverName;
   String? rating;
+  String? driverType;
   bool? isOnline;
   DateTime? createdAt;
   DateTime? updatedAt;
@@ -59,6 +60,7 @@ class FavoriteDriverData {
   FavoriteDriverData({
     this.id,
     this.driverName,
+    this.driverType,
     this.rating,
     this.isOnline,
     this.createdAt,
@@ -85,6 +87,7 @@ class FavoriteDriverData {
         driver: json["driver"],
         driverProfileImage: json["driver_profile_image"],
         isDeleteButtonLoading: RxBool(false),
+        driverType: json["driver_type"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -99,5 +102,6 @@ class FavoriteDriverData {
         "user": user,
         "driver": driver,
         "driver_profile_image": driverProfileImage,
+        "driver_type": driverType,
       };
 }
