@@ -411,39 +411,42 @@ class SolidButton extends StatelessWidget {
     return SizedBox(
       height: defaultHeight,
       width: defaultWidth,
-      child: GestureDetector(
-        onTap: isLoading ? null : onTap,
-        child: Center(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            height: isLoading ? 60.sp : defaultHeight,
-            width: isLoading ? 60.sp : defaultWidth,
-            decoration: BoxDecoration(
-              border: Border.all(color: borderColor ?? Colors.transparent),
-              borderRadius:
-                  BorderRadius.circular(isLoading ? 55.sp : defaultRadius),
-              color: buttonColor ?? AppColors.yellow230,
-            ),
-            child: Center(
-              child: isLoading
-                  ? CircularProgressIndicator(color: AppColors.black)
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (prefixIcon != null) prefixIcon!,
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Text(
-                            text,
-                            style: style ??
-                                TextStyle(
-                                    fontSize: fontSize ?? 16.sp,
-                                    color: AppColors.black),
+      child: ClipRect(
+        child: GestureDetector(
+          onTap: isLoading ? null : onTap,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              height: isLoading ? 60.sp : defaultHeight,
+              width: isLoading ? 60.sp : defaultWidth,
+              decoration: BoxDecoration(
+                border: Border.all(color: borderColor ?? Colors.transparent),
+                borderRadius:
+                    BorderRadius.circular(isLoading ? 55.sp : defaultRadius),
+                color: buttonColor ?? AppColors.yellow230,
+              ),
+              child: Center(
+                child: isLoading
+                    ? CircularProgressIndicator(color: AppColors.black)
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (prefixIcon != null) prefixIcon!,
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 8.0),
+                            child: Text(
+                              text,
+                              style: style ??
+                                  TextStyle(
+                                      fontSize: fontSize ?? 16.sp,
+                                      color: AppColors.black),
+                            ),
                           ),
-                        ),
-                        if (suffixIcon != null) suffixIcon!,
-                      ],
-                    ),
+                          if (suffixIcon != null) suffixIcon!,
+                        ],
+                      ),
+              ),
             ),
           ),
         ),

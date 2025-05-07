@@ -47,10 +47,12 @@ class PlanRideScreen extends StatelessWidget {
             SizedBox(
               height: planRideController.placesList.isNotEmpty ? 10.sp : 0,
             ),
-            SolidButton(
-                buttonColor: AppColors.yellow230,
-                text: "Confirm Location",
-                onTap: () => planRideController.confirmLocation())
+            homeController.isFromFav.value
+                ? SizedBox.shrink()
+                : SolidButton(
+                    buttonColor: AppColors.yellow230,
+                    text: "Confirm Location",
+                    onTap: () => planRideController.confirmLocation())
           ],
         ),
       ),
@@ -80,7 +82,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
     final PlanRideController planRideController = Get.find();
     return Container(
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.sp), border: Border.all(color: AppColors.grey155)),
+            borderRadius: BorderRadius.circular(10.sp),
+            border: Border.all(color: AppColors.grey155)),
         child: Row(
           children: [
             Column(
@@ -103,6 +106,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                 children: [
                   AppTextFormField(
                     focusNode: planRideController.pickupLocFocusNode,
+                    placeHolder: 'Enter Pickup Location',
                     onChange: (location) {
                       _debouncer.run(
                         () {
@@ -118,7 +122,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     controller: planRideController.controllerPickUp,
                     header: "",
                     border: OutlineInputBorder(
-                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
+                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10.sp)),
                   ),
                   Container(
                     color: AppColors.grey155,
@@ -127,6 +132,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                   ),
                   AppTextFormField(
                     focusNode: planRideController.dropLocFocusNode,
+                    placeHolder: 'Enter Drop off Location',
                     onChange: (location) {
                       _debouncer.run(
                         () {
@@ -139,7 +145,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     controller: planRideController.controllerDestination,
                     header: "",
                     border: OutlineInputBorder(
-                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
+                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10.sp)),
                   )
                 ],
               ),
@@ -159,10 +166,13 @@ class PlacesList extends StatelessWidget {
               shrinkWrap: true,
               children: controller.placesList
                   .map((location) => GestureDetector(
-                        onTap: () => controller.selectLocation(location: location),
+                        onTap: () =>
+                            controller.selectLocation(location: location),
                         child: Container(
                             decoration: BoxDecoration(
-                                border: Border(bottom: BorderSide(color: AppColors.grey155))),
+                                border: Border(
+                                    bottom:
+                                        BorderSide(color: AppColors.grey155))),
                             padding: EdgeInsets.symmetric(vertical: 10.sp),
                             child: Text(location.description ?? "")),
                       ))

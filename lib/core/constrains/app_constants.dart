@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -56,7 +57,8 @@ class AppConstants {
     if (e is SocketException) {
       errorMessage = 'Network error: ${e.message}';
     } else if (e is HttpException) {
-      errorMessage = e.message;
+      final error = jsonDecode(e.message);
+      errorMessage = error['message'];
     } else if (e is TimeoutException) {
       errorMessage = 'Request timed out. Please try again.';
     } else if (e is ClientException) {

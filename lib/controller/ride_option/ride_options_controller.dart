@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -236,9 +237,10 @@ class RideOptionsController extends GetxController implements GetxService {
         AppConstants.showToast(message: "Failed to book ride");
       }
     } catch (error, stackTrace) {
-      log('Error while booking ride: $error',
-          error: error, stackTrace: stackTrace);
-      AppConstants.showToast(message: "Oops, something went wrong");
+      // log('Error while booking ride: $error',
+      //     error: error, stackTrace: stackTrace);
+      // AppConstants.showToast(message: "Oops, something went wrong");
+      AppConstants.handleError(error, s: stackTrace);
     } finally {
       await Future.delayed(Duration(milliseconds: 200));
       isContinueButtonLoading.value = false;
