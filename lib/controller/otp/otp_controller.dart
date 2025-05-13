@@ -38,7 +38,8 @@ class OtpController extends GetxController {
         "code": mobileCode,
         "user_type": "CTR",
       };
-      SendPhoneOtpResponseModel response = await ApiServices.sendPhoneOtp(body: body);
+      SendPhoneOtpResponseModel response =
+          await ApiServices.sendPhoneOtp(body: body);
       AppConstants.showToast(message: response.message ?? "");
     } catch (error) {
       AppConstants.showToast(message: "OOPS Something went wrong");
@@ -74,7 +75,8 @@ class OtpController extends GetxController {
               ? ((await deviceInfo.androidInfo).id)
               : ((await deviceInfo.iosInfo).utsname.machine)
         };
-        VerifyOtpResponseModel response = await ApiServices.phoneAuth(body: body);
+        VerifyOtpResponseModel response =
+            await ApiServices.phoneAuth(body: body);
         if (response.status == 200) {
           if (response.data?.isDeleted ?? false) {
             AppConstants.showToast(
@@ -92,9 +94,8 @@ class OtpController extends GetxController {
           AppConstants.showToast(message: response.message ?? '');
         }
       }
-    } catch (error) {
-      log('', error: error);
-      AppConstants.showToast(message: "OOPS Something went wrong");
+    } catch (error, s) {
+      AppConstants.handleError(error, s: s);
     } finally {
       isButtonLoading.value = false;
     }

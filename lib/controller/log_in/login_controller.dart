@@ -41,7 +41,8 @@ class LoginController extends GetxController {
           "user_type": "CTR",
           "hash_key": await SmsAutoFill().getAppSignature,
         };
-        SendPhoneOtpResponseModel response = await ApiServices.sendPhoneOtp(body: body);
+        SendPhoneOtpResponseModel response =
+            await ApiServices.sendPhoneOtp(body: body);
         if (response.status == 200) {
           Get.toNamed(AppRoutes.getOtpRoute(),
               arguments: ArgumentModelForOtpPage(
@@ -53,11 +54,8 @@ class LoginController extends GetxController {
         } else {
           AppConstants.showToast(message: response.message ?? "Failed");
         }
-      } on HttpException catch (e) {
-        AppConstants.handleError(e);
-      } catch (error) {
-        log('', error: error);
-        AppConstants.showToast(message: "OOPS Something went Wrong");
+      } catch (error, s) {
+        AppConstants.handleError(error, s: s);
       } finally {
         isButtonLoading.value = false;
       }
