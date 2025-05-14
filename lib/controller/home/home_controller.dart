@@ -567,7 +567,6 @@ class HomeController extends GetxController implements GetxService {
   }
 
   void recenter() {
-    Get.dialog(RideScheduledDialog());
     if (!recenterLoading.value) {
       recenterLoading.value = true;
       loc.Location().getLocation().then(
