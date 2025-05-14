@@ -69,7 +69,7 @@ class OtpController extends GetxController {
           "otp": code.text,
           "code": mobileCode,
           "user_type": "CTR",
-          "device_type": "android",
+          "device_type": Platform.isAndroid ? "android" : "ios",
           "fcm_token": await (FirebaseMessaging.instance.getToken()) ?? "",
           "device_id": Platform.isAndroid
               ? ((await deviceInfo.androidInfo).id)
@@ -87,7 +87,7 @@ class OtpController extends GetxController {
             if (response.data?.isRegistered ?? false) {
               Get.offAllNamed(AppRoutes.getHome());
             } else {
-              Get.offAllNamed(AppRoutes.getSetupAccount());
+              Get.offNamed(AppRoutes.getSetupAccount());
             }
           }
         } else {

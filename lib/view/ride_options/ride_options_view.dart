@@ -90,8 +90,15 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
             shrinkWrap: true,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   BackArrow(onTap: Get.back),
+                  Text(
+                    'Ride Options',
+                    style: context.theme.textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(width: 30.w),
                 ],
               ),
               SizedBox(height: 20.sp),
@@ -180,10 +187,17 @@ class PaymentMethodBottomSheet extends StatelessWidget {
                 shrinkWrap: true,
                 children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       BackArrow(
                         onTap: () => Get.back(),
                       ),
+                      Text(
+                        'Payment Methods',
+                        style: context.theme.textTheme.titleMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(width: 30.w),
                     ],
                   ),
                   SizedBox(
@@ -192,34 +206,16 @@ class PaymentMethodBottomSheet extends StatelessWidget {
                   Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: rideOptionsController.paymentOption
-                            .map(
-                              (paymentOption) => PaymentOptionsListingContainer(
-                                paymentOption: paymentOption,
-                              ),
-                            )
-                            .toList(),
-                      ),
+                      ...rideOptionsController.paymentOption
+                          .map(
+                            (paymentOption) => PaymentOptionsListingContainer(
+                              paymentOption: paymentOption,
+                            ),
+                          )
+                          .toList(),
                       SizedBox(
                         height: 20.sp,
                       ),
-                      // Row(
-                      //   mainAxisAlignment: MainAxisAlignment.center,
-                      //   children: [
-                      //     YellowButton(
-                      //       text: "Confirm Payment Method",
-                      //       width: 260.sp,
-                      //       onTap: () {
-                      //         rideOptionsController.getRideOptions();
-                      //       },
-                      //     ),
-                      //   ],
-                      // ),
-                      // SizedBox(
-                      //   height: 10.sp,
-                      // ),
                     ],
                   ),
                 ],

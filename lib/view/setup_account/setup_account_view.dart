@@ -137,7 +137,7 @@ class SetupAccountScreen extends StatelessWidget {
                           ),
                         ],
                       )
-                    : SizedBox();
+                    : SizedBox.shrink();
               })
             ],
           ),
@@ -152,15 +152,15 @@ class NameTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final SetupAccountController setupAccountController = Get.find();
     return TextFormField(
-      // key: setupAccountController.formKeyforSetupAccount,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       controller: setupAccountController.controllerName,
       keyboardType: TextInputType.name,
       textCapitalization: TextCapitalization.sentences,
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[a-zA-Z ]'))],
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(RegExp('[a-zA-Z ]')),
+      ],
       smartDashesType: SmartDashesType.enabled,
       maxLines: 1,
-
       decoration: InputDecoration(
         isDense: false,
         hintText: "Full Name",

@@ -6,9 +6,14 @@ import 'app_buttons.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar(
-      {super.key, this.showMenuButton, this.actions, required this.title});
+      {super.key,
+      this.showMenuButton,
+      this.actions,
+      required this.title,
+      this.showBackButton = true});
   final String title;
   final bool? showMenuButton;
+  final bool showBackButton;
   final List<Widget>? actions;
   @override
   Widget build(BuildContext context) {
@@ -30,12 +35,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                   ))
-          : Container(
-              margin: EdgeInsets.all(10.sp),
-              child: BackArrow(
-                onTap: () => Get.back(),
-              ),
-            ),
+          : showBackButton
+              ? Padding(
+                  padding: EdgeInsets.all(10.sp),
+                  child: BackArrow(
+                    onTap: () => Get.back(),
+                  ),
+                )
+              : SizedBox.shrink(),
       title: Text(
         title,
         style: TextStyle(fontSize: 20.sp),

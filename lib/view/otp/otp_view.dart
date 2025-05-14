@@ -28,7 +28,8 @@ class OtpScreen extends StatelessWidget {
             ),
             Text(
               "Verify it’s you",
-              style: TextStyle(height: 1, fontSize: 24.sp, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                  height: 1, fontSize: 24.sp, fontWeight: FontWeight.w600),
             ),
             SizedBox(
               height: 14.sp,
@@ -36,7 +37,10 @@ class OtpScreen extends StatelessWidget {
             Text(
               "We send a code to ( ${otpController.mobileCode} ${otpController.mobileNumber} ).Enter it here to verify your identity",
               style: TextStyle(
-                  color: AppColors.grey93, fontSize: 16.sp, height: 1, fontWeight: FontWeight.w200),
+                  color: AppColors.grey93,
+                  fontSize: 16.sp,
+                  height: 1,
+                  fontWeight: FontWeight.w200),
             ),
             SizedBox(
               height: 30.sp,
@@ -84,11 +88,12 @@ class OtpScreen extends StatelessWidget {
                         ),
                         Text(
                           "Please enter full Otp",
-                          style: TextStyle(fontSize: 14.sp, color: AppColors.red),
+                          style:
+                              TextStyle(fontSize: 14.sp, color: AppColors.red),
                         ),
                       ],
                     )
-                  : SizedBox();
+                  : SizedBox.shrink();
             }),
             SizedBox(
               height: 50.sp,
@@ -98,10 +103,12 @@ class OtpScreen extends StatelessWidget {
                   timerState: controller.showTimer.value,
                   onTap: () {
                     otpController.showTimer.value = ShowTimerState.timer;
-                    otpController.endTime.value = DateTime.now().add(const Duration(seconds: 30));
+                    otpController.endTime.value =
+                        DateTime.now().add(const Duration(seconds: 30));
                     otpController.resendOtp();
                   },
-                  onEnd: () => otpController.showTimer.value = ShowTimerState.text);
+                  onEnd: () =>
+                      otpController.showTimer.value = ShowTimerState.text);
             }),
             SizedBox(
               height: 50.sp,
@@ -123,7 +130,8 @@ class ResendOtp extends StatelessWidget {
   final void Function()? onTap;
   final void Function()? onEnd;
 
-  const ResendOtp({super.key, required this.timerState, this.onTap, this.onEnd});
+  const ResendOtp(
+      {super.key, required this.timerState, this.onTap, this.onEnd});
 
   @override
   Widget build(BuildContext context) {
@@ -140,14 +148,17 @@ class ResendOtp extends StatelessWidget {
         return GestureDetector(
             onTap: onTap,
             child: Text("Resend Otp",
-                textAlign: TextAlign.center, style: TextStyle(color: AppColors.blue, fontSize: 15.sp)));
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.blue, fontSize: 15.sp)));
 
       case ShowTimerState.loading:
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-                height: 25.sp, width: 25.sp, child: CircularProgressIndicator(color: AppColors.black)),
+                height: 25.sp,
+                width: 25.sp,
+                child: CircularProgressIndicator(color: AppColors.black)),
           ],
         );
     }

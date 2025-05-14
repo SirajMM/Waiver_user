@@ -19,7 +19,7 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final LoginController loginController = Get.find();
     return Scaffold(
-        appBar: CustomAppBar(title: ''),
+        appBar: CustomAppBar(title: '', showBackButton: false),
         body: ListView(
           shrinkWrap: true,
           padding: EdgeInsets.symmetric(horizontal: 15.sp),

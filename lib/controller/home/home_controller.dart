@@ -23,6 +23,7 @@ import '../../backend/model/home/home_model.dart';
 import '../../backend/model/ride_option/ride_options_model.dart';
 import '../../backend/model/ride_start/ride_start_model.dart';
 import '../../backend/model/trip_start/trip_start_model.dart';
+import '../../core/widgets/sheduled_dialog.dart';
 
 class HomeController extends GetxController implements GetxService {
   final HomeParser parser;
@@ -566,6 +567,7 @@ class HomeController extends GetxController implements GetxService {
   }
 
   void recenter() {
+    Get.dialog(RideScheduledDialog());
     if (!recenterLoading.value) {
       recenterLoading.value = true;
       loc.Location().getLocation().then(

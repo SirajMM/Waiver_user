@@ -21,6 +21,7 @@ import 'package:waiver_user/view/ride_options/ride_options_view.dart';
 
 import '../../backend/model/booking/booking_model.dart';
 import '../../backend/model/home/home_model.dart';
+import '../../core/widgets/sheduled_dialog.dart';
 import '../../view/home/home_view.dart';
 import '../../view/home/widgets/order_confirm_popup.dart';
 
@@ -229,6 +230,7 @@ class RideOptionsController extends GetxController implements GetxService {
             enableDrag: false,
           );
         } else {
+          Get.dialog(RideScheduledDialog());
           AppConstants.showToast(message: "Trip has been scheduled");
         }
 
