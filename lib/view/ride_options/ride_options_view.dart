@@ -35,8 +35,7 @@ class RideOptionsScreen extends StatelessWidget {
                   children: [
                     Column(
                       children: controller.tripModes
-                          .map((tripMode) =>
-                              TripModeListingOptions(tripMode: tripMode))
+                          .map((tripMode) => TripModeListingOptions(tripMode: tripMode))
                           .toList(),
                     ),
                     GetX<RideOptionsController>(builder: (controller) {
@@ -46,11 +45,9 @@ class RideOptionsScreen extends StatelessWidget {
                         onTap: () {
                           controller.selectedPaymentMethod.value = null;
                           if (controller.selectedTripMode.value != null) {
-                            Get.bottomSheet(PaymentMethodBottomSheet(),
-                                isScrollControlled: true);
+                            Get.bottomSheet(PaymentMethodBottomSheet(), isScrollControlled: true);
                           } else {
-                            AppConstants.showToast(
-                                message: 'Select one ride option');
+                            AppConstants.showToast(message: 'Select one ride option');
                           }
                         },
                       );
@@ -94,8 +91,8 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
                 children: [
                   BackArrow(onTap: Get.back),
                   Text(
-                    'Ride Options',
-                    style: context.theme.textTheme.titleMedium,
+                    'Trip Options',
+                    style: context.theme.textTheme.titleLarge,
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(width: 30.w),
@@ -105,17 +102,15 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
               if (rideOptions.isEmpty)
                 Center(
                   child: Text(
-                    "No ride options available",
-                    style:
-                        TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+                    "No trip options available",
+                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
                   ),
                 )
               else
                 Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: rideOptions
-                      .map((rideOption) =>
-                          RideOptionsListingContainer(rideOption: rideOption))
+                      .map((rideOption) => RideOptionsListingContainer(rideOption: rideOption))
                       .toList(),
                 ),
               SizedBox(height: 20.sp),
@@ -126,8 +121,7 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
                     text: "Book Now",
                     width: 160.sp,
                     onTap: () {
-                      final rideOptionsController =
-                          Get.find<RideOptionsController>();
+                      final rideOptionsController = Get.find<RideOptionsController>();
                       rideOptionsController.isSchedule = false;
 
                       if (selectedRideOption?.type == DriverTypes.chauffeur) {
@@ -151,8 +145,7 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
                     buttonColor: AppColors.black,
                     style: TextStyle(color: AppColors.white, fontSize: 16.sp),
                     width: 160.sp,
-                    onTap: () => Get.bottomSheet(SchedulePopUp(),
-                        isScrollControlled: true),
+                    onTap: () => Get.bottomSheet(SchedulePopUp(), isScrollControlled: true),
                   ),
                 ],
               ),
@@ -182,8 +175,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
         return controller.isRideOptionsLoading.value
             ? LoadingBarsAnimation()
             : ListView(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 shrinkWrap: true,
                 children: [
                   Row(
@@ -194,7 +186,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
                       ),
                       Text(
                         'Payment Methods',
-                        style: context.theme.textTheme.titleMedium,
+                        style: context.theme.textTheme.titleLarge,
                         textAlign: TextAlign.center,
                       ),
                       SizedBox(width: 30.w),
@@ -273,17 +265,14 @@ class RideOptionsListingContainer extends StatelessWidget {
                   rideOption.name ?? "",
                   style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: controller.selectedRideOption.value == rideOption
-                          ? AppColors.black
-                          : null),
+                      color: controller.selectedRideOption.value == rideOption ? AppColors.black : null),
                 ),
                 Text(
                   rideOption.subtext ?? "",
                   style: TextStyle(
                       fontSize: 12,
-                      color: controller.selectedRideOption.value == rideOption
-                          ? AppColors.black10
-                          : null),
+                      color:
+                          controller.selectedRideOption.value == rideOption ? AppColors.black10 : null),
                 )
               ],
             ),
@@ -295,19 +284,16 @@ class RideOptionsListingContainer extends StatelessWidget {
                   "₹ " + (rideOption.cost ?? 0).toStringAsFixed(2).toString(),
                   style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: controller.selectedRideOption.value == rideOption
-                          ? AppColors.black
-                          : null),
+                      color: controller.selectedRideOption.value == rideOption ? AppColors.black : null),
                 ),
                 Text(
-                  ((rideOption.duration ?? 0) / 3600).toStringAsFixed(
-                          1) + // Adjusted to 1 decimal point for hours
+                  ((rideOption.duration ?? 0) / 3600)
+                          .toStringAsFixed(1) + // Adjusted to 1 decimal point for hours
                       " hour",
                   style: TextStyle(
                       fontSize: 12,
-                      color: controller.selectedRideOption.value == rideOption
-                          ? AppColors.black10
-                          : null),
+                      color:
+                          controller.selectedRideOption.value == rideOption ? AppColors.black10 : null),
                 )
               ],
             )
@@ -336,8 +322,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
             margin: EdgeInsets.only(bottom: 20.sp),
             padding: EdgeInsets.symmetric(vertical: 8.sp, horizontal: 16.sp),
             decoration: BoxDecoration(
-              color: rideOptionsController.selectedPaymentMethod.value ==
-                      paymentOption
+              color: rideOptionsController.selectedPaymentMethod.value == paymentOption
                   ? AppColors.yellow230
                   : context.theme.primaryColor,
               borderRadius: BorderRadius.circular(8),
@@ -349,11 +334,8 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                 SizedBox(
                   width: 43.sp,
                   child: Icon(
-                    paymentOption.name == "Cash"
-                        ? Icons.currency_rupee
-                        : Icons.credit_card,
-                    color: rideOptionsController.selectedPaymentMethod.value ==
-                            paymentOption
+                    paymentOption.name == "Cash" ? Icons.currency_rupee : Icons.credit_card,
+                    color: rideOptionsController.selectedPaymentMethod.value == paymentOption
                         ? Colors.black
                         : null,
                   ),
@@ -366,22 +348,18 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                       paymentOption.name ?? "",
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color:
-                            rideOptionsController.selectedPaymentMethod.value ==
-                                    paymentOption
-                                ? Colors.black
-                                : null,
+                        color: rideOptionsController.selectedPaymentMethod.value == paymentOption
+                            ? Colors.black
+                            : null,
                       ),
                     ),
                     Text(
                       paymentOption.subtext ?? "",
                       style: TextStyle(
                         fontSize: 12,
-                        color:
-                            rideOptionsController.selectedPaymentMethod.value ==
-                                    paymentOption
-                                ? Colors.black
-                                : null,
+                        color: rideOptionsController.selectedPaymentMethod.value == paymentOption
+                            ? Colors.black
+                            : null,
                       ),
                     )
                   ],
@@ -419,8 +397,7 @@ class TripModeListingOptions extends StatelessWidget {
               children: [
                 Text(
                   tripMode.text,
-                  style:
-                      TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                 ),
                 Text(
                   tripMode.subText,
@@ -432,8 +409,7 @@ class TripModeListingOptions extends StatelessWidget {
               return Container(
                 padding: EdgeInsets.all(2.sp),
                 decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: context.theme.indicatorColor)),
+                    shape: BoxShape.circle, border: Border.all(color: context.theme.indicatorColor)),
                 child: Container(
                   height: 15.sp,
                   width: 15.sp,
@@ -494,8 +470,7 @@ class SelectVehicleBottomSheett extends StatelessWidget {
                     child: Text(
                       "Select Vehicle",
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                          fontWeight: FontWeight.w500, fontSize: 20.sp),
+                      style: context.theme.textTheme.titleLarge,
                     ),
                   ),
                   Spacer()
@@ -506,8 +481,7 @@ class SelectVehicleBottomSheett extends StatelessWidget {
                 child: controller.vehicles.isEmpty
                     ? Text(
                         "No vehicles available.Add a Vehicle to continue",
-                        style: TextStyle(
-                            fontSize: 13.sp, fontWeight: FontWeight.w300),
+                        style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w300),
                       )
                     : ListView(
                         shrinkWrap: true,
@@ -517,8 +491,7 @@ class SelectVehicleBottomSheett extends StatelessWidget {
                       ),
               ),
               BlackButton(
-                onTap: () => Get.bottomSheet(AddVehicleBottomSheet(),
-                    isScrollControlled: true),
+                onTap: () => Get.bottomSheet(AddVehicleBottomSheet(), isScrollControlled: true),
                 suffixIcon: Icon(
                   Icons.arrow_forward_ios_rounded,
                 ),
@@ -572,8 +545,7 @@ class VehicleListing extends StatelessWidget {
               return Container(
                 padding: EdgeInsets.all(2.sp),
                 decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: context.theme.indicatorColor)),
+                    shape: BoxShape.circle, border: Border.all(color: context.theme.indicatorColor)),
                 child: Container(
                   height: 15.sp,
                   width: 15.sp,
@@ -595,8 +567,7 @@ class VehicleListing extends StatelessWidget {
               children: [
                 Text(
                   vehicle.name ?? "",
-                  style:
-                      TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
                 ),
                 Text(
                   vehicle.registrationNumber.toString(),
@@ -619,9 +590,8 @@ class AddVehicleBottomSheet extends StatelessWidget {
     return Container(
       width: Get.width,
       padding: EdgeInsets.all(24.sp),
-      decoration: BoxDecoration(
-          color: context.theme.primaryColor,
-          borderRadius: BorderRadius.circular(10)),
+      decoration:
+          BoxDecoration(color: context.theme.primaryColor, borderRadius: BorderRadius.circular(10)),
       child: Form(
         key: rideOptionsController.addNewVehicleFormKey,
         child: ListView(
@@ -672,8 +642,7 @@ class AddVehicleBottomSheet extends StatelessWidget {
             AppDropDownFormField(
                 placeHolder: "Vehicle Transmission Type",
                 onChange: (vehicleTransmissionType) {
-                  rideOptionsController.selectedTransmission =
-                      vehicleTransmissionType;
+                  rideOptionsController.selectedTransmission = vehicleTransmissionType;
                 },
                 validator: (value) => Validators.isEmpty(value: value?.name),
                 value: rideOptionsController.selectedTransmission,
@@ -727,8 +696,7 @@ class SchedulePopUp extends StatelessWidget {
       closeIconColor: context.theme.iconTheme.color!,
       pickerTitle: Text('Pick a Date and Time'),
       // Provide the required pickerTitle parameter
-      pickerTextStyle:
-          TextStyle(fontSize: 16.sp, color: context.theme.indicatorColor),
+      pickerTextStyle: TextStyle(fontSize: 16.sp, color: context.theme.indicatorColor),
       // Optional: Style for the title
       buttonStyle: BoxDecoration(
         color: AppColors.yellow230,
@@ -750,8 +718,7 @@ class SchedulePopUp extends StatelessWidget {
         await Future.delayed(Duration(milliseconds: 500));
         rideOptionsController.isSchedule = true;
         rideOptionsController.bookingTime = date;
-        if (homeController.selectedRideOption.value?.type ==
-            DriverTypes.chauffeur) {
+        if (homeController.selectedRideOption.value?.type == DriverTypes.chauffeur) {
           rideOptionsController.getVehicles();
           showModalBottomSheet(
             context: Get.context ?? context,

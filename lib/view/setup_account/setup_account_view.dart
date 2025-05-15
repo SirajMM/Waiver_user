@@ -18,7 +18,7 @@ class SetupAccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final SetupAccountController setupAccountController = Get.find();
     return Scaffold(
-        appBar: CustomAppBar(title: ''),
+        appBar: CustomAppBar(title: '', showBackButton: false),
         resizeToAvoidBottomInset: false,
         bottomSheet: Container(
             margin: EdgeInsets.fromLTRB(15.sp, 0, 15.sp, 30.sp),
@@ -38,11 +38,7 @@ class SetupAccountScreen extends StatelessWidget {
               ),
               Text(
                 "Verified. Final step: Form filling",
-                style: TextStyle(
-                    color: context.theme.textTheme.titleLarge!.color,
-                    height: 1,
-                    fontSize: 24.sp,
-                    fontWeight: FontWeight.w600),
+                style: context.theme.textTheme.headlineMedium,
               ),
               SizedBox(
                 height: 14.sp,
@@ -50,10 +46,7 @@ class SetupAccountScreen extends StatelessWidget {
               Text(
                 "Your name helps drivers identify you.\r\nAn email address lets us share receipts.",
                 style: TextStyle(
-                    color: AppColors.grey93,
-                    fontSize: 16.sp,
-                    height: 1,
-                    fontWeight: FontWeight.w200),
+                    color: AppColors.grey93, fontSize: 16.sp, height: 1, fontWeight: FontWeight.w200),
               ),
               SizedBox(
                 height: 25.sp,
@@ -132,8 +125,7 @@ class SetupAccountScreen extends StatelessWidget {
                         children: [
                           Text(
                             "Please agree to Terms and Conditions",
-                            style: TextStyle(
-                                fontSize: 14.sp, color: AppColors.red),
+                            style: TextStyle(fontSize: 14.sp, color: AppColors.red),
                           ),
                         ],
                       )
@@ -166,13 +158,11 @@ class NameTextField extends StatelessWidget {
         hintText: "Full Name",
         hintStyle: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
         counterText: "",
-        contentPadding:
-            EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
+        contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
         filled: true,
         fillColor: context.theme.primaryColor,
         focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10.sp),
-            borderSide: BorderSide(color: AppColors.red)),
+            borderRadius: BorderRadius.circular(10.sp), borderSide: BorderSide(color: AppColors.red)),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
             borderSide: BorderSide(color: AppColors.grey155)),
@@ -216,13 +206,11 @@ class EmailTextField extends StatelessWidget {
         hintText: "Email",
         hintStyle: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
         counterText: "",
-        contentPadding:
-            EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
+        contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
         filled: true,
         fillColor: context.theme.primaryColor,
         focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10.sp),
-            borderSide: BorderSide(color: AppColors.red)),
+            borderRadius: BorderRadius.circular(10.sp), borderSide: BorderSide(color: AppColors.red)),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10.sp),
             borderSide: BorderSide(color: AppColors.grey155)),

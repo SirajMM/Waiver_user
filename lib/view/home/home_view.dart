@@ -89,18 +89,15 @@ class HomeScreen extends StatelessWidget {
                   return GoogleMap(
                     // scrollGesturesEnabled: false,
                     onCameraMove: controller.onCameraMove,
-                    onCameraIdle: () async => controller.pickUpLocation?.name
-                        .value = await controller.getLocationDetails(),
-                    style: Get.isDarkMode
-                        ? AppConstants.darkMapStyle
-                        : AppConstants.lightMapStyle,
+                    onCameraIdle: () async =>
+                        controller.pickUpLocation?.name.value = await controller.getLocationDetails(),
+                    style: Get.isDarkMode ? AppConstants.darkMapStyle : AppConstants.lightMapStyle,
                     // mapType: MapType.terrain,
                     markers: controller.driverPostion.value != null
                         ? {
                             Marker(
                               markerId: const MarkerId("pickUp"),
-                              icon: controller.customIcon ??
-                                  BitmapDescriptor.defaultMarker,
+                              icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                               position: LatLng(
                                 controller.pickUpLocation?.latitude.value ?? 0,
                                 controller.pickUpLocation?.longitude.value ?? 0,
@@ -109,22 +106,16 @@ class HomeScreen extends StatelessWidget {
                             ),
                             Marker(
                               markerId: const MarkerId("destination"),
-                              icon: controller.destinationPositionIcon ??
-                                  BitmapDescriptor.defaultMarker,
+                              icon: controller.destinationPositionIcon ?? BitmapDescriptor.defaultMarker,
                               position: LatLng(
-                                controller
-                                        .destinationLocation?.latitude.value ??
-                                    0,
-                                controller
-                                        .destinationLocation?.longitude.value ??
-                                    0,
+                                controller.destinationLocation?.latitude.value ?? 0,
+                                controller.destinationLocation?.longitude.value ?? 0,
                               ),
                               anchor: Offset(0.5, 0.5),
                             ),
                             Marker(
                               markerId: const MarkerId("Driver"),
-                              icon: controller.customIcon ??
-                                  BitmapDescriptor.defaultMarker,
+                              icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                               position: LatLng(
                                 controller.driverPostion.value?.latitude ?? 0,
                                 controller.driverPostion.value?.longitude ?? 0,
@@ -135,13 +126,10 @@ class HomeScreen extends StatelessWidget {
                         : {
                             Marker(
                                 markerId: const MarkerId("1"),
-                                icon: controller.customIcon ??
-                                    BitmapDescriptor.defaultMarker,
+                                icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                                 position: LatLng(
-                                  controller.pickUpLocation?.latitude.value ??
-                                      0,
-                                  controller.pickUpLocation?.longitude.value ??
-                                      0,
+                                  controller.pickUpLocation?.latitude.value ?? 0,
+                                  controller.pickUpLocation?.longitude.value ?? 0,
                                 )),
                           },
                     initialCameraPosition: CameraPosition(
@@ -151,14 +139,11 @@ class HomeScreen extends StatelessWidget {
                       ),
                       zoom: controller.cameraZoom.value,
                     ),
-                    onMapCreated:
-                        (GoogleMapController googleMapController) async {
+                    onMapCreated: (GoogleMapController googleMapController) async {
                       controller.googleMapController = googleMapController;
                       await controller.onMapCreate();
                     },
-                    polylines: controller.polyline.value != null
-                        ? {controller.polyline.value!}
-                        : {},
+                    polylines: controller.polyline.value != null ? {controller.polyline.value!} : {},
                   );
                 }),
               );
@@ -296,9 +281,7 @@ class Recenter extends StatelessWidget {
         return Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            controller.recenterLoading.value
-                ? TooltipContainer()
-                : SizedBox.shrink(),
+            controller.recenterLoading.value ? TooltipContainer() : SizedBox.shrink(),
             GestureDetector(
               onTap: controller.recenter,
               child: Container(
@@ -352,9 +335,7 @@ class CashWidget extends StatelessWidget {
                 children: [
                   Obx(() {
                     return Text(
-                      controller.paymentType.value == "CSH"
-                          ? "Cash"
-                          : "Online Payment",
+                      controller.paymentType.value == "CSH" ? "Cash" : "Online Payment",
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14.sp,
@@ -396,8 +377,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
         return controller.isRideOptionsLoading.value
             ? LoadingBarsAnimation()
             : ListView(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 shrinkWrap: true,
                 children: [
                   Row(
@@ -444,8 +424,7 @@ class TripTypeBottomSheet extends StatelessWidget {
         return controller.isRideOptionsLoading.value
             ? LoadingBarsAnimation(height: 160.h)
             : Padding(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -457,7 +436,7 @@ class TripTypeBottomSheet extends StatelessWidget {
                         ),
                         Text(
                           'Trip Modes',
-                          style: context.theme.textTheme.titleMedium,
+                          style: context.theme.textTheme.titleLarge,
                           textAlign: TextAlign.center,
                         ),
                         SizedBox(width: 30.w),
@@ -525,17 +504,13 @@ class PaymentOptionsListingContainer extends StatelessWidget {
               child: paymentOption.name == "Cash"
                   ? Icon(
                       Icons.currency_rupee,
-                      color: controller.selectedPaymentMethod.value ==
-                              paymentOption
-                          ? Colors.black
-                          : null,
+                      color:
+                          controller.selectedPaymentMethod.value == paymentOption ? Colors.black : null,
                     )
                   : Icon(
                       Icons.credit_card,
-                      color: controller.selectedPaymentMethod.value ==
-                              paymentOption
-                          ? Colors.black
-                          : null,
+                      color:
+                          controller.selectedPaymentMethod.value == paymentOption ? Colors.black : null,
                     ),
             ),
             const SizedBox(width: 13),
@@ -546,20 +521,14 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                   paymentOption.name ?? "",
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color:
-                        controller.selectedPaymentMethod.value == paymentOption
-                            ? Colors.black
-                            : null,
+                    color: controller.selectedPaymentMethod.value == paymentOption ? Colors.black : null,
                   ),
                 ),
                 Text(
                   paymentOption.subtext ?? "",
                   style: TextStyle(
                     fontSize: 12,
-                    color:
-                        controller.selectedPaymentMethod.value == paymentOption
-                            ? Colors.black
-                            : null,
+                    color: controller.selectedPaymentMethod.value == paymentOption ? Colors.black : null,
                   ),
                 )
               ],
