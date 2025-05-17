@@ -519,8 +519,7 @@ class HomeController extends GetxController implements GetxService {
         passengerState.value = PassengerState.idle;
       }
     } catch (error, stackTrace) {
-      log('latestActiveRide catch <<<<>>>>>> $error',
-          error: error, stackTrace: stackTrace);
+      AppConstants.handleError(error, s: stackTrace);
     }
   }
 

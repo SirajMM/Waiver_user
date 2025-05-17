@@ -713,4 +713,14 @@ class ApiServices extends GetxService {
       },
     );
   }
+
+  static Future<http.Response> getScheduledRides() async {
+    return await Interceptor().get(
+      Uri.https(AppUrls.base, AppUrls.getScheduledRides),
+      headers: {
+        "Authorization": getToken(),
+        'Content-Type': 'application/json'
+      },
+    );
+  }
 }

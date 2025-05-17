@@ -61,6 +61,21 @@ class MyRidesController extends GetxController {
     }
   }
 
+  Future<void> getScheduledRides({bool disableLoader = false}) async {
+    try {
+      final response = await ApiServices.getScheduledRides();
+      if (response.statusCode == 200) {
+      } else {
+        isError.value = true;
+      }
+    } catch (e, s) {
+      isError.value = true;
+      AppConstants.handleError(e, s: s);
+    } finally {
+      if (!disableLoader) isLoading.value = false;
+    }
+  }
+
   Future<void> addAndRemoveFavorite(Result item, bool isFavDriver) async {
     item.isFaveIconLoading?.value = true;
 

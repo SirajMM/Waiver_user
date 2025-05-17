@@ -47,12 +47,13 @@ class PlanRideScreen extends StatelessWidget {
             SizedBox(
               height: planRideController.placesList.isNotEmpty ? 10.sp : 0,
             ),
-            homeController.isFromFav.value
-                ? SizedBox.shrink()
-                : SolidButton(
-                    buttonColor: AppColors.yellow230,
-                    text: "Confirm Location",
-                    onTap: () => planRideController.confirmLocation())
+            // homeController.isFromFav.value
+            //     ? SizedBox.shrink()
+            //     :
+            SolidButton(
+                buttonColor: AppColors.yellow230,
+                text: "Confirm Location",
+                onTap: () => planRideController.confirmLocation())
           ],
         ),
       ),

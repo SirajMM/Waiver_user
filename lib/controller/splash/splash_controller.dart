@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:location/location.dart';
+import 'package:permission_handler/permission_handler.dart' as p_handler;
 import 'package:waiver_user/core/constrains/app_constants.dart';
 
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
@@ -78,6 +79,12 @@ class SplashController extends GetxController implements GetxService {
     if (permissionGranted == PermissionStatus.denied) {
       permissionGranted = await Location().requestPermission();
     }
+    if (permissionGranted == PermissionStatus.deniedForever) {
+      bool opened = await p_handler.openAppSettings();
+      if (!opened) {
+        log("Could not open app settings.");
+      }
+    }
 
     if (permissionGranted == PermissionStatus.granted) {
       final token = box.read(BoxKeys.token);
@@ -90,9 +97,9 @@ class SplashController extends GetxController implements GetxService {
 
   void closeApp() {
     if (Platform.isAndroid) {
-      SystemNavigator.pop(); // Close app on Android
+      SystemNavigator.pop();
     } else if (Platform.isIOS) {
-      exit(0); // Close app on iOS
+      exit(0);
     }
   }
 
