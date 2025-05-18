@@ -313,6 +313,8 @@ class YellowButton extends StatelessWidget {
   final double? radius;
   final void Function()? onTap;
   final bool? isLoading;
+  final Color? backgroundColor;
+  final Color? forGroundColor;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   const YellowButton({
@@ -326,6 +328,8 @@ class YellowButton extends StatelessWidget {
     this.isLoading,
     this.prefixIcon,
     this.suffixIcon,
+    this.backgroundColor,
+    this.forGroundColor,
   });
 
   @override
@@ -343,12 +347,12 @@ class YellowButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(
               (isLoading ?? false) ? 55.sp : radius ?? 8.sp,
             ),
-            color: AppColors.yellow230,
+            color: backgroundColor ?? AppColors.yellow230,
           ),
           child: Center(
             child: isLoading ?? false
                 ? CircularProgressIndicator(
-                    color: AppColors.black,
+                    color: forGroundColor ?? AppColors.black,
                   )
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -361,7 +365,7 @@ class YellowButton extends StatelessWidget {
                         text,
                         style: TextStyle(
                           fontSize: fontSize ?? 16.sp,
-                          color: AppColors.black,
+                          color: forGroundColor ?? AppColors.black,
                         ),
                       ),
                       suffixIcon ??

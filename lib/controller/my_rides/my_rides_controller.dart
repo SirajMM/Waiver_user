@@ -5,21 +5,30 @@ import 'package:waiver_user/backend/model/my_rides/my_rides_model.dart';
 import 'package:waiver_user/backend/parser/my_rides/my_rides_parser.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
 
+import '../../backend/model/scheduled_rides/scheduled_ride_model.dart';
+
 class MyRidesController extends GetxController {
   final MyRidesParser parser;
   MyRidesController({required this.parser});
 
   RxList<Result> ridesData = <Result>[].obs;
+  RxList<ScheduledRideData> scheduledRides = <ScheduledRideData>[].obs;
   RxBool isLoading = false.obs;
+  RxBool isScheduledLoading = false.obs;
   RxBool isError = false.obs;
+  RxBool isScheduledError = false.obs;
 
   @override
   Future<void> onInit() async {
     super.onInit();
-    // try {
-    //   isLoading.value = true;
+    isError.value = false;
+    isScheduledError.value = false;
 
-    await getRides();
+    await Future.wait([
+      getScheduledRides(),
+      getRides(),
+    ]);
+
     scrollController.addListener(() {
       if (scrollController.position.maxScrollExtent ==
           scrollController.position.pixels) {
@@ -54,8 +63,9 @@ class MyRidesController extends GetxController {
       } else {
         isError.value = true;
       }
-    } catch (e) {
+    } catch (e, s) {
       isError.value = true;
+      AppConstants.handleError(e, s: s);
     } finally {
       if (!disableLoader) isLoading.value = false;
     }
@@ -63,16 +73,36 @@ class MyRidesController extends GetxController {
 
   Future<void> getScheduledRides({bool disableLoader = false}) async {
     try {
+      scheduledRides.clear();
+      isScheduledLoading.value = true;
       final response = await ApiServices.getScheduledRides();
-      if (response.statusCode == 200) {
+      if (response.status == 200) {
+        scheduledRides.value = response.data ?? [];
       } else {
-        isError.value = true;
+        isScheduledError.value = true;
       }
     } catch (e, s) {
-      isError.value = true;
+      isScheduledError.value = true;
       AppConstants.handleError(e, s: s);
     } finally {
-      if (!disableLoader) isLoading.value = false;
+      isScheduledLoading.value = false;
+      // if (!disableLoader) isLoading.value = false;
+    }
+  }
+
+  Future<void> cancelScheduledRide({required ScheduledRideData data}) async {
+    try {
+      data.isLoading.value = true;
+      final response = await ApiServices.cancelScheduledRide(id: data.id ?? '');
+      if (response.statusCode == 200) {
+        AppConstants.showToast(message: 'Ride Cancelled', isSuccess: true);
+      } else {
+        AppConstants.showToast(message: 'Something went wrong');
+      }
+    } catch (e, s) {
+      AppConstants.handleError(e, s: s);
+    } finally {
+      data.isLoading.value = false;
     }
   }
 
@@ -103,8 +133,8 @@ class MyRidesController extends GetxController {
                 : '${item.driver} removed from favorite',
             isSuccess: newFavStatus);
       }
-    } catch (_) {
-      AppConstants.showToast(message: 'Something went wrong');
+    } catch (e, s) {
+      AppConstants.handleError(e, s: s);
     } finally {
       item.isFaveIconLoading?.value = false;
     }

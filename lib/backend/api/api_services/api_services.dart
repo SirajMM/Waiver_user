@@ -30,6 +30,7 @@ import 'package:waiver_user/main.dart';
 import 'package:waiver_user/backend/model/subscrption/subscription_model.dart';
 
 import '../../model/refer/refer_model.dart';
+import '../../model/scheduled_rides/scheduled_ride_model.dart';
 
 class ApiServices extends GetxService {
   final String appBaseUrl;
@@ -714,9 +715,26 @@ class ApiServices extends GetxService {
     );
   }
 
-  static Future<http.Response> getScheduledRides() async {
-    return await Interceptor().get(
+  static Future<ScheduledRideModel> getScheduledRides() async {
+    final response = await Interceptor().get(
       Uri.https(AppUrls.base, AppUrls.getScheduledRides),
+      headers: {
+        "Authorization": getToken(),
+        'Content-Type': 'application/json'
+      },
+    );
+    if (response.statusCode == 200) {
+      return scheduledRideModelFromJson(response.body);
+    } else {
+      throw HttpException(response.body);
+    }
+  }
+
+  static Future<http.Response> cancelScheduledRide({required String id}) async {
+    Map<String, String> body = {"ride_status": "RED"};
+    return await Interceptor().put(
+      Uri.https(AppUrls.base, "${AppUrls.cancelScheduledRide}$id/"),
+      body: json.encode(body),
       headers: {
         "Authorization": getToken(),
         'Content-Type': 'application/json'

@@ -75,4 +75,5 @@ class AppUrls {
   static String reviewRide = "/api/v2/user/review-ride/";
   static String bookFavRide = "/api/v2/user/book-favourite-ride/";
   static String getScheduledRides = "/api/v2/scheduled-rides/list/";
+  static String cancelScheduledRide = "/api/v2/scheduled-rides/cancel/";
 }
