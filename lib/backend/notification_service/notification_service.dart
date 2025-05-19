@@ -11,6 +11,9 @@ import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
+import 'package:intl/intl.dart';
+
+import '../../core/widgets/scheduled_booking_confirm_dialog.dart';
 
 class NotificationService {
   static Future<void> onInit() async {
@@ -109,6 +112,17 @@ class NotificationService {
       // homeController.passengerState.value = PassengerState.review;
     } else if (data.rideStatus == "RID") {
       homeController.passengerState.value = PassengerState.review;
+    } else if (data.rideStatus == "SCD") {
+      DateTime? utcTime = DateTime.tryParse(data.bookingTime.toString());
+      DateTime istTime = utcTime!.add(const Duration(hours: 5, minutes: 30));
+      String formattedIst =
+          DateFormat("EEEE, d MMMM y 'at' hh:mm a").format(istTime);
+      Get.dialog(BookingRideCard(
+        id: data.rideId ?? '',
+        dropLocation: data.endLoc ?? '',
+        pickupLocation: data.startLoc ?? '',
+        scheduledTime: formattedIst,
+      ));
     }
   }
 

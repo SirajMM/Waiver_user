@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+
 import 'package:waiver_user/backend/model/scheduled_rides/scheduled_ride_model.dart';
+
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import '../../../assets/icons.dart';
@@ -13,12 +15,37 @@ class ScheduledRideWidget extends StatelessWidget {
 
   ScheduledRideWidget({super.key, required this.item});
 
+  Map<String, dynamic> getStatusProperties(String? status) {
+    switch (status?.toUpperCase()) {
+      case 'RRSD':
+        return {
+          'text': 'Cancelled',
+          'color': Colors.red.shade100,
+          'textColor': Colors.red.shade700,
+        };
+      case 'CAD':
+        return {
+          'text': 'Completed',
+          'color': Colors.green.shade100,
+          'textColor': Colors.green.shade700,
+        };
+      case 'SCD':
+      default:
+        return {
+          'text': 'On Going',
+          'color': Colors.orange.shade100,
+          'textColor': Colors.orange.shade700,
+        };
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final MyRidesController controller = Get.find();
     DateTime dateTime = DateTime.parse(item.startTime.toString());
     String formattedDate =
         DateFormat('d MMM yyyy \'at\' h:mma').format(dateTime);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         double width = constraints.maxWidth;
@@ -26,64 +53,105 @@ class ScheduledRideWidget extends StatelessWidget {
 
         return Container(
           decoration: BoxDecoration(
-              color: context.theme.cardColor,
-              borderRadius: BorderRadius.circular(15)),
+            color: context.theme.cardColor,
+            borderRadius: BorderRadius.circular(15),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 6,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
           margin: EdgeInsets.symmetric(horizontal: padding, vertical: 10.sp),
           padding: EdgeInsets.all(padding),
           child: Column(
             children: [
-              Wrap(
-                spacing: 8.sp,
-                runSpacing: 8.sp,
-                runAlignment: WrapAlignment.spaceBetween,
-                children: [
-                  _buildInfoIcon(
-                      Icons.location_on_sharp, item.distance.toString() + "km"),
-                  // _buildInfoIcon(Icons.access_time_filled_outlined,
-                  //     '${(item.duration! ~/ 60)} mins'),
-                  SizedBox(height: 16.sp),
-                  _buildInfoIcon(
-                      Icons.account_balance_wallet_rounded, "₹${item.amount}"),
-                ],
-              ),
-              SizedBox(height: 16.sp),
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  GetX<MyRidesController>(
+                    builder: (controller) {
+                      return Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 12.sp, vertical: 6.sp),
+                        decoration: BoxDecoration(
+                          color: getStatusProperties(
+                              item.rideStatus?.value)['color'],
+                          borderRadius: BorderRadius.circular(20.sp),
+                        ),
+                        child: Text(
+                          getStatusProperties(item.rideStatus?.value)['text'],
+                          style: TextStyle(
+                            color: getStatusProperties(
+                                item.rideStatus?.value)['textColor'],
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13.sp,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                   Flexible(
                     child: Text(
-                      "Date & Time : $formattedDate",
+                      "$formattedDate",
                       overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14.sp,
+                        color: context.theme.textTheme.titleMedium?.color,
+                      ),
+                      textAlign: TextAlign.right,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 16.sp),
+              SizedBox(height: 18.sp),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildInfoIcon(
+                    Icons.location_on_sharp,
+                    "${item.distance} km",
+                  ),
+                  _buildInfoIcon(
+                    Icons.account_balance_wallet_rounded,
+                    "₹${item.amount}",
+                  ),
+                ],
+              ),
+              SizedBox(height: 20.sp),
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8.sp),
+                  borderRadius: BorderRadius.circular(12.sp),
                   border: Border.all(
-                      color: context.theme.dividerColor, width: 1.5.sp),
+                    color: context.theme.dividerColor,
+                    width: 1.5.sp,
+                  ),
+                  color: context.theme.colorScheme.surface,
                 ),
                 padding:
-                    EdgeInsets.symmetric(horizontal: 8.sp, vertical: 15.sp),
+                    EdgeInsets.symmetric(horizontal: 12.sp, vertical: 20.sp),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Image.asset(
                       AppIcons.startAndStop,
                       height: 80.sp,
                     ),
-                    SizedBox(width: 8.sp),
+                    SizedBox(width: 14.sp),
                     Expanded(
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             item.startLocation ?? "",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              color: context.theme.textTheme.titleMedium?.color,
+                            ),
                           ),
                           SizedBox(height: 14.sp),
                           Container(
@@ -96,6 +164,10 @@ class ScheduledRideWidget extends StatelessWidget {
                             item.endLocation ?? "",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              color: context.theme.textTheme.titleMedium?.color,
+                            ),
                           ),
                         ],
                       ),
@@ -103,18 +175,22 @@ class ScheduledRideWidget extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: 16.sp),
+              SizedBox(height: 20.sp),
               Obx(() {
-                return YellowButton(
-                  text: 'Cancel Ride',
-                  isLoading: item.isLoading.value,
-                  onTap: () {
-                    controller.cancelScheduledRide(data: item);
-                  },
-                  backgroundColor: AppColors.black,
-                  forGroundColor: AppColors.white,
-                );
-              })
+                if (item.rideStatus!.value == "SCD")
+                  return YellowButton(
+                    text: 'Cancel Ride',
+                    height: 44,
+                    isLoading: item.isLoading.value,
+                    onTap: () {
+                      controller.cancelScheduledRide(data: item);
+                    },
+                    backgroundColor: AppColors.black,
+                    forGroundColor: AppColors.white,
+                    fontSize: 16.sp,
+                  );
+                return SizedBox.shrink();
+              }),
             ],
           ),
         );

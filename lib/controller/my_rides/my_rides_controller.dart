@@ -13,6 +13,7 @@ class MyRidesController extends GetxController {
 
   RxList<Result> ridesData = <Result>[].obs;
   RxList<ScheduledRideData> scheduledRides = <ScheduledRideData>[].obs;
+  RxMap<String, dynamic> scheduledStatus = <String, dynamic>{}.obs;
   RxBool isLoading = false.obs;
   RxBool isScheduledLoading = false.obs;
   RxBool isError = false.obs;
@@ -96,6 +97,7 @@ class MyRidesController extends GetxController {
       final response = await ApiServices.cancelScheduledRide(id: data.id ?? '');
       if (response.statusCode == 200) {
         AppConstants.showToast(message: 'Ride Cancelled', isSuccess: true);
+        data.rideStatus!.value = 'RRSD';
       } else {
         AppConstants.showToast(message: 'Something went wrong');
       }

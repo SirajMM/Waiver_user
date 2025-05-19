@@ -610,11 +610,25 @@ class HomeController extends GetxController implements GetxService {
         passengerState.value = PassengerState.idle;
         Get.until((route) => route.settings.name == AppRoutes.getHome());
       }
-    } catch (e) {
-      AppConstants.showToast(message: 'Oops Something went wrong');
+    } catch (e, s) {
+      AppConstants.handleError(e, s: s);
     } finally {
       reviewBtLoading.value = false;
       recenter();
+    }
+  }
+
+  Future<void> acceptOrRejectScheduledRide(id, rideStatus) async {
+    try {
+      final res = await ApiServices.changeScheduledRideStatus(
+          id: id, rideStatus: rideStatus);
+      if (res.statusCode == 200) {
+        AppConstants.showToast(message: 'Success.', isSuccess: true);
+      } else {
+        AppConstants.showToast(message: 'Failed');
+      }
+    } catch (e, s) {
+      AppConstants.handleError(e, s: s);
     }
   }
 

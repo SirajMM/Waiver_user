@@ -48,7 +48,7 @@ class ScheduledRideData {
   final int? duration;
   final String? distance;
   final String? returnDistance;
-  final String? rideStatus;
+  RxString? rideStatus;
   final String? amount;
   final bool? isPaid;
   final DateTime? paidTime;
@@ -73,7 +73,7 @@ class ScheduledRideData {
     required this.duration,
     required this.distance,
     required this.returnDistance,
-    required this.rideStatus,
+    this.rideStatus,
     required this.amount,
     required this.isPaid,
     required this.paidTime,
@@ -104,7 +104,7 @@ class ScheduledRideData {
         duration: json['duration'] as int?,
         distance: json['distance'] as String?,
         returnDistance: json['return_distance'] as String?,
-        rideStatus: json['ride_status'] as String?,
+        rideStatus: RxString(json['ride_status'] ?? ''),
         amount: json['amount'] as String?,
         isPaid: json['is_paid'] as bool?,
         paidTime: json['paid_time'] != null
@@ -137,7 +137,7 @@ class ScheduledRideData {
         'duration': duration,
         'distance': distance,
         'return_distance': returnDistance,
-        'ride_status': rideStatus,
+        'ride_status': rideStatus?.value,
         'amount': amount,
         'is_paid': isPaid,
         'paid_time': paidTime?.toIso8601String(),
