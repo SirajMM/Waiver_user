@@ -17,11 +17,18 @@ class ScheduledRideWidget extends StatelessWidget {
 
   Map<String, dynamic> getStatusProperties(String? status) {
     switch (status?.toUpperCase()) {
-      case 'RRSD':
+      case 'RRSD' || 'CRSD':
         return {
           'text': 'Cancelled',
           'color': Colors.red.shade100,
           'textColor': Colors.red.shade700,
+        };
+
+      case 'ARSD':
+        return {
+          'text': 'Scheduled',
+          'color': Colors.green.shade100,
+          'textColor': Colors.green.shade700,
         };
       case 'CAD':
         return {
@@ -42,9 +49,16 @@ class ScheduledRideWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final MyRidesController controller = Get.find();
-    DateTime dateTime = DateTime.parse(item.startTime.toString());
-    String formattedDate =
-        DateFormat('d MMM yyyy \'at\' h:mma').format(dateTime);
+    // DateTime dateTime = DateTime.parse(item.startTime.toString());
+    // String formattedDate =
+    //     DateFormat('d MMM yyyy \'at\' h:mma').format(dateTime);
+
+    String formatISTTime(String startTime) {
+      DateTime dateTime = DateTime.parse(startTime).toLocal();
+      String formattedDate =
+          DateFormat('d MMM yyyy \'at\' h:mm a').format(dateTime);
+      return formattedDate;
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -94,7 +108,7 @@ class ScheduledRideWidget extends StatelessWidget {
                   ),
                   Flexible(
                     child: Text(
-                      "$formattedDate",
+                      formatISTTime(item.startTime.toString()),
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.w500,

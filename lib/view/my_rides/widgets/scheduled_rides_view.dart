@@ -11,22 +11,28 @@ class ScheduledRidesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final MyRidesController controller = Get.find();
-    return ListView(
-      shrinkWrap: true,
-      children: [
-        ...controller.scheduledRides
-            .map((element) => ScheduledRideWidget(
-                  item: element,
-                ))
-            .toList(),
-        // GetX<MyRidesController>(builder: (controller) {
-        //   return controller.total == controller.ridesData.length
-        //       ? SizedBox.shrink()
-        //       : LoadingBarsAnimation(
-        //     height: 200,
-        //   );
-        // })
-      ],
-    );
+    return controller.scheduledRides.isNotEmpty
+        ? ListView(
+            shrinkWrap: true,
+            children: [
+              ...controller.scheduledRides
+                  .map((element) => ScheduledRideWidget(
+                        item: element,
+                      ))
+                  .toList(),
+              // GetX<MyRidesController>(builder: (controller) {
+              //   return controller.total == controller.ridesData.length
+              //       ? SizedBox.shrink()
+              //       : LoadingBarsAnimation(
+              //     height: 200,
+              //   );
+              // })
+            ],
+          )
+        : Center(
+            child: Text(
+            'No Rides Available',
+            style: context.theme.textTheme.bodyLarge,
+          ));
   }
 }

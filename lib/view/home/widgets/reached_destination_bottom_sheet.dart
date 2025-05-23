@@ -72,7 +72,9 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                     height: 25.sp,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(5.sp),
-                      border: Border.all(color: context.theme.indicatorColor.withValues(alpha: .5)),
+                      border: Border.all(
+                          color: context.theme.indicatorColor
+                              .withValues(alpha: .5)),
                     ),
                     child: Text(e),
                   ))
@@ -117,7 +119,8 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
       padding: EdgeInsets.all(10.sp),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10.sp),
-        border: Border.all(color: context.theme.indicatorColor.withValues(alpha: .5)),
+        border: Border.all(
+            color: context.theme.indicatorColor.withValues(alpha: .5)),
       ),
       child: Row(
         children: [
@@ -140,7 +143,8 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    Divider(color: context.theme.indicatorColor.withOpacity(.5)),
+                    Divider(
+                        color: context.theme.indicatorColor.withOpacity(.5)),
                     Text(
                       controller.startLocation.value,
                       maxLines: 1,
@@ -163,7 +167,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             YellowButton(
-              onTap: () => Get.toNamed(AppRoutes.tripHelp),
+              onTap: () => Get.find<HomeController>().launchWhatsApp(),
               text: "Help",
               width: 220.sp,
             ),
@@ -173,7 +177,9 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                 Text(
                   "Estimated price",
                   style: TextStyle(
-                      fontSize: 12.sp, color: context.theme.indicatorColor.withValues(alpha: .5)),
+                      fontSize: 12.sp,
+                      color:
+                          context.theme.indicatorColor.withValues(alpha: .5)),
                 ),
                 Text(
                   "₹ ${controller.amount}",

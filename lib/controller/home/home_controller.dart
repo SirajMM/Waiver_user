@@ -632,6 +632,12 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
+  Future<void> launchWhatsApp({String message = ''}) async {
+    final Uri whatsapp =
+        Uri.parse('https://api.whatsapp.com/send?phone=918943099085&text=Hi');
+    await launchUrl(whatsapp);
+  }
+
   void saveLocationData(loc.LocationData locationData) {
     box.write(BoxKeys.lastLocation, {
       'latitude': locationData.latitude,

@@ -97,7 +97,7 @@ class MyRidesController extends GetxController {
       final response = await ApiServices.cancelScheduledRide(id: data.id ?? '');
       if (response.statusCode == 200) {
         AppConstants.showToast(message: 'Ride Cancelled', isSuccess: true);
-        data.rideStatus!.value = 'RRSD';
+        data.rideStatus!.value = 'CRSD';
       } else {
         AppConstants.showToast(message: 'Something went wrong');
       }

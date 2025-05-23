@@ -731,7 +731,7 @@ class ApiServices extends GetxService {
   }
 
   static Future<http.Response> cancelScheduledRide({required String id}) async {
-    Map<String, String> body = {"ride_status": "RRSD"};
+    Map<String, String> body = {"ride_status": "CRSD"};
     return await Interceptor().put(
       Uri.https(AppUrls.base, "${AppUrls.cancelScheduledRide}$id/"),
       body: json.encode(body),
@@ -746,7 +746,7 @@ class ApiServices extends GetxService {
       {required String id, required String rideStatus}) async {
     Map<String, String> body = {
       "ride_status": rideStatus,
-      "id": id,
+      "ride_id": id,
     };
     return await Interceptor().put(
       Uri.https(AppUrls.base, "${AppUrls.changeScheduledRideStatus}"),

@@ -61,7 +61,7 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
               width: 250.sp,
               child: GetX<HomeController>(builder: (controller) {
                 return Text(
-                  controller.pickUpLocation?.name.value ?? "Unknown Location",
+                  (controller.pickUpLocation?.name.value) ?? "Unknown Location",
                   maxLines: 1,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,

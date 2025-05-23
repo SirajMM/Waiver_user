@@ -17,9 +17,14 @@ class MyRideWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final MyRidesController controller = Get.find();
-    DateTime dateTime = DateTime.parse(item.startTime.toString());
-    String formattedDate =
-        DateFormat('d MMM yyyy \'at\' h:mma').format(dateTime);
+
+    String formatISTTime(String startTime) {
+      DateTime dateTime = DateTime.parse(startTime).toLocal();
+      String formattedDate =
+          DateFormat('d MMM yyyy \'at\' h:mm a').format(dateTime);
+      return formattedDate;
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         double width = constraints.maxWidth;
@@ -139,7 +144,7 @@ class MyRideWidget extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      "Date & Time : $formattedDate",
+                      "Date & Time : ${formatISTTime(item.startTime.toString())}",
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

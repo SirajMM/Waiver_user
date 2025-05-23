@@ -9,6 +9,8 @@ import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/helper/router.dart';
 
+import '../../controller/home/home_controller.dart';
+
 class LeftMenu extends StatelessWidget {
   const LeftMenu({super.key});
 
@@ -112,7 +114,7 @@ class LeftMenu extends StatelessWidget {
           ),
           LeftMenuItem(
             item: leftMenuController.help,
-            onTap: () => Get.toNamed(AppRoutes.getUserHelp()),
+            onTap: () => Get.find<HomeController>().launchWhatsApp(),
           ),
           SizedBox(
             height: 30.sp,

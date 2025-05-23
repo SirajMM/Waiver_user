@@ -163,7 +163,8 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         YellowButton(
-                          onTap: () => Get.toNamed(AppRoutes.tripHelp),
+                          onTap: () =>
+                              Get.find<HomeController>().launchWhatsApp(),
                           text: "Help",
                           width: 220.sp,
                         ),
