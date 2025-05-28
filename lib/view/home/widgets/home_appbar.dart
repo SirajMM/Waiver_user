@@ -11,6 +11,7 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final HomeController controller = Get.find<HomeController>();
     return AppBar(
       systemOverlayStyle: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -59,16 +60,21 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
           children: [
             Container(
               width: 250.sp,
-              child: GetX<HomeController>(builder: (controller) {
-                return Text(
-                  (controller.pickUpLocation?.name.value) ?? "Unknown Location",
-                  maxLines: 1,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style:
-                      TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w500),
-                );
-              }),
+              child: controller.pickUpLocation == null
+                  ? Text("Unknown Location",
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 18.sp, fontWeight: FontWeight.w500))
+                  : Obx(() => Text(
+                        controller.pickUpLocation!.name.value ?? '',
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 18.sp, fontWeight: FontWeight.w500),
+                      )),
             ),
             SizedBox(
               width: 30.sp,

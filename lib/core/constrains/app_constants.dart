@@ -57,14 +57,10 @@ class AppConstants {
     if (e is SocketException) {
       errorMessage = 'Network error: ${e.message}';
     } else if (e is HttpException) {
-      if (e.message.isNotEmpty) {
-        try {
-          final error = jsonDecode(e.message);
-          errorMessage = error['message'];
-        } catch (e) {
-          errorMessage = 'Something went wrong';
-        }
-      } else {
+      try {
+        final error = jsonDecode(e.message);
+        errorMessage = error['message'] ?? 'Something went wrong';
+      } catch (_) {
         errorMessage = 'Something went wrong';
       }
     } else if (e is TimeoutException) {

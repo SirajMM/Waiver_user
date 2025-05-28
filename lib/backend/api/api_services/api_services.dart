@@ -73,11 +73,11 @@ class ApiServices extends GetxService {
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
         body: body);
 
-    // if (response.statusCode == 200) {
-    return verifyOtpResponseModelFromJson(response.body);
-    // } else {
-    //   throw HttpException(response.body);
-    // }
+    if (response.statusCode == 200) {
+      return verifyOtpResponseModelFromJson(response.body);
+    } else {
+      throw HttpException(response.body);
+    }
   }
 
   static Future<GetNotificationsResponseModel> getNotifications() async {

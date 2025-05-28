@@ -16,10 +16,9 @@ class ProfileController extends GetxController implements GetxService {
 
     try {
       isLoading.value = true;
-      await Future.wait([
-        getProfile(),
-        getVehicles(),
-      ]);
+
+      await getProfile();
+
       isError.value = false;
     } catch (error) {
       isError.value = false;

@@ -9,6 +9,8 @@ import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
 
+import '../../core/widgets/ride_cancelled_dialog.dart';
+
 class TripHelpController extends GetxController implements GetxService {
   final TripHelpParser parser;
   TripHelpController({required this.parser});
@@ -25,7 +27,8 @@ class TripHelpController extends GetxController implements GetxService {
 
   getTripCancelReasons() async {
     try {
-      TripCancelResponseModel response = await ApiServices.getRideCancelReasons();
+      TripCancelResponseModel response =
+          await ApiServices.getRideCancelReasons();
       tripCancelData.value = response.data ?? [];
     } catch (e) {
       AppConstants.showToast(message: 'Something went wrong');
@@ -56,7 +59,7 @@ class TripHelpController extends GetxController implements GetxService {
             Get.back();
           }
 
-          Get.defaultDialog(middleText: "This order has been cancelled");
+          await Get.dialog(RideCancelledDialog());
         }
       } else {
         AppConstants.showToast(message: 'Select reason to cancel ride');

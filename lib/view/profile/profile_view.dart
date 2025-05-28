@@ -62,7 +62,9 @@ class ProfileScreen extends StatelessWidget {
                           title: 'Gender',
                           data: controller.profileData.value.gender == 'M'
                               ? 'Male'
-                              : 'Female',
+                              : controller.profileData.value.gender == 'F'
+                                  ? 'Female'
+                                  : "",
                           icon: AppIcons.genderIcon,
                           isEditable: false,
                         ),

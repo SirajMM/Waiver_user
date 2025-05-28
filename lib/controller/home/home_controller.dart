@@ -23,7 +23,11 @@ import '../../backend/model/home/home_model.dart';
 import '../../backend/model/ride_option/ride_options_model.dart';
 import '../../backend/model/ride_start/ride_start_model.dart';
 import '../../backend/model/trip_start/trip_start_model.dart';
+import '../../core/widgets/confirm_payment_with_driver_dialog.dart';
+import '../../core/widgets/payment_method_changed_dialog.dart';
+import '../../core/widgets/ride_cancelled_dialog.dart';
 import '../../core/widgets/sheduled_dialog.dart';
+import '../../core/widgets/text_fields/payment_dialog.dart';
 
 class HomeController extends GetxController implements GetxService {
   final HomeParser parser;
@@ -52,18 +56,27 @@ class HomeController extends GetxController implements GetxService {
         svgToBitmapDescriptor(AppIcons.mapMarker),
         svgToBitmapDescriptor(AppIcons.destinationMapMarker),
       ];
-      if (currentLocation == null) apis.add(loc.Location().getLocation());
+      // if (currentLocation == null) apis.add(loc.Location().getLocation());
 
       final results = await Future.wait(apis);
 
       customIcon = results[1] as BitmapDescriptor;
       destinationPositionIcon = results[2] as BitmapDescriptor;
-      if (currentLocation == null)
-        currentLocation = results[3] as loc.LocationData;
-      pickUpLocation = TripsLocations(
-          latitude: Rx(currentLocation?.latitude),
-          longitude: Rx(currentLocation?.longitude),
-          name: "".obs);
+      // if (currentLocation == null)
+      //   currentLocation = results[3] as loc.LocationData;
+      // pickUpLocation = TripsLocations(
+      //     latitude: Rx(currentLocation?.latitude),
+      //     longitude: Rx(currentLocation?.longitude),
+      //     name: "".obs);
+      if (currentLocation != null) {
+        pickUpLocation = TripsLocations(
+            latitude: Rx(currentLocation?.latitude),
+            longitude: Rx(currentLocation?.longitude),
+            name: "".obs);
+      } else {
+        pickUpLocation = TripsLocations(
+            latitude: Rx(9.9816), longitude: Rx(76.2999), name: "".obs);
+      }
 
       isLoading.value = false;
       loc.Location().onLocationChanged.listen((newLoc) {
@@ -83,8 +96,6 @@ class HomeController extends GetxController implements GetxService {
               ),
             );
           }
-
-          update();
         }
       });
 
@@ -92,7 +103,6 @@ class HomeController extends GetxController implements GetxService {
 
       getDriverPosition();
       recenter();
-      // saveLocationData(currentLocation!);
     } catch (error, s) {
       isError.value = false;
       log(error.toString(), error: error, stackTrace: s);
@@ -157,14 +167,27 @@ class HomeController extends GetxController implements GetxService {
           driverPostion.value =
               LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
           log("driver location ${driverPostion.value}");
+          // if (driverPostion.value != null &&
+          //     passengerState.value == PassengerState.goingToDestination) {
+          //   polyline.value = Polyline(
+          //     polylineId: PolylineId("route"),
+          //     color: Colors.black,
+          //     width: 5,
+          //     points: [
+          //       driverPostion.value!,
+          //       LatLng(destinationLocation!.latitude.value!,
+          //           destinationLocation!.longitude.value!)
+          //     ],
+          //   );
+          // }
         },
         onError: (error, s) {
-          log("WebSocket error: $error", error: error, stackTrace: s);
+          AppConstants.handleError(error, s: s);
         },
       );
     } catch (e, s) {
       log(e.toString(), error: e, stackTrace: s);
-      AppConstants.showToast(message: 'Failed to get driver location');
+      AppConstants.handleError(e, s: s);
     }
   }
 
@@ -174,12 +197,14 @@ class HomeController extends GetxController implements GetxService {
       PaymentSuccessModel response = await ApiServices.cashPayment(
           body: {"ride_id": box.read(BoxKeys.rideId)});
       if (response.status == 200) {
-        Get.defaultDialog(
-            middleText: "Please Confirm Your payment with the driver");
+        await Get.dialog(ConfirmPaymentWithDriverDialog());
       }
-    } finally {
-      passengerState.value == PassengerState.idle;
+    } catch (e) {
+      AppConstants.handleError(e);
     }
+    // finally {
+    //   passengerState.value = PassengerState.idle;
+    // }
   }
 
   Future<void> changePaymentMethod() async {
@@ -195,7 +220,7 @@ class HomeController extends GetxController implements GetxService {
         paymentType.value = paymentSetResponse.data?.paymentType ?? "";
         print(paymentType.value);
         print(paymentSetResponse.data?.paymentType);
-        Get.defaultDialog(middleText: "Your Payment Method Has been changed");
+        Get.dialog(PaymentMethodChangedDialog());
       }
     } catch (e, s) {
       log(e.toString(), error: e, stackTrace: s);
@@ -209,21 +234,29 @@ class HomeController extends GetxController implements GetxService {
     print(response.data);
     razorpayPaymentId = response.paymentId ?? "";
     razorpaySignature = response.signature ?? "";
+    Get.dialog(PaymentDialog(
+      isSuccess: true,
+      message: response.paymentId ?? '',
+    ));
 
-    Get.defaultDialog(middleText: "Payment Successfull ${response.paymentId}");
     paymentSuccessful();
   }
 
   void handlePaymentError(PaymentFailureResponse response) {
     getRidePayment(rideID.value);
     print(response.message);
-    Get.defaultDialog(middleText: "Payment Error ${response.message}");
+    Get.dialog(PaymentDialog(
+      isSuccess: false,
+      message: response.message ?? '',
+    ));
   }
 
   void handlePaymentExternalWallet(ExternalWalletResponse response) {
     print(response);
-
-    Get.defaultDialog(middleText: "wallet Successfull ${response.walletName}");
+    Get.dialog(PaymentDialog(
+      isSuccess: true,
+      message: response.walletName ?? '',
+    ));
   }
 
   Future<void> paymentSuccessful() async {
@@ -249,9 +282,7 @@ class HomeController extends GetxController implements GetxService {
   BitmapDescriptor? destinationPositionIcon;
 
   Rx<Polyline?> polyline = Rx<Polyline?>(null);
-  List<String> tipMoney = ["20", "50", "100", "Custom"];
-  Rx<String?> selectedTipMoney = Rx<String?>(null);
-  TextEditingController controllerTipMoney = TextEditingController();
+
   RxBool isLoading = false.obs;
   RxBool isError = false.obs;
 
@@ -571,6 +602,8 @@ class HomeController extends GetxController implements GetxService {
       loc.Location().getLocation().then(
         (newLoc) {
           recenterLoading.value = false;
+          pickUpLocation?.latitude.value = newLoc.latitude;
+          pickUpLocation?.longitude.value = newLoc.longitude;
           saveLocationData(newLoc);
           googleMapController?.animateCamera(CameraUpdate.newCameraPosition(
             CameraPosition(

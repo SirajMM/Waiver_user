@@ -13,6 +13,7 @@ import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/widgets/ride_cancelled_dialog.dart';
 import '../../core/widgets/scheduled_booking_confirm_dialog.dart';
 
 class NotificationService {
@@ -102,9 +103,7 @@ class NotificationService {
       homeController.passengerState.value = PassengerState.idle;
       homeController.destinationLocation = null;
       homeController.driverPostion.value = null;
-      Get.defaultDialog(
-          middleText:
-              "Your driver has decided to cancel or end trip, Please contact customer support if necessary");
+      Get.dialog(RideCancelledDialog(isCancelledUser: false));
     } else if (data.rideStatus == "COD") {
       homeController.passengerState.value = PassengerState.idle;
       homeController.driverPostion.value = null;
@@ -112,6 +111,7 @@ class NotificationService {
       // homeController.passengerState.value = PassengerState.review;
     } else if (data.rideStatus == "RID") {
       homeController.passengerState.value = PassengerState.review;
+      if (Get.isDialogOpen ?? false) Get.back();
     } else if (data.rideStatus == "SCD") {
       DateTime? utcTime = DateTime.tryParse(data.bookingTime.toString());
       DateTime istTime = utcTime!.add(const Duration(hours: 5, minutes: 30));

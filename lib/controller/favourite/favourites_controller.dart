@@ -28,6 +28,8 @@ class FavouritesController extends GetxController {
       GetFavoriteDriversResponseModel response =
           await ApiServices.getFavoriteDrivers();
       driverData.value = response.data ?? <FavoriteDriverData>[].obs;
+    } catch (e, s) {
+      AppConstants.handleError(e, s: s);
     } finally {
       isLoading.value = false;
     }
