@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
@@ -102,6 +104,18 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                     Text(
                       "${controller.tripType}",
                       style: TextStyle(fontSize: 14.sp),
+                    ),
+                    SizedBox(height: 10.sp),
+                    Row(
+                      children: [
+                        Icon(Icons.timelapse),
+                        SizedBox(width: 5),
+                        Text(controller.duration.value),
+                        SizedBox(width: 10),
+                        Icon(Icons.add_road),
+                        SizedBox(width: 5),
+                        Text("${controller.distance.value} Km")
+                      ],
                     ),
                     SizedBox(height: 20.sp),
 

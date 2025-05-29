@@ -81,7 +81,18 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                       Align(
                           alignment: Alignment.centerLeft,
                           child: Text("${controller.tripType}")),
-
+                      SizedBox(height: 10.sp),
+                      Row(
+                        children: [
+                          Icon(Icons.timelapse),
+                          SizedBox(width: 5),
+                          Text(controller.duration.value),
+                          SizedBox(width: 10),
+                          Icon(Icons.add_road),
+                          SizedBox(width: 5),
+                          Text("${controller.distance.value} Km")
+                        ],
+                      ),
                       SizedBox(height: 20.sp),
 
                       /// Locations

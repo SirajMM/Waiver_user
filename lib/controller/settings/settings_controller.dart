@@ -70,21 +70,20 @@ class SettingController extends GetxController {
       var response = await ApiServices.deleteAccount(body: {});
       if (response.status == 200) {
         await box.erase();
-        Get.offAndToNamed(AppRoutes.login);
+        AppConstants.showToast(
+            message: "Your Account deleted.", isSuccess: true);
+        Get.offAllNamed(AppRoutes.login);
       } else {
-        Get.showSnackbar(GetSnackBar(
-            duration: const Duration(seconds: 5),
-            backgroundColor: Colors.transparent,
-            padding: EdgeInsets.zero,
-            messageText: AppSnackBar(text: response.message ?? "")));
+        AppConstants.showToast(
+            message: response.message ?? "Oops something went wrong");
       }
     } catch (error) {
-      AppConstants.showToast(message: "OOPS Something went wrong");
+      AppConstants.handleError(error);
     }
   }
 
-  void deleteUser() {
-    Get.showOverlay(
+  Future<void> deleteUser() async {
+    await Get.showOverlay(
         loadingWidget: LoadingBarsAnimation(),
         asyncFunction: () async => deleteAccount());
   }

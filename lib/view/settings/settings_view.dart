@@ -258,7 +258,7 @@ class DeleteAccountBottomSheet extends StatelessWidget {
           ),
           RedButton(
             text: "Delete Account",
-            onTap: () => settingController.deleteAccount(),
+            onTap: settingController.deleteUser,
           ),
           SizedBox(
             height: 20.sp,

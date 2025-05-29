@@ -93,7 +93,8 @@ class HomeScreen extends StatelessWidget {
                         ? AppConstants.darkMapStyle
                         : AppConstants.lightMapStyle,
 
-                    markers: controller.driverPostion.value != null
+                    markers: controller.passengerState.value ==
+                            PassengerState.waitingForDriver
                         ? {
                             Marker(
                               markerId: const MarkerId("pickUp"),
@@ -105,20 +106,20 @@ class HomeScreen extends StatelessWidget {
                               ),
                               anchor: Offset(0.5, 0.5),
                             ),
-                            Marker(
-                              markerId: const MarkerId("destination"),
-                              icon: controller.destinationPositionIcon ??
-                                  BitmapDescriptor.defaultMarker,
-                              position: LatLng(
-                                controller
-                                        .destinationLocation?.latitude.value ??
-                                    0,
-                                controller
-                                        .destinationLocation?.longitude.value ??
-                                    0,
-                              ),
-                              anchor: Offset(0.5, 0.5),
-                            ),
+                            // Marker(
+                            //   markerId: const MarkerId("destination"),
+                            //   icon: controller.destinationPositionIcon ??
+                            //       BitmapDescriptor.defaultMarker,
+                            //   position: LatLng(
+                            //     controller
+                            //             .destinationLocation?.latitude.value ??
+                            //         0,
+                            //     controller
+                            //             .destinationLocation?.longitude.value ??
+                            //         0,
+                            //   ),
+                            //   anchor: Offset(0.5, 0.5),
+                            // ),
                             Marker(
                               markerId: const MarkerId("Driver"),
                               icon: controller.customIcon ??
@@ -130,18 +131,51 @@ class HomeScreen extends StatelessWidget {
                               anchor: Offset(0.5, 0.5),
                             ),
                           }
-                        : {
-                            Marker(
-                                markerId: const MarkerId("1"),
-                                icon: controller.customIcon ??
-                                    BitmapDescriptor.defaultMarker,
-                                position: LatLng(
-                                  controller.pickUpLocation?.latitude.value ??
-                                      0,
-                                  controller.pickUpLocation?.longitude.value ??
-                                      0,
-                                )),
-                          },
+                        : controller.passengerState.value ==
+                                PassengerState.goingToDestination
+                            ? {
+                                Marker(
+                                  markerId: const MarkerId("destination"),
+                                  icon: controller.destinationPositionIcon ??
+                                      BitmapDescriptor.defaultMarker,
+                                  position: LatLng(
+                                    controller.destinationLocation?.latitude
+                                            .value ??
+                                        0.0,
+                                    controller.destinationLocation?.longitude
+                                            .value ??
+                                        0.0,
+                                  ),
+                                  anchor: Offset(0.5, 0.5),
+                                ),
+                                Marker(
+                                  markerId: const MarkerId("Driver"),
+                                  icon: controller.customIcon ??
+                                      BitmapDescriptor.defaultMarker,
+                                  position: LatLng(
+                                    controller.driverPostion.value?.latitude ??
+                                        0.0,
+                                    controller.driverPostion.value?.longitude ??
+                                        0.0,
+                                  ),
+                                  anchor: Offset(0.5, 0.5),
+                                ),
+                              }
+                            : {
+                                if (controller.pickUpLocation?.latitude != null)
+                                  Marker(
+                                      markerId: const MarkerId("current"),
+                                      icon: controller.customIcon ??
+                                          BitmapDescriptor.defaultMarker,
+                                      position: LatLng(
+                                        controller.pickUpLocation?.latitude
+                                                .value ??
+                                            0.0,
+                                        controller.pickUpLocation?.longitude
+                                                .value ??
+                                            0.0,
+                                      )),
+                              },
                     // initialCameraPosition: CameraPosition(
                     //   target: LatLng(
                     //     controller.pickUpLocation?.latitude.value ?? 0,

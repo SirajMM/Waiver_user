@@ -72,7 +72,7 @@ class PaymentDialog extends StatelessWidget {
                 onPressed: () => Get.back(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor:
-                      isSuccess ? AppColors.green19 : AppColors.red,
+                      isSuccess ? AppColors.green33 : Colors.redAccent,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

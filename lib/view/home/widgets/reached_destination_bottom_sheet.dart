@@ -16,6 +16,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    HomeController controller = Get.find<HomeController>();
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -40,6 +41,18 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                 _buildOtpSection(context),
                 SizedBox(height: 15.sp),
                 _buildDriverInfo(context),
+                SizedBox(height: 10.sp),
+                Row(
+                  children: [
+                    Icon(Icons.timelapse),
+                    SizedBox(width: 5),
+                    Text(controller.duration.value),
+                    SizedBox(width: 10),
+                    Icon(Icons.add_road),
+                    SizedBox(width: 5),
+                    Text("${controller.distance.value} Km")
+                  ],
+                ),
                 SizedBox(height: 20.sp),
                 _buildLocationSection(context),
                 SizedBox(height: 20.sp),

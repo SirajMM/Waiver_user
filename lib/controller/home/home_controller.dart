@@ -167,21 +167,38 @@ class HomeController extends GetxController implements GetxService {
           driverPostion.value =
               LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
           log("driver location ${driverPostion.value}");
-          // if (driverPostion.value != null &&
-          //     passengerState.value == PassengerState.goingToDestination) {
-          //   polyline.value = Polyline(
-          //     polylineId: PolylineId("route"),
-          //     color: Colors.black,
-          //     width: 5,
-          //     points: [
-          //       driverPostion.value!,
-          //       LatLng(destinationLocation!.latitude.value!,
-          //           destinationLocation!.longitude.value!)
-          //     ],
-          //   );
-          // }
+          if (driverPostion.value != null &&
+              passengerState.value == PassengerState.goingToDestination &&
+              destinationLocation!.latitude.value != null) {
+            polyline.value = Polyline(
+              polylineId: PolylineId("route"),
+              color: Colors.black,
+              width: 4,
+              points: [
+                driverPostion.value!,
+                LatLng(destinationLocation!.latitude.value!,
+                    destinationLocation!.longitude.value!)
+              ],
+            );
+          } else if (driverPostion.value != null &&
+              passengerState.value == PassengerState.waitingForDriver &&
+              pickUpLocation!.latitude.value != null) {
+            polyline.value = Polyline(
+              polylineId: PolylineId("waiting driver"),
+              color: Colors.black,
+              width: 4,
+              points: [
+                driverPostion.value!,
+                LatLng(pickUpLocation!.latitude.value!,
+                    pickUpLocation!.longitude.value!)
+              ],
+            );
+          } else {
+            polyline.value = null;
+          }
         },
         onError: (error, s) {
+          polyline.value = null;
           AppConstants.handleError(error, s: s);
         },
       );
@@ -197,14 +214,13 @@ class HomeController extends GetxController implements GetxService {
       PaymentSuccessModel response = await ApiServices.cashPayment(
           body: {"ride_id": box.read(BoxKeys.rideId)});
       if (response.status == 200) {
-        await Get.dialog(ConfirmPaymentWithDriverDialog());
+        Get.dialog(ConfirmPaymentWithDriverDialog());
       }
     } catch (e) {
       AppConstants.handleError(e);
+    } finally {
+      passengerState.value = PassengerState.idle;
     }
-    // finally {
-    //   passengerState.value = PassengerState.idle;
-    // }
   }
 
   Future<void> changePaymentMethod() async {
@@ -410,6 +426,8 @@ class HomeController extends GetxController implements GetxService {
 
   RxString driverName = ''.obs;
   RxString tripType = ''.obs;
+  RxString duration = ''.obs;
+  RxString distance = ''.obs;
   RxString rating = '0'.obs;
   RxString rideType = ''.obs;
   RxString driverMobile = ''.obs;
@@ -443,6 +461,8 @@ class HomeController extends GetxController implements GetxService {
         passenger.value = response.data?.passenger ?? "";
         profileImage.value = response.data?.profileImage ?? "";
         vehicle.value = response.data?.vehicle ?? "";
+        distance.value = response.data?.distance ?? "NA";
+        duration.value = formatDuration(response.data?.duration ?? 0);
 
         box.write(BoxKeys.rideId, response.data?.id);
         box.write(BoxKeys.driverId, response.data?.driver);
@@ -693,6 +713,14 @@ class HomeController extends GetxController implements GetxService {
         remainingTime.value--;
       }
     });
+  }
+
+  String formatDuration(int totalSeconds) {
+    int hours = totalSeconds ~/ 3600;
+    int minutes = (totalSeconds % 3600) ~/ 60;
+    // int seconds = totalSeconds % 60;
+
+    return '${hours}h ${minutes}m';
   }
 
   void cancelTimer() {

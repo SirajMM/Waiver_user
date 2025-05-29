@@ -84,7 +84,7 @@ class NotificationService {
       await homeController.getRideDetails(rideId: data.rideId ?? "");
       await homeController.getOtp(type: "APO", rideId: data.rideId ?? "");
       homeController.passengerState.value = PassengerState.driverArrived;
-      homeController.driverPostion.value = null;
+      // homeController.driverPostion.value = null;
     } else if (data.rideStatus == "ONG") {
       homeController.passengerState.value = PassengerState.loading;
       await homeController.getRideDetails(rideId: data.rideId ?? "");
@@ -94,7 +94,9 @@ class NotificationService {
       await homeController.getRideDetails(rideId: data.rideId ?? "");
       await homeController.getOtp(type: "ADO", rideId: data.rideId ?? "");
       homeController.passengerState.value = PassengerState.reachedDestination;
+      homeController.polyline.value = null;
     } else if (data.rideStatus == "PID") {
+      homeController.polyline.value = null;
       homeController.passengerState.value = PassengerState.loading;
       await homeController.getRideDetails(rideId: data.rideId ?? "");
       await homeController.getRidePayment(data.rideId ?? "");
@@ -105,6 +107,7 @@ class NotificationService {
       homeController.driverPostion.value = null;
       Get.dialog(RideCancelledDialog(isCancelledUser: false));
     } else if (data.rideStatus == "COD") {
+      if (Get.isDialogOpen ?? false) Get.back();
       homeController.passengerState.value = PassengerState.idle;
       homeController.driverPostion.value = null;
       homeController.destinationLocation = null;
