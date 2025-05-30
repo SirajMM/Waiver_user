@@ -50,9 +50,9 @@ class AppIcons {
   static String minivanIcon = "assets/icons/minivanIcon.png";
   static String cashYellowIcon = "assets/icons/cashYellowIcon.png";
   static String startAndStop = "assets/icons/start_and_stop.png";
-  static String discountIcon = "assets/icons/discount_icon.png";
-  // static String mapMarker = "assets/icons/map_marker.png";
+
   static String mapMarker = "assets/icons/map_icon_driver.svg";
-  static String driverMapMarker = "assets/icons/driver_map_marker.png";
+
   static String destinationMapMarker = "assets/icons/destination.svg";
+  static String mapLocationPicker = "assets/icons/location_picker.svg";
 }

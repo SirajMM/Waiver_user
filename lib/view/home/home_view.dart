@@ -34,7 +34,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvoked: (value) {
+      onPopInvokedWithResult: (didPop, result) {
         HomeController homeController = Get.find();
 
         print(homeController.passengerState.value);
@@ -153,16 +153,31 @@ class HomeScreen extends StatelessWidget {
                                   icon: controller.customIcon ??
                                       BitmapDescriptor.defaultMarker,
                                   position: LatLng(
-                                    controller.driverPostion.value?.latitude ??
+                                    controller.pickUpLocation?.latitude.value ??
                                         0.0,
-                                    controller.driverPostion.value?.longitude ??
+                                    controller
+                                            .pickUpLocation?.longitude.value ??
                                         0.0,
                                   ),
                                   anchor: Offset(0.5, 0.5),
                                 ),
                               }
                             : {
-                                if (controller.pickUpLocation?.latitude != null)
+                                if (controller.choosingLcFromMap.value)
+                                  Marker(
+                                      markerId: const MarkerId("pick_location"),
+                                      icon: controller.chooseLocIcon!,
+                                      position: LatLng(
+                                        controller.pickUpLocation?.latitude
+                                                .value ??
+                                            0.0,
+                                        controller.pickUpLocation?.longitude
+                                                .value ??
+                                            0.0,
+                                      )),
+                                if (controller.pickUpLocation?.latitude !=
+                                        null &&
+                                    !controller.choosingLcFromMap.value)
                                   Marker(
                                       markerId: const MarkerId("current"),
                                       icon: controller.customIcon ??
@@ -185,7 +200,7 @@ class HomeScreen extends StatelessWidget {
                     // ),
                     initialCameraPosition: CameraPosition(
                       target: LatLng(9.9816, 76.2999),
-                      zoom: 14,
+                      zoom: 15,
                     ),
                     onMapCreated:
                         (GoogleMapController googleMapController) async {

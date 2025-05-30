@@ -37,7 +37,15 @@ class PlanRideScreen extends StatelessWidget {
                 height: 45.sp,
                 buttonColor: AppColors.white,
                 borderColor: AppColors.grey93,
-                onTap: () => Get.back(),
+                onTap: () {
+                  Get.back();
+                  homeController.choosingLcFromMap.value = true;
+                  if (planRideController.pickupLocFocusNode.hasFocus) {
+                    homeController.isPickupLoc.value = true;
+                  } else {
+                    homeController.isPickupLoc.value = false;
+                  }
+                },
                 prefixIcon: Image.asset(AppIcons.locationPinBlack),
                 text: "Select Pickup on map"),
             SizedBox(

@@ -72,60 +72,81 @@ class NotificationService {
 
     OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
     box.write(BoxKeys.paymentType, data.paymentType);
-    log("ride status ${data.rideStatus}");
 
-    if (data.rideStatus == "ACD") {
-      Get.until((route) => route.settings.name == AppRoutes.home);
-      homeController.passengerState.value = PassengerState.loading;
-      await homeController.getRideDetails(rideId: data.rideId ?? "");
-      homeController.passengerState.value = PassengerState.waitingForDriver;
-    } else if (data.rideStatus == "RDP") {
-      homeController.passengerState.value = PassengerState.loading;
-      await homeController.getRideDetails(rideId: data.rideId ?? "");
-      await homeController.getOtp(type: "APO", rideId: data.rideId ?? "");
-      homeController.passengerState.value = PassengerState.driverArrived;
-      // homeController.driverPostion.value = null;
-    } else if (data.rideStatus == "ONG") {
-      homeController.passengerState.value = PassengerState.loading;
-      await homeController.getRideDetails(rideId: data.rideId ?? "");
-      homeController.passengerState.value = PassengerState.goingToDestination;
-    } else if (data.rideStatus == "RDF") {
-      homeController.passengerState.value = PassengerState.loading;
-      await homeController.getRideDetails(rideId: data.rideId ?? "");
-      await homeController.getOtp(type: "ADO", rideId: data.rideId ?? "");
-      homeController.passengerState.value = PassengerState.reachedDestination;
-      homeController.polyline.value = null;
-    } else if (data.rideStatus == "PID") {
-      homeController.polyline.value = null;
-      homeController.passengerState.value = PassengerState.loading;
-      await homeController.getRideDetails(rideId: data.rideId ?? "");
-      await homeController.getRidePayment(data.rideId ?? "");
-      homeController.passengerState.value = PassengerState.makingPayment;
-    } else if (data.rideStatus == "CAD") {
-      homeController.passengerState.value = PassengerState.idle;
-      homeController.destinationLocation = null;
-      homeController.driverPostion.value = null;
-      Get.dialog(RideCancelledDialog(isCancelledUser: false));
-    } else if (data.rideStatus == "COD") {
-      if (Get.isDialogOpen ?? false) Get.back();
-      homeController.passengerState.value = PassengerState.idle;
-      homeController.driverPostion.value = null;
-      homeController.destinationLocation = null;
-      // homeController.passengerState.value = PassengerState.review;
-    } else if (data.rideStatus == "RID") {
-      homeController.passengerState.value = PassengerState.review;
-      if (Get.isDialogOpen ?? false) Get.back();
-    } else if (data.rideStatus == "SCD") {
-      DateTime? utcTime = DateTime.tryParse(data.bookingTime.toString());
-      DateTime istTime = utcTime!.add(const Duration(hours: 5, minutes: 30));
-      String formattedIst =
-          DateFormat("EEEE, d MMMM y 'at' hh:mm a").format(istTime);
-      Get.dialog(BookingRideCard(
-        id: data.rideId ?? '',
-        dropLocation: data.endLoc ?? '',
-        pickupLocation: data.startLoc ?? '',
-        scheduledTime: formattedIst,
-      ));
+    final rideId = data.rideId ?? "";
+    final rideStatus = data.rideStatus;
+    log("ride status ${rideStatus}");
+    switch (rideStatus) {
+      case "ACD":
+        Get.until((route) => route.settings.name == AppRoutes.home);
+        homeController.passengerState.value = PassengerState.loading;
+        await homeController.getRideDetails(rideId: rideId);
+        homeController.passengerState.value = PassengerState.waitingForDriver;
+        break;
+
+      case "RDP":
+        homeController.passengerState.value = PassengerState.loading;
+        await homeController.getRideDetails(rideId: rideId);
+        await homeController.getOtp(type: "APO", rideId: rideId);
+        homeController.passengerState.value = PassengerState.driverArrived;
+        // homeController.driverPostion.value = null;
+        break;
+
+      case "ONG":
+        homeController.passengerState.value = PassengerState.loading;
+        await homeController.getRideDetails(rideId: rideId);
+        homeController.passengerState.value = PassengerState.goingToDestination;
+        break;
+
+      case "RDF":
+        homeController.passengerState.value = PassengerState.loading;
+        await homeController.getRideDetails(rideId: rideId);
+        await homeController.getOtp(type: "ADO", rideId: rideId);
+        homeController.passengerState.value = PassengerState.reachedDestination;
+        homeController.polyline.value = null;
+        break;
+
+      case "PID":
+        homeController.polyline.value = null;
+        homeController.passengerState.value = PassengerState.loading;
+        await homeController.getRideDetails(rideId: rideId);
+        await homeController.getRidePayment(rideId);
+        homeController.passengerState.value = PassengerState.makingPayment;
+        break;
+
+      case "CAD":
+        homeController.passengerState.value = PassengerState.idle;
+        homeController.destinationLocation = null;
+        homeController.driverPostion.value = null;
+        Get.dialog(RideCancelledDialog(isCancelledUser: false));
+        break;
+
+      case "COD":
+        if (Get.isDialogOpen ?? false) Get.back();
+        homeController.passengerState.value = PassengerState.idle;
+        homeController.driverPostion.value = null;
+        homeController.destinationLocation = null;
+        break;
+
+      case "RID":
+        homeController.passengerState.value = PassengerState.review;
+        if (Get.isDialogOpen ?? false) Get.back();
+        break;
+
+      case "SCD":
+        final utcTime = DateTime.tryParse(data.bookingTime.toString());
+        if (utcTime != null) {
+          final istTime = utcTime.add(const Duration(hours: 5, minutes: 30));
+          final formattedIst =
+              DateFormat("EEEE, d MMMM y 'at' hh:mm a").format(istTime);
+          Get.dialog(BookingRideCard(
+            id: rideId,
+            dropLocation: data.endLoc ?? '',
+            pickupLocation: data.startLoc ?? '',
+            scheduledTime: formattedIst,
+          ));
+        }
+        break;
     }
   }
 

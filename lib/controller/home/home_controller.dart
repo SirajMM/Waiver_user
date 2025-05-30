@@ -27,7 +27,7 @@ import '../../core/widgets/confirm_payment_with_driver_dialog.dart';
 import '../../core/widgets/payment_method_changed_dialog.dart';
 import '../../core/widgets/ride_cancelled_dialog.dart';
 import '../../core/widgets/sheduled_dialog.dart';
-import '../../core/widgets/text_fields/payment_dialog.dart';
+import '../../core/widgets/payment_dialog.dart';
 
 class HomeController extends GetxController implements GetxService {
   final HomeParser parser;
@@ -38,7 +38,11 @@ class HomeController extends GetxController implements GetxService {
   RxInt remainingTime = 180.obs;
   Timer? timer;
   RxDouble postRating = 0.0.obs;
+  RxBool choosingLcFromMap = false.obs;
+  RxBool isPickupLoc = false.obs;
   late TextEditingController reviewController;
+  TripsLocations? pickUpLocation;
+  TripsLocations? destinationLocation;
   @override
   void onInit() async {
     super.onInit();
@@ -55,6 +59,7 @@ class HomeController extends GetxController implements GetxService {
         latestActiveRide(),
         svgToBitmapDescriptor(AppIcons.mapMarker),
         svgToBitmapDescriptor(AppIcons.destinationMapMarker),
+        svgToBitmapDescriptor(AppIcons.mapLocationPicker),
       ];
       // if (currentLocation == null) apis.add(loc.Location().getLocation());
 
@@ -62,6 +67,7 @@ class HomeController extends GetxController implements GetxService {
 
       customIcon = results[1] as BitmapDescriptor;
       destinationPositionIcon = results[2] as BitmapDescriptor;
+      chooseLocIcon = results[3] as BitmapDescriptor;
       // if (currentLocation == null)
       //   currentLocation = results[3] as loc.LocationData;
       // pickUpLocation = TripsLocations(
@@ -70,12 +76,14 @@ class HomeController extends GetxController implements GetxService {
       //     name: "".obs);
       if (currentLocation != null) {
         pickUpLocation = TripsLocations(
-            latitude: Rx(currentLocation?.latitude),
-            longitude: Rx(currentLocation?.longitude),
-            name: "".obs);
+            latitude: RxDouble(currentLocation?.latitude ?? 0.0),
+            longitude: RxDouble(currentLocation?.longitude ?? 0.0),
+            name: RxString(''));
       } else {
         pickUpLocation = TripsLocations(
-            latitude: Rx(9.9816), longitude: Rx(76.2999), name: "".obs);
+            latitude: RxDouble(9.9816),
+            longitude: RxDouble(76.2999),
+            name: RxString(''));
       }
 
       isLoading.value = false;
@@ -94,6 +102,19 @@ class HomeController extends GetxController implements GetxService {
                       LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
                 ),
               ),
+            );
+
+            polyline.value = Polyline(
+              polylineId: PolylineId("route"),
+              color: Get.isDarkMode ? Colors.white70 : Colors.black,
+              width: 4,
+              points: [
+                // driverPostion.value!,
+                LatLng(pickUpLocation!.latitude.value!,
+                    pickUpLocation!.longitude.value!),
+                LatLng(destinationLocation?.latitude.value ?? 0.0,
+                    destinationLocation?.longitude.value ?? 0.0)
+              ],
             );
           }
         }
@@ -126,7 +147,7 @@ class HomeController extends GetxController implements GetxService {
     PaymentMethodData(
         name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
   ];
-  RxDouble cameraZoom = 14.0.obs;
+  RxDouble cameraZoom = 15.0.obs;
   RxBool recenterLoading = false.obs;
   RxBool reviewBtLoading = false.obs;
 
@@ -167,25 +188,27 @@ class HomeController extends GetxController implements GetxService {
           driverPostion.value =
               LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
           log("driver location ${driverPostion.value}");
+          // if (passengerState.value == PassengerState.goingToDestination &&
+          //     destinationLocation!.latitude.value != null) {
+          //   polyline.value = Polyline(
+          //     polylineId: PolylineId("route"),
+          //     color: Colors.black,
+          //     width: 4,
+          //     points: [
+          //       // driverPostion.value!,
+          //       LatLng(pickUpLocation!.latitude.value!,
+          //           pickUpLocation!.longitude.value!),
+          //       LatLng(destinationLocation!.latitude.value!,
+          //           destinationLocation!.longitude.value!)
+          //     ],
+          //   );
+          // } else
           if (driverPostion.value != null &&
-              passengerState.value == PassengerState.goingToDestination &&
-              destinationLocation!.latitude.value != null) {
-            polyline.value = Polyline(
-              polylineId: PolylineId("route"),
-              color: Colors.black,
-              width: 4,
-              points: [
-                driverPostion.value!,
-                LatLng(destinationLocation!.latitude.value!,
-                    destinationLocation!.longitude.value!)
-              ],
-            );
-          } else if (driverPostion.value != null &&
               passengerState.value == PassengerState.waitingForDriver &&
               pickUpLocation!.latitude.value != null) {
             polyline.value = Polyline(
               polylineId: PolylineId("waiting driver"),
-              color: Colors.black,
+              color: Get.isDarkMode ? Colors.white70 : Colors.black,
               width: 4,
               points: [
                 driverPostion.value!,
@@ -294,6 +317,7 @@ class HomeController extends GetxController implements GetxService {
   }
 
   BitmapDescriptor? customIcon;
+  BitmapDescriptor? chooseLocIcon;
 
   BitmapDescriptor? destinationPositionIcon;
 
@@ -327,9 +351,6 @@ class HomeController extends GetxController implements GetxService {
       pickUpLocation?.latitude.value = position.target.latitude;
     }
   }
-
-  TripsLocations? pickUpLocation = null;
-  TripsLocations? destinationLocation = null;
 
   Future<String?> getLocationDetails() async {
     if (passengerState.value == PassengerState.idle) {
@@ -522,54 +543,81 @@ class HomeController extends GetxController implements GetxService {
   Future<void> latestActiveRide() async {
     try {
       RideDetailsResponseModel response = await ApiServices.latestActiveRide();
-      log('status ${response.data?.rideStatus}');
+      final rideData = response.data;
+      final rideId = rideData?.id ?? "";
+      final rideStatus = rideData?.rideStatus ?? "";
 
-      if (response.data == null ||
-          (response.data?.rideStatus?.isEmpty ?? false)) {
+      log('status $rideStatus');
+
+      if (rideData == null || rideStatus.isEmpty) {
         passengerState.value = PassengerState.idle;
         return;
       }
-      if (response.data?.rideStatus == "ACD") {
-        Get.until((route) => route.settings.name == AppRoutes.home);
-        passengerState.value = PassengerState.loading;
-        await getRideDetails(rideId: response.data?.id ?? "");
-        passengerState.value = PassengerState.waitingForDriver;
-      } else if (response.data?.rideStatus == "RDP") {
-        passengerState.value = PassengerState.loading;
-        await getRideDetails(rideId: response.data?.id ?? "");
-        await getOtp(type: "APO", rideId: response.data?.id ?? "");
-        passengerState.value = PassengerState.driverArrived;
-        driverPostion.value = null;
-      } else if (response.data?.rideStatus == "ONG") {
-        passengerState.value = PassengerState.loading;
-        await getRideDetails(rideId: response.data?.id ?? "");
-        passengerState.value = PassengerState.goingToDestination;
-        driverPostion.value = null;
-      } else if (response.data?.rideStatus == "RDF") {
-        passengerState.value = PassengerState.loading;
-        await getRideDetails(rideId: response.data?.id ?? "");
-        await getOtp(type: "ADO", rideId: response.data?.id ?? "");
-        passengerState.value = PassengerState.reachedDestination;
-      } else if (response.data?.rideStatus == "PID") {
-        log("passengerState.value = PassengerState.loading");
-        passengerState.value = PassengerState.loading;
-        await getRideDetails(rideId: response.data?.id ?? "");
-        await getRidePayment(response.data?.id ?? "");
-        log(" await getRidePayment(response.data?.id??" ")");
-        passengerState.value = PassengerState.makingPayment;
-      } else if (response.data?.rideStatus == "CAD") {
-        passengerState.value = PassengerState.idle;
-        await getRideDetails(rideId: response.data?.id ?? "");
-        Get.defaultDialog(
-            middleText:
-                "Your driver has decided to cancel or end trip, Please contact customer support if necessary");
-      } else if (response.data?.rideStatus == "COD") {
-        passengerState.value = PassengerState.idle;
-        await getRideDetails(rideId: response.data?.id ?? "");
-      } else {
-        passengerState.value = PassengerState.idle;
+
+      switch (rideStatus) {
+        case "ACD":
+          Get.until((route) => route.settings.name == AppRoutes.home);
+          passengerState.value = PassengerState.loading;
+          await getRideDetails(rideId: rideId);
+          passengerState.value = PassengerState.waitingForDriver;
+          break;
+
+        case "RDP":
+          passengerState.value = PassengerState.loading;
+          await getRideDetails(rideId: rideId);
+          await getOtp(type: "APO", rideId: rideId);
+          passengerState.value = PassengerState.driverArrived;
+          break;
+
+        case "ONG":
+          passengerState.value = PassengerState.loading;
+          final lat = double.tryParse(rideData.endLocationLat ?? "");
+          final long = double.tryParse(rideData.endLocationLong ?? "");
+          if (lat != null && long != null) {
+            destinationLocation = TripsLocations(
+                name: RxString(rideData.endLocation ?? ""),
+                latitude: RxDouble(lat),
+                longitude: RxDouble(long));
+          }
+          log('destination location ${rideData.endLocationLat}');
+          log('destination location ${destinationLocation?.longitude.value}');
+          await getRideDetails(rideId: rideId);
+          passengerState.value = PassengerState.goingToDestination;
+          break;
+
+        case "RDF":
+          passengerState.value = PassengerState.loading;
+          await getRideDetails(rideId: rideId);
+          await getOtp(type: "ADO", rideId: rideId);
+          passengerState.value = PassengerState.reachedDestination;
+          break;
+
+        case "PID":
+          passengerState.value = PassengerState.loading;
+          await getRideDetails(rideId: rideId);
+          await getRidePayment(rideId);
+          log("await getRidePayment($rideId)");
+          passengerState.value = PassengerState.makingPayment;
+          break;
+
+        case "CAD":
+          passengerState.value = PassengerState.idle;
+          await getRideDetails(rideId: rideId);
+          Get.dialog(RideCancelledDialog(isCancelledUser: false));
+
+          break;
+
+        case "COD":
+          passengerState.value = PassengerState.idle;
+          await getRideDetails(rideId: rideId);
+          break;
+
+        default:
+          passengerState.value = PassengerState.idle;
+          break;
       }
     } catch (error, stackTrace) {
+      passengerState.value = PassengerState.idle;
       AppConstants.handleError(error, s: stackTrace);
     }
   }
@@ -619,6 +667,7 @@ class HomeController extends GetxController implements GetxService {
   void recenter() {
     if (!recenterLoading.value) {
       recenterLoading.value = true;
+
       loc.Location().getLocation().then(
         (newLoc) {
           recenterLoading.value = false;
@@ -633,7 +682,7 @@ class HomeController extends GetxController implements GetxService {
           ));
         },
       );
-      cameraZoom.value = 14.0;
+      cameraZoom.value = 15.0;
     }
   }
 
