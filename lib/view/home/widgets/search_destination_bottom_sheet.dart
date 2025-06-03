@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
@@ -57,59 +59,34 @@ class SearchDestination extends StatelessWidget {
                       placeHolder: controller.choosingLcFromMap.value
                           ? ''
                           : "Search Destination",
-                      prefixIcon: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 15.sp),
-                        child: SvgPicture.asset(
-                          controller.choosingLcFromMap.value
-                              ? AppIcons.pinLocationIcon
-                              : AppIcons.searchIcon,
-                          color: AppColors.grey93,
-                        ),
+                      prefixIcon: Padding(
+                        padding: EdgeInsets.only(left: 12),
+                        child: controller.choosingLcFromMap.value
+                            ? Icon(CupertinoIcons.map_pin_ellipse)
+                            : SvgPicture.asset(
+                                AppIcons.searchIcon,
+                                color: AppColors.grey93,
+                              ),
                       ),
                       controller: TextEditingController(
                           text: controller.choosingLcFromMap.value
-                              ? controller.pickUpLocation?.name.value
+                              ? controller.isPickupLoc.value
+                                  ? controller.pickUpLocation?.name.value
+                                  : controller.destinationLocation?.name.value
                               : ''),
                       header: ""),
-                  SizedBox(
-                    height: 10.sp,
-                  ),
-                  YellowButton(
-                    text: controller.isPickupLoc.value
-                        ? 'Confirm Pickup Location'
-                        : 'Confirm Destination',
-                    width: MediaQuery.sizeOf(context).width / 2,
-                    onTap: () {
-                      controller.choosingLcFromMap.value = false;
-                      Get.toNamed(AppRoutes.getSelectLocations(),
-                          arguments: {'fromFav': false});
-                    },
-                  )
-                  // Text(
-                  //   "Explore",
-                  //   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16.sp),
-                  // ),
-                  // SizedBox(
-                  //   height: 10.sp,
-                  // ),
-                  // Row(
-                  //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //     children: homeController.tripTypes
-                  //         .map((trip) =>
-                  //         SolidButton(
-                  //           height: 50.sp,
-                  //           width: 155.sp,
-                  //           prefixIcon: Image.asset(
-                  //             trip.image,
-                  //             width: 50.sp,
-                  //           ),
-                  //           text: trip.text,
-                  //           onTap: () {
-                  //             homeController.selectedTripTypes.value = trip;
-                  //             Get.toNamed(AppRoutes.selectLocations);
-                  //           },
-                  //         ))
-                  //         .toList())
+                  SizedBox(height: 10.sp),
+                  if (controller.choosingLcFromMap.value)
+                    YellowButton(
+                      text: controller.isPickupLoc.value
+                          ? 'Confirm Pickup Location'
+                          : 'Confirm Destination',
+                      width: MediaQuery.sizeOf(context).width / 2,
+                      onTap: () {
+                        Get.toNamed(AppRoutes.getSelectLocations(),
+                            arguments: {'fromFav': false});
+                      },
+                    )
                 ],
               );
             },

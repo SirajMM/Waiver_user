@@ -26,8 +26,14 @@ class PlanRideController extends GetxController {
     isFromFav = args['fromFav'] ?? false;
     pickupLocFocusNode = FocusNode();
     dropLocFocusNode = FocusNode();
+    controllerDestination.text =
+        homeController.destinationLocation?.name.value ?? '';
     controllerPickUp.text = homeController.pickUpLocation?.name.value ?? "";
-    homeController.destinationLocation = null;
+    dropLocFocusNode.requestFocus();
+    if (!homeController.choosingLcFromMap.value) {
+      controllerDestination.clear();
+      homeController.destinationLocation = null;
+    }
   }
 
   @override
@@ -45,17 +51,18 @@ class PlanRideController extends GetxController {
 
   Future<void> selectLocation({required Prediction location}) async {
     try {
-      var selectedLocation = await locationFromAddress(location.description ?? "");
+      var selectedLocation =
+          await locationFromAddress(location.description ?? "");
       if (isDestinationSelected) {
         dropLocFocusNode.unfocus();
         // homeController.destinationLocation?.name.value = location.description ?? "";
         // homeController.destinationLocation?.latitude.value = selectedLocation.first.latitude;
         // homeController.destinationLocation?.longitude.value = selectedLocation.first.longitude;
         controllerDestination.text = location.description ?? "";
-        homeController.destinationLocation = TripsLocations(
-          latitude: RxDouble(selectedLocation.first.latitude),
-          longitude: RxDouble(selectedLocation.first.longitude),
-          name: RxString(location.description ?? ''),
+        homeController.destinationLocation = DropLocations(
+          latitude: selectedLocation.first.latitude,
+          longitude: selectedLocation.first.longitude,
+          name: location.description ?? '',
         );
       } else {
         pickupLocFocusNode.unfocus();
@@ -66,9 +73,9 @@ class PlanRideController extends GetxController {
         // homeController.pickUpLocation?.longitude.value = selectedLocation.first.longitude;
 
         homeController.pickUpLocation = TripsLocations(
-          latitude: RxDouble(selectedLocation.first.latitude),
-          longitude: RxDouble(selectedLocation.first.longitude),
-          name: RxString(location.description ?? ''),
+          latitude: selectedLocation.first.latitude,
+          longitude: selectedLocation.first.longitude,
+          name: location.description ?? '',
         );
       }
       placesList.clear();
@@ -78,18 +85,21 @@ class PlanRideController extends GetxController {
   }
 
   void confirmLocation() {
-    if (homeController.pickUpLocation?.latitude != null &&
-        homeController.destinationLocation?.latitude != null) {
-      Get.toNamed(AppRoutes.getRideOptions(), arguments: {'fromFav': isFromFav});
+    if (homeController.pickUpLocation != null &&
+        homeController.destinationLocation != null) {
+      homeController.choosingLcFromMap.value = false;
+      Get.toNamed(AppRoutes.getRideOptions(),
+          arguments: {'fromFav': isFromFav});
     } else {
       AppConstants.showToast(
-          message: homeController.pickUpLocation?.latitude == null
+          message: homeController.pickUpLocation == null
               ? 'Please select Pickup location'
               : 'Please select drop off location');
     }
   }
 
-  Future<void> getSuggestion({required String location, bool isKeralaOnly = false}) async {
+  Future<void> getSuggestion(
+      {required String location, bool isKeralaOnly = false}) async {
     try {
       if (location.isEmpty) {
         placesList.clear();
@@ -104,14 +114,20 @@ class PlanRideController extends GetxController {
       };
 
       if (isKeralaOnly) {
-        queryParams.addAll({"location": "10.8505,76.2711", "radius": "200000", "strictbounds": "true"});
+        queryParams.addAll({
+          "location": "10.8505,76.2711",
+          "radius": "200000",
+          "strictbounds": "true"
+        });
       }
 
       GetPredictionsResponseModel response =
           await ApiServices.getSuggestion(queryParameters: queryParams);
       if (isKeralaOnly) {
         placesList.value = response.predictions
-                ?.where((p) => p.description?.contains(", Kerala") ?? false) // Filter Kerala cities
+                ?.where((p) =>
+                    p.description?.contains(", Kerala") ??
+                    false) // Filter Kerala cities
                 .toList() ??
             [];
       } else {
@@ -121,6 +137,23 @@ class PlanRideController extends GetxController {
       AppConstants.showToast(message: "OOPS,Something went wrong");
     } finally {
       isSuggestionLoading.value = false;
+    }
+  }
+
+  void selectLocationFromMap() {
+    Get.back();
+    homeController.choosingLcFromMap.value = true;
+    if (pickupLocFocusNode.hasFocus) {
+      homeController.isPickupLoc.value = true;
+    } else {
+      homeController.isPickupLoc.value = false;
+      if (homeController.destinationLocation == null) {
+        homeController.destinationLocation = DropLocations(
+          name: homeController.pickUpLocation?.name.value ?? '',
+          longitude: homeController.pickUpLocation?.longitude.value ?? 0.0,
+          latitude: homeController.pickUpLocation?.latitude.value ?? 0.0,
+        );
+      }
     }
   }
 }

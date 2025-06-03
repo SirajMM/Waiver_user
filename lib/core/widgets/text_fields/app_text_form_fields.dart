@@ -54,10 +54,8 @@ class AppTextFormField extends StatelessWidget {
                 children: [
                   Text(
                     header.tr,
-                    style: TextStyle(
-                        fontSize: 15.sp,
-                        color: themeColors["Black"],
-                        fontWeight: FontWeight.w600),
+                    style:
+                        TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
                   ),
                   SizedBox(
                     height: 7.sp,
@@ -72,7 +70,9 @@ class AppTextFormField extends StatelessWidget {
           controller: controller,
           style: TextStyle(
               fontSize: 16.sp,
-              color: (readOnly ?? false) ? AppColors.black : AppColors.grey93),
+              color: (readOnly ?? false)
+                  ? context.theme.textTheme.bodyMedium?.color
+                  : AppColors.grey93),
           readOnly: readOnly ?? false,
           validator: validator,
           onChanged: onChange,
@@ -270,14 +270,4 @@ class AppDropDownFormField<T> extends StatelessWidget {
       ),
     );
   }
-}
-
-Map<String, Color> themeColors = {
-  "Black": Get.testMode ? AppColors.black : AppColors.white
-};
-
-fu() {}
-
-extension ThemeColorChange on String {
-  Color get theme => themeColors[this] ?? Colors.white;
 }

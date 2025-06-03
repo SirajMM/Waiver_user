@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 
@@ -43,45 +44,52 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
           )),
       centerTitle: true,
       automaticallyImplyLeading: false,
-      title: Container(
-        margin: EdgeInsets.symmetric(vertical: 25.sp, horizontal: 15.sp),
-        padding: EdgeInsets.all(10.sp),
-        decoration: BoxDecoration(
-            color: context.theme.primaryColor,
-            borderRadius: BorderRadius.circular(12.sp),
-            boxShadow: [
-              BoxShadow(
-                  color: context.theme.shadowColor.withValues(alpha: 0.5),
-                  offset: const Offset(0, 0),
-                  blurRadius: 1)
-            ]),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Container(
-              width: 250.sp,
-              child: controller.pickUpLocation == null
-                  ? Text("Unknown Location",
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 18.sp, fontWeight: FontWeight.w500))
-                  : Obx(() => Text(
-                        controller.pickUpLocation!.name.value ?? '',
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 18.sp, fontWeight: FontWeight.w500),
-                      )),
-            ),
-            SizedBox(
-              width: 30.sp,
-            )
-          ],
-        ),
-      ),
+      title: Obx(() {
+        return controller.choosingLcFromMap.value
+            ? Container()
+            : Container(
+                margin:
+                    EdgeInsets.symmetric(vertical: 25.sp, horizontal: 15.sp),
+                padding: EdgeInsets.all(10.sp),
+                decoration: BoxDecoration(
+                    color: context.theme.primaryColor,
+                    borderRadius: BorderRadius.circular(12.sp),
+                    boxShadow: [
+                      BoxShadow(
+                          color:
+                              context.theme.shadowColor.withValues(alpha: 0.5),
+                          offset: const Offset(0, 0),
+                          blurRadius: 1)
+                    ]),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      width: 250.sp,
+                      child: controller.pickUpLocation == null
+                          ? Text("Unknown Location",
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 18.sp, fontWeight: FontWeight.w500))
+                          : Obx(() => Text(
+                                controller.pickUpLocation?.name.value ?? '',
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 18.sp,
+                                    fontWeight: FontWeight.w500),
+                              )),
+                    ),
+                    SizedBox(
+                      width: 30.sp,
+                    )
+                  ],
+                ),
+              );
+      }),
     );
   }
 

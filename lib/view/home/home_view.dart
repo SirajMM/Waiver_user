@@ -37,7 +37,6 @@ class HomeScreen extends StatelessWidget {
       onPopInvokedWithResult: (didPop, result) {
         HomeController homeController = Get.find();
 
-        print(homeController.passengerState.value);
         if (homeController.passengerState.value == PassengerState.idle) {
           exit(0);
         } else {
@@ -84,127 +83,113 @@ class HomeScreen extends StatelessWidget {
                 }),
                 drawer: const LeftMenu(),
                 body: GetX<HomeController>(builder: (controller) {
+                  Set<Marker> _buildMarkers() {
+                    final markers = <Marker>{};
+
+                    switch (controller.passengerState.value) {
+                      case PassengerState.waitingForDriver:
+                        markers.addAll([
+                          Marker(
+                            markerId: const MarkerId("pickUp"),
+                            icon: controller.customIcon ??
+                                BitmapDescriptor.defaultMarker,
+                            position: LatLng(
+                              controller.pickUpLocation?.latitude.value ?? 0,
+                              controller.pickUpLocation?.longitude.value ?? 0,
+                            ),
+                            anchor: const Offset(0.5, 0.5),
+                          ),
+                          Marker(
+                            markerId: const MarkerId("Driver"),
+                            icon: controller.customIcon ??
+                                BitmapDescriptor.defaultMarker,
+                            position: LatLng(
+                              controller.driverPostion.value?.latitude ?? 0,
+                              controller.driverPostion.value?.longitude ?? 0,
+                            ),
+                            anchor: const Offset(0.5, 0.5),
+                          ),
+                        ]);
+                        break;
+
+                      case PassengerState.goingToDestination:
+                        markers.addAll([
+                          Marker(
+                            markerId: const MarkerId("destination"),
+                            icon: controller.destinationPositionIcon ??
+                                BitmapDescriptor.defaultMarker,
+                            position: LatLng(
+                              controller.destinationLocation?.latitude.value ??
+                                  0,
+                              controller.destinationLocation?.longitude.value ??
+                                  0,
+                            ),
+                            anchor: const Offset(0.5, 0.5),
+                          ),
+                          Marker(
+                            markerId: const MarkerId("Driver"),
+                            icon: controller.customIcon ??
+                                BitmapDescriptor.defaultMarker,
+                            position: LatLng(
+                              controller.pickUpLocation?.latitude.value ?? 0,
+                              controller.pickUpLocation?.longitude.value ?? 0,
+                            ),
+                            anchor: const Offset(0.5, 0.5),
+                          ),
+                        ]);
+                        break;
+
+                      default:
+                        if (controller.choosingLcFromMap.value) {
+                          dynamic position = controller.isPickupLoc.value
+                              ? controller.pickUpLocation
+                              : controller.destinationLocation;
+                          final id = controller.isPickupLoc.value
+                              ? "pick_location"
+                              : "destination_location";
+
+                          markers.add(
+                            Marker(
+                              markerId: MarkerId(id),
+                              icon: controller.chooseLocIcon!,
+                              position: LatLng(
+                                position?.latitude.value ?? 0,
+                                position?.longitude.value ?? 0,
+                              ),
+                            ),
+                          );
+                        } else if (controller.pickUpLocation?.latitude !=
+                            null) {
+                          markers.add(
+                            Marker(
+                              markerId: const MarkerId("current"),
+                              icon: controller.customIcon ??
+                                  BitmapDescriptor.defaultMarker,
+                              position: LatLng(
+                                controller.pickUpLocation!.latitude.value,
+                                controller.pickUpLocation!.longitude.value,
+                              ),
+                            ),
+                          );
+                        }
+                    }
+
+                    return markers;
+                  }
+
                   return GoogleMap(
-                    // scrollGesturesEnabled: false,
                     onCameraMove: controller.onCameraMove,
-                    onCameraIdle: () async => controller.pickUpLocation?.name
-                        .value = await controller.getLocationDetails(),
+                    onCameraIdle: controller.onCameraIdle,
                     style: Get.isDarkMode
                         ? AppConstants.darkMapStyle
                         : AppConstants.lightMapStyle,
-
-                    markers: controller.passengerState.value ==
-                            PassengerState.waitingForDriver
-                        ? {
-                            Marker(
-                              markerId: const MarkerId("pickUp"),
-                              icon: controller.customIcon ??
-                                  BitmapDescriptor.defaultMarker,
-                              position: LatLng(
-                                controller.pickUpLocation?.latitude.value ?? 0,
-                                controller.pickUpLocation?.longitude.value ?? 0,
-                              ),
-                              anchor: Offset(0.5, 0.5),
-                            ),
-                            // Marker(
-                            //   markerId: const MarkerId("destination"),
-                            //   icon: controller.destinationPositionIcon ??
-                            //       BitmapDescriptor.defaultMarker,
-                            //   position: LatLng(
-                            //     controller
-                            //             .destinationLocation?.latitude.value ??
-                            //         0,
-                            //     controller
-                            //             .destinationLocation?.longitude.value ??
-                            //         0,
-                            //   ),
-                            //   anchor: Offset(0.5, 0.5),
-                            // ),
-                            Marker(
-                              markerId: const MarkerId("Driver"),
-                              icon: controller.customIcon ??
-                                  BitmapDescriptor.defaultMarker,
-                              position: LatLng(
-                                controller.driverPostion.value?.latitude ?? 0,
-                                controller.driverPostion.value?.longitude ?? 0,
-                              ),
-                              anchor: Offset(0.5, 0.5),
-                            ),
-                          }
-                        : controller.passengerState.value ==
-                                PassengerState.goingToDestination
-                            ? {
-                                Marker(
-                                  markerId: const MarkerId("destination"),
-                                  icon: controller.destinationPositionIcon ??
-                                      BitmapDescriptor.defaultMarker,
-                                  position: LatLng(
-                                    controller.destinationLocation?.latitude
-                                            .value ??
-                                        0.0,
-                                    controller.destinationLocation?.longitude
-                                            .value ??
-                                        0.0,
-                                  ),
-                                  anchor: Offset(0.5, 0.5),
-                                ),
-                                Marker(
-                                  markerId: const MarkerId("Driver"),
-                                  icon: controller.customIcon ??
-                                      BitmapDescriptor.defaultMarker,
-                                  position: LatLng(
-                                    controller.pickUpLocation?.latitude.value ??
-                                        0.0,
-                                    controller
-                                            .pickUpLocation?.longitude.value ??
-                                        0.0,
-                                  ),
-                                  anchor: Offset(0.5, 0.5),
-                                ),
-                              }
-                            : {
-                                if (controller.choosingLcFromMap.value)
-                                  Marker(
-                                      markerId: const MarkerId("pick_location"),
-                                      icon: controller.chooseLocIcon!,
-                                      position: LatLng(
-                                        controller.pickUpLocation?.latitude
-                                                .value ??
-                                            0.0,
-                                        controller.pickUpLocation?.longitude
-                                                .value ??
-                                            0.0,
-                                      )),
-                                if (controller.pickUpLocation?.latitude !=
-                                        null &&
-                                    !controller.choosingLcFromMap.value)
-                                  Marker(
-                                      markerId: const MarkerId("current"),
-                                      icon: controller.customIcon ??
-                                          BitmapDescriptor.defaultMarker,
-                                      position: LatLng(
-                                        controller.pickUpLocation?.latitude
-                                                .value ??
-                                            0.0,
-                                        controller.pickUpLocation?.longitude
-                                                .value ??
-                                            0.0,
-                                      )),
-                              },
-                    // initialCameraPosition: CameraPosition(
-                    //   target: LatLng(
-                    //     controller.pickUpLocation?.latitude.value ?? 0,
-                    //     controller.pickUpLocation?.longitude.value ?? 0,
-                    //   ),
-                    //   zoom: controller.cameraZoom.value,
-                    // ),
-                    initialCameraPosition: CameraPosition(
+                    markers: _buildMarkers(),
+                    initialCameraPosition: const CameraPosition(
                       target: LatLng(9.9816, 76.2999),
                       zoom: 15,
                     ),
-                    onMapCreated:
-                        (GoogleMapController googleMapController) async {
-                      controller.googleMapController = googleMapController;
+                    onMapCreated: (GoogleMapController mapController) async {
+                      controller.googleMapController = mapController;
                       await controller.onMapCreate();
                     },
                     polylines: controller.polyline.value != null

@@ -7,6 +7,7 @@ import '../../../assets/icons.dart';
 import '../../../backend/model/my_rides/my_rides_model.dart';
 import '../../../controller/my_rides/my_rides_controller.dart';
 import '../../../core/colors/app_colors.dart';
+import '../../../core/constrains/app_constants.dart';
 import '../../../core/widgets/app_network_image.dart';
 
 class MyRideWidget extends StatelessWidget {
@@ -132,7 +133,7 @@ class MyRideWidget extends StatelessWidget {
                   _buildInfoIcon(
                       Icons.location_on_sharp, item.distance.toString() + "km"),
                   _buildInfoIcon(Icons.access_time_filled_outlined,
-                      '${(item.duration! ~/ 60)} mins'),
+                      AppConstants.formatSecondsToHrAndMin(item.duration ?? 0)),
                   _buildInfoIcon(
                       Icons.account_balance_wallet_rounded, "₹${item.amount}"),
                 ],

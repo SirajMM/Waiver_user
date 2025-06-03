@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:waiver_user/assets/icons.dart';
+
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/controller/plan_ride/plan_ride_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
@@ -19,50 +20,48 @@ class PlanRideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final HomeController homeController = Get.find();
-    final PlanRideController planRideController = Get.find();
+
     return Scaffold(
-      appBar: CustomAppBar(title: "Plan a ride"),
+      appBar: CustomAppBar(
+        title: "Plan a ride",
+        onBackTap: () => homeController.choosingLcFromMap.value = false,
+      ),
       body: PopScope(
-        onPopInvoked: (value) {
+        onPopInvokedWithResult: (didPop, result) {
           homeController.selectedTripTypes.value = null;
+          homeController.choosingLcFromMap.value = false;
         },
-        child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: 24.sp),
-          shrinkWrap: true,
-          children: [
-            const SelectedLocation(),
-            SizedBox(height: 10.sp),
-            SolidButton(
-                width: 230.sp,
-                height: 45.sp,
-                buttonColor: AppColors.white,
-                borderColor: AppColors.grey93,
-                onTap: () {
-                  Get.back();
-                  homeController.choosingLcFromMap.value = true;
-                  if (planRideController.pickupLocFocusNode.hasFocus) {
-                    homeController.isPickupLoc.value = true;
-                  } else {
-                    homeController.isPickupLoc.value = false;
-                  }
-                },
-                prefixIcon: Image.asset(AppIcons.locationPinBlack),
-                text: "Select Pickup on map"),
-            SizedBox(
-              height: 10.sp,
-            ),
-            PlacesList(),
-            SizedBox(
-              height: planRideController.placesList.isNotEmpty ? 10.sp : 0,
-            ),
-            // homeController.isFromFav.value
-            //     ? SizedBox.shrink()
-            //     :
-            SolidButton(
-                buttonColor: AppColors.yellow230,
-                text: "Confirm Location",
-                onTap: () => planRideController.confirmLocation())
-          ],
+        child: GetX<PlanRideController>(
+          builder: (pController) {
+            return ListView(
+              padding: EdgeInsets.symmetric(horizontal: 24.sp),
+              shrinkWrap: true,
+              children: [
+                const SelectedLocation(),
+                SizedBox(height: 10.sp),
+                SolidButton(
+                    width: 250.w,
+                    height: 35.h,
+                    buttonColor: AppColors.white,
+                    borderColor: AppColors.grey93,
+                    onTap: pController.selectLocationFromMap,
+                    prefixIcon: Icon(Icons.location_searching),
+                    text: "Choose Location From Map"),
+                SizedBox(height: 10.sp),
+                if (pController.placesList.isNotEmpty ||
+                    pController.isSuggestionLoading.value)
+                  PlacesList(),
+                SizedBox(
+                  height: pController.placesList.isNotEmpty ? 10.sp : 0,
+                ),
+                SolidButton(
+                  buttonColor: AppColors.yellow230,
+                  text: "Confirm Location",
+                  onTap: pController.confirmLocation,
+                )
+              ],
+            );
+          },
         ),
       ),
     );

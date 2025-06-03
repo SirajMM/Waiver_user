@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:equatable/equatable.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 
 class TripType {
@@ -14,16 +15,46 @@ class TripType {
   });
 }
 
-class TripsLocations {
-  Rx<String?> name;
-  Rx<double?> latitude;
-  Rx<double?> longitude;
+class TripsLocations extends Equatable {
+  final RxString name;
+  final RxDouble latitude;
+  final RxDouble longitude;
 
   TripsLocations({
-    required this.name,
-    required this.latitude,
-    required this.longitude,
-  });
+    required String name,
+    required double latitude,
+    required double longitude,
+  })  : name = name.obs,
+        latitude = latitude.obs,
+        longitude = longitude.obs;
+
+  @override
+  List<Object> get props => [
+        name.value,
+        latitude.value,
+        longitude.value,
+      ];
+}
+
+class DropLocations extends Equatable {
+  final RxString name;
+  final RxDouble latitude;
+  final RxDouble longitude;
+
+  DropLocations({
+    required String name,
+    required double latitude,
+    required double longitude,
+  })  : name = name.obs,
+        latitude = latitude.obs,
+        longitude = longitude.obs;
+
+  @override
+  List<Object> get props => [
+        name.value,
+        latitude.value,
+        longitude.value,
+      ];
 }
 
 class DropSuggestionModel {

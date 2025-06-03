@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:developer';
-import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,7 +25,7 @@ import '../../backend/model/trip_start/trip_start_model.dart';
 import '../../core/widgets/confirm_payment_with_driver_dialog.dart';
 import '../../core/widgets/payment_method_changed_dialog.dart';
 import '../../core/widgets/ride_cancelled_dialog.dart';
-import '../../core/widgets/sheduled_dialog.dart';
+
 import '../../core/widgets/payment_dialog.dart';
 
 class HomeController extends GetxController implements GetxService {
@@ -40,9 +39,10 @@ class HomeController extends GetxController implements GetxService {
   RxDouble postRating = 0.0.obs;
   RxBool choosingLcFromMap = false.obs;
   RxBool isPickupLoc = false.obs;
+  RxBool locDetailsLoading = false.obs;
   late TextEditingController reviewController;
   TripsLocations? pickUpLocation;
-  TripsLocations? destinationLocation;
+  DropLocations? destinationLocation;
   @override
   void onInit() async {
     super.onInit();
@@ -76,54 +76,21 @@ class HomeController extends GetxController implements GetxService {
       //     name: "".obs);
       if (currentLocation != null) {
         pickUpLocation = TripsLocations(
-            latitude: RxDouble(currentLocation?.latitude ?? 0.0),
-            longitude: RxDouble(currentLocation?.longitude ?? 0.0),
-            name: RxString(''));
+            latitude: currentLocation?.latitude ?? 0.0,
+            longitude: currentLocation?.longitude ?? 0.0,
+            name: '');
       } else {
-        pickUpLocation = TripsLocations(
-            latitude: RxDouble(9.9816),
-            longitude: RxDouble(76.2999),
-            name: RxString(''));
+        pickUpLocation =
+            TripsLocations(latitude: 9.9816, longitude: 76.2999, name: '');
       }
 
       isLoading.value = false;
-      loc.Location().onLocationChanged.listen((newLoc) {
-        saveLocationData(newLoc);
-        if (passengerState.value == PassengerState.goingToDestination) {
-          currentLocation = newLoc;
-          pickUpLocation?.longitude.value = currentLocation!.longitude;
-          pickUpLocation?.latitude.value = currentLocation!.latitude;
-          if (googleMapController != null) {
-            googleMapController!.animateCamera(
-              CameraUpdate.newCameraPosition(
-                CameraPosition(
-                  zoom: cameraZoom.value,
-                  target:
-                      LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
-                ),
-              ),
-            );
 
-            polyline.value = Polyline(
-              polylineId: PolylineId("route"),
-              color: Get.isDarkMode ? Colors.white70 : Colors.black,
-              width: 4,
-              points: [
-                // driverPostion.value!,
-                LatLng(pickUpLocation!.latitude.value!,
-                    pickUpLocation!.longitude.value!),
-                LatLng(destinationLocation?.latitude.value ?? 0.0,
-                    destinationLocation?.longitude.value ?? 0.0)
-              ],
-            );
-          }
-        }
-      });
-
-      pickUpLocation?.name.value = await getLocationDetails();
+      pickUpLocation?.name.value = await getLocationDetails() ?? '';
 
       getDriverPosition();
       recenter();
+      currentLocationOnChange();
     } catch (error, s) {
       isError.value = false;
       log(error.toString(), error: error, stackTrace: s);
@@ -331,7 +298,7 @@ class HomeController extends GetxController implements GetxService {
   Future<void> onMapCreate() async {
     try {
       // isLoading.value = true;
-      loadMapStyle();
+      // loadMapStyle();
       await googleMapController!.animateCamera(
         CameraUpdate.newLatLng(LatLng(pickUpLocation?.latitude.value ?? 0.0,
             pickUpLocation?.longitude.value ?? 0.0)),
@@ -343,56 +310,83 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
+  Future<void> onCameraIdle() async {
+    if (passengerState.value == PassengerState.idle) {
+      final String? locName = await getLocationDetails();
+      if (choosingLcFromMap.value && !isPickupLoc.value) {
+        destinationLocation?.name.value = locName ?? '';
+      } else {
+        pickUpLocation?.name.value = locName ?? '';
+      }
+      log('pickup location name ${pickUpLocation?.name.value}');
+      log('drop off location name ${destinationLocation?.name.value}');
+    }
+  }
+
   void onCameraMove(CameraPosition position) {
     cameraZoom.value = position.zoom;
 
     if (passengerState.value == PassengerState.idle) {
-      pickUpLocation?.longitude.value = position.target.longitude;
-      pickUpLocation?.latitude.value = position.target.latitude;
+      if (choosingLcFromMap.value && !isPickupLoc.value) {
+        destinationLocation?.longitude.value = position.target.longitude;
+        destinationLocation?.latitude.value = position.target.latitude;
+      } else {
+        pickUpLocation?.longitude.value = position.target.longitude;
+        pickUpLocation?.latitude.value = position.target.latitude;
+      }
     }
   }
 
   Future<String?> getLocationDetails() async {
-    if (passengerState.value == PassengerState.idle) {
-      GoogleLocationResponse response = await ApiServices.getCurrentLocation(
-          pickUpLocation?.latitude.value ?? 0.0,
-          pickUpLocation?.longitude.value ?? 0.0);
+    try {
+      locDetailsLoading.value = true;
+      if (passengerState.value == PassengerState.idle) {
+        final double? lat;
+        final double? log;
+        if (choosingLcFromMap.value && !isPickupLoc.value) {
+          lat = destinationLocation?.latitude.value;
+          log = destinationLocation?.longitude.value;
+        } else {
+          lat = pickUpLocation?.latitude.value;
+          log = pickUpLocation?.longitude.value;
+        }
 
-      String? neighborhood = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("neighborhood")))
-          ?.longName;
+        GoogleLocationResponse response =
+            await ApiServices.getCurrentLocation(lat ?? 0.0, log ?? 0.0);
 
-      String? political = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("political")))
-          ?.longName;
-      String? sublocality = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("sublocality")))
-          ?.longName;
-      String? locality = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("locality")))
-          ?.longName;
-      String? postalCode = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("postal_code")))
-          ?.longName;
-      String? premise = response.results?.firstOrNull?.addressComponents
-          ?.firstWhereOrNull(
-              (address) => ((address.types ?? []).contains("premise")))
-          ?.longName;
-      return ({
-        premise,
-        neighborhood,
-        political,
-        sublocality,
-        locality,
-        postalCode
-      }.toList().where((name) => name != null).join(","));
-    } else {
-      return "";
+        String? neighborhood = response.results?.firstOrNull?.addressComponents
+            ?.firstWhereOrNull(
+                (address) => ((address.types ?? []).contains("neighborhood")))
+            ?.longName;
+
+        String? political = response.results?.firstOrNull?.addressComponents
+            ?.firstWhereOrNull(
+                (address) => ((address.types ?? []).contains("political")))
+            ?.longName;
+        String? sublocality = response.results?.firstOrNull?.addressComponents
+            ?.firstWhereOrNull(
+                (address) => ((address.types ?? []).contains("sublocality")))
+            ?.longName;
+        String? locality = response.results?.firstOrNull?.addressComponents
+            ?.firstWhereOrNull(
+                (address) => ((address.types ?? []).contains("locality")))
+            ?.longName;
+
+        String? premise = response.results?.firstOrNull?.addressComponents
+            ?.firstWhereOrNull(
+                (address) => ((address.types ?? []).contains("premise")))
+            ?.longName;
+        return ({premise, neighborhood, political, sublocality, locality}
+            .toList()
+            .where((name) => name != null)
+            .join(","));
+      } else {
+        return "";
+      }
+    } catch (e, s) {
+      AppConstants.handleError(e, s: s);
+    } finally {
+      locDetailsLoading.value = false;
     }
   }
 
@@ -483,7 +477,8 @@ class HomeController extends GetxController implements GetxService {
         profileImage.value = response.data?.profileImage ?? "";
         vehicle.value = response.data?.vehicle ?? "";
         distance.value = response.data?.distance ?? "NA";
-        duration.value = formatDuration(response.data?.duration ?? 0);
+        duration.value =
+            AppConstants.formatSecondsToHrAndMin(response.data?.duration ?? 0);
 
         box.write(BoxKeys.rideId, response.data?.id);
         box.write(BoxKeys.driverId, response.data?.driver);
@@ -574,19 +569,19 @@ class HomeController extends GetxController implements GetxService {
           final lat = double.tryParse(rideData.endLocationLat ?? "");
           final long = double.tryParse(rideData.endLocationLong ?? "");
           if (lat != null && long != null) {
-            destinationLocation = TripsLocations(
-                name: RxString(rideData.endLocation ?? ""),
-                latitude: RxDouble(lat),
-                longitude: RxDouble(long));
+            destinationLocation = DropLocations(
+                name: rideData.endLocation ?? "",
+                latitude: lat,
+                longitude: long);
           }
-          log('destination location ${rideData.endLocationLat}');
-          log('destination location ${destinationLocation?.longitude.value}');
+
           await getRideDetails(rideId: rideId);
           passengerState.value = PassengerState.goingToDestination;
           break;
 
         case "RDF":
           passengerState.value = PassengerState.loading;
+          polyline.value = null;
           await getRideDetails(rideId: rideId);
           await getOtp(type: "ADO", rideId: rideId);
           passengerState.value = PassengerState.reachedDestination;
@@ -594,6 +589,7 @@ class HomeController extends GetxController implements GetxService {
 
         case "PID":
           passengerState.value = PassengerState.loading;
+          polyline.value = null;
           await getRideDetails(rideId: rideId);
           await getRidePayment(rideId);
           log("await getRidePayment($rideId)");
@@ -602,6 +598,7 @@ class HomeController extends GetxController implements GetxService {
 
         case "CAD":
           passengerState.value = PassengerState.idle;
+          polyline.value = null;
           await getRideDetails(rideId: rideId);
           Get.dialog(RideCancelledDialog(isCancelledUser: false));
 
@@ -609,6 +606,7 @@ class HomeController extends GetxController implements GetxService {
 
         case "COD":
           passengerState.value = PassengerState.idle;
+          polyline.value = null;
           await getRideDetails(rideId: rideId);
           break;
 
@@ -622,16 +620,16 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  void loadMapStyle() async {
-    final isDarkMode = box.read(BoxKeys.darkMode) == "1";
-    if (isDarkMode) {
-      googleMapController!.setMapStyle(
-          await rootBundle.loadString('assets/map_theme/dark_theme.json'));
-    } else {
-      googleMapController!.setMapStyle(
-          await rootBundle.loadString('assets/map_theme/light_theme.json'));
-    }
-  }
+  // void loadMapStyle() async {
+  //   final isDarkMode = box.read(BoxKeys.darkMode) == "1";
+  //   if (isDarkMode) {
+  //     googleMapController!.setMapStyle(
+  //         await rootBundle.loadString('assets/map_theme/dark_theme.json'));
+  //   } else {
+  //     googleMapController!.setMapStyle(
+  //         await rootBundle.loadString('assets/map_theme/light_theme.json'));
+  //   }
+  // }
 
   Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName,
       {int size = 40}) async {
@@ -671,8 +669,8 @@ class HomeController extends GetxController implements GetxService {
       loc.Location().getLocation().then(
         (newLoc) {
           recenterLoading.value = false;
-          pickUpLocation?.latitude.value = newLoc.latitude;
-          pickUpLocation?.longitude.value = newLoc.longitude;
+          pickUpLocation?.latitude.value = newLoc.latitude ?? 0.0;
+          pickUpLocation?.longitude.value = newLoc.longitude ?? 0.0;
           saveLocationData(newLoc);
           googleMapController?.animateCamera(CameraUpdate.newCameraPosition(
             CameraPosition(
@@ -720,6 +718,40 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
+  void currentLocationOnChange() {
+    loc.Location().onLocationChanged.listen((newLoc) {
+      if (passengerState.value == PassengerState.goingToDestination) {
+        saveLocationData(newLoc);
+        currentLocation = newLoc;
+        // pickUpLocation?.longitude.value = currentLocation!.longitude;
+        // pickUpLocation?.latitude.value = currentLocation!.latitude;
+        if (googleMapController != null) {
+          googleMapController!.animateCamera(
+            CameraUpdate.newCameraPosition(
+              CameraPosition(
+                zoom: cameraZoom.value,
+                target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
+              ),
+            ),
+          );
+
+          polyline.value = Polyline(
+            polylineId: PolylineId("route"),
+            color: Get.isDarkMode ? Colors.white70 : Colors.black,
+            width: 4,
+            points: [
+              // driverPostion.value!,
+              LatLng(pickUpLocation!.latitude.value!,
+                  pickUpLocation!.longitude.value!),
+              LatLng(destinationLocation?.latitude.value ?? 0.0,
+                  destinationLocation?.longitude.value ?? 0.0)
+            ],
+          );
+        }
+      }
+    });
+  }
+
   Future<void> acceptOrRejectScheduledRide(id, rideStatus) async {
     try {
       final res = await ApiServices.changeScheduledRideStatus(
@@ -762,14 +794,6 @@ class HomeController extends GetxController implements GetxService {
         remainingTime.value--;
       }
     });
-  }
-
-  String formatDuration(int totalSeconds) {
-    int hours = totalSeconds ~/ 3600;
-    int minutes = (totalSeconds % 3600) ~/ 60;
-    // int seconds = totalSeconds % 60;
-
-    return '${hours}h ${minutes}m';
   }
 
   void cancelTimer() {

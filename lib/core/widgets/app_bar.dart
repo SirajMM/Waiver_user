@@ -5,16 +5,19 @@ import 'package:get/get.dart';
 import 'app_buttons.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const CustomAppBar(
-      {super.key,
-      this.showMenuButton,
-      this.actions,
-      required this.title,
-      this.showBackButton = true});
+  const CustomAppBar({
+    super.key,
+    this.showMenuButton,
+    this.actions,
+    required this.title,
+    this.showBackButton = true,
+    this.onBackTap,
+  });
   final String title;
   final bool? showMenuButton;
   final bool showBackButton;
   final List<Widget>? actions;
+  final Function()? onBackTap;
   @override
   Widget build(BuildContext context) {
     return AppBar(
@@ -39,7 +42,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               ? Padding(
                   padding: EdgeInsets.all(10.sp),
                   child: BackArrow(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      Get.back();
+                      onBackTap?.call();
+                    },
                   ),
                 )
               : SizedBox.shrink(),

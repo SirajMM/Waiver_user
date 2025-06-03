@@ -118,6 +118,7 @@ class NotificationService {
         homeController.passengerState.value = PassengerState.idle;
         homeController.destinationLocation = null;
         homeController.driverPostion.value = null;
+        homeController.polyline.value = null;
         Get.dialog(RideCancelledDialog(isCancelledUser: false));
         break;
 
@@ -126,6 +127,7 @@ class NotificationService {
         homeController.passengerState.value = PassengerState.idle;
         homeController.driverPostion.value = null;
         homeController.destinationLocation = null;
+        homeController.polyline.value = null;
         break;
 
       case "RID":
