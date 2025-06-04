@@ -17,19 +17,19 @@ class SettingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final SettingController settingController = Get.find();
     return Scaffold(
-        appBar: CustomAppBar(title: "Setting", actions: [
-          GestureDetector(
-              onTap: () => Get.toNamed(AppRoutes.getUserHelp()),
-              child: Container(
-                  margin: EdgeInsets.all(10.sp),
-                  decoration: BoxDecoration(
-                      border:
-                          Border.all(color: AppColors.grey155, width: 1.5.sp),
-                      shape: BoxShape.circle),
-                  padding: EdgeInsets.all(5.sp),
-                  child: Image.asset(
-                    AppIcons.customerSupport,
-                  )))
+        appBar: CustomAppBar(title: "Settings", actions: [
+          // GestureDetector(
+          //     onTap: () => Get.toNamed(AppRoutes.getUserHelp()),
+          //     child: Container(
+          //         margin: EdgeInsets.all(10.sp),
+          //         decoration: BoxDecoration(
+          //             border:
+          //                 Border.all(color: AppColors.grey155, width: 1.5.sp),
+          //             shape: BoxShape.circle),
+          //         padding: EdgeInsets.all(5.sp),
+          //         child: Image.asset(
+          //           AppIcons.customerSupport,
+          //         )))
         ]),
         body: ListView(
           padding: EdgeInsets.symmetric(horizontal: 13.sp),
@@ -48,6 +48,18 @@ class SettingScreen extends StatelessWidget {
             //   setting: settingController.logoutItem,
             //   onTap: () => Get.bottomSheet(LogoutBottomSheet()),
             // ),
+            SizedBox(
+              height: 15.sp,
+            ),
+            Obx(() {
+              return SettingListingItem(
+                setting: SettingItemModel(
+                    header: "App Version",
+                    text: settingController.appVersion.value,
+                    icon: AppIcons.android),
+                onTap: () {},
+              );
+            }),
             SizedBox(
               height: 15.sp,
             ),
@@ -109,59 +121,6 @@ class SettingListingItem extends StatelessWidget {
             )
           ],
         ),
-      ),
-    );
-  }
-}
-
-class DarkModeBottomSheet extends StatelessWidget {
-  const DarkModeBottomSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final SettingController settingController = Get.find();
-    return Container(
-      padding: EdgeInsets.all(24.sp),
-      decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(8.sp),
-            topRight: Radius.circular(8.sp),
-          )),
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          Text(
-            "Dark Mode ?",
-            style: TextStyle(
-                color: AppColors.black,
-                fontWeight: FontWeight.w600,
-                fontSize: 20.sp),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(
-            height: 5.sp,
-          ),
-          Text(
-            "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy",
-            style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(
-            height: 20.sp,
-          ),
-          GreenButton(
-            text: "Dark Mode",
-            onTap: () => settingController.changeDarkMode(),
-          ),
-          SizedBox(
-            height: 20.sp,
-          ),
-          WhiteButton(
-            text: "Go Back",
-            onTap: () => Get.back(),
-          ),
-        ],
       ),
     );
   }

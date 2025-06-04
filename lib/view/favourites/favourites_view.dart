@@ -12,6 +12,7 @@ import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/app_network_image.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/helper/router.dart';
+import '../../core/constrains/get_storage_constants.dart';
 import '../empty_page/empty_page.dart';
 import '../error_page/error_page.dart';
 
@@ -102,8 +103,8 @@ class FavoriteDriverWidget extends StatelessWidget {
     final FavouritesController controller = Get.find();
 
     return Container(
-      padding: EdgeInsets.all(16.sp),
-      margin: EdgeInsets.symmetric(vertical: 12.sp, horizontal: 24.sp),
+      padding: EdgeInsets.all(10.sp),
+      margin: EdgeInsets.symmetric(vertical: 12.sp, horizontal: 22.sp),
       decoration: BoxDecoration(
         color: context.theme.cardColor,
         borderRadius: BorderRadius.circular(15),
@@ -116,7 +117,7 @@ class FavoriteDriverWidget extends StatelessWidget {
               // Driver Image
               AppNetworkImage(
                 imageUrl: item.driverProfileImage ?? "",
-                width: 40.sp,
+                width: 45.sp,
                 fit: BoxFit.fitWidth,
                 radius: 20,
               ),
@@ -132,6 +133,15 @@ class FavoriteDriverWidget extends StatelessWidget {
                       item.driverName ?? "Not Available",
                       style: TextStyle(
                           fontSize: 16.sp, fontWeight: FontWeight.w500),
+                    ),
+                    Text(
+                      item.driverType == DriverTypes.chauffeur
+                          ? 'Chauffeur'
+                          : 'Driver',
+                      style: TextStyle(
+                          fontSize: 12.sp,
+                          color: AppColors.grey122,
+                          fontWeight: FontWeight.w400),
                     ),
                     SizedBox(height: 4.sp),
                     Row(

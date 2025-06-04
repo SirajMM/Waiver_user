@@ -23,6 +23,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       centerTitle: true,
       backgroundColor: context.theme.primaryColor,
+      surfaceTintColor: Colors.transparent,
       leading: (showMenuButton ?? false)
           ? Builder(
               builder: (context) => GestureDetector(
@@ -53,6 +54,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         title,
         style: TextStyle(fontSize: 20.sp),
       ),
+      actions: actions,
     );
   }
 

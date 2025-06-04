@@ -773,6 +773,7 @@ class HomeController extends GetxController implements GetxService {
   }
 
   void saveLocationData(loc.LocationData locationData) {
+    currentLocation = locationData;
     box.write(BoxKeys.lastLocation, {
       'latitude': locationData.latitude,
       'longitude': locationData.longitude,

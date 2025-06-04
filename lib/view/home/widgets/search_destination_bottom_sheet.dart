@@ -21,7 +21,13 @@ class SearchDestination extends StatelessWidget {
     return ListView(
       shrinkWrap: true,
       children: [
-        Recenter(),
+        GetX<HomeController>(
+          builder: (controller) {
+            return controller.choosingLcFromMap.value
+                ? SizedBox.shrink()
+                : Recenter();
+          },
+        ),
         Container(
           padding: EdgeInsets.symmetric(vertical: 24.sp, horizontal: 20.sp),
           decoration: BoxDecoration(

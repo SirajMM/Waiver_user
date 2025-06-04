@@ -55,4 +55,5 @@ class AppIcons {
 
   static String destinationMapMarker = "assets/icons/destination.svg";
   static String mapLocationPicker = "assets/icons/location_picker.svg";
+  static String android = "assets/icons/android.png";
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/settings/settings_model.dart';
@@ -16,6 +17,13 @@ import '../../backend/parser/settings/settings_parser.dart';
 class SettingController extends GetxController {
   final SettingsParser parser;
   SettingController({required this.parser});
+  @override
+  void onInit() {
+    super.onInit();
+    loadAppVersion();
+  }
+
+  RxString appVersion = ''.obs;
 
   SettingItemModel preferencesItem = SettingItemModel(
       header: "Preferences",
@@ -29,21 +37,6 @@ class SettingController extends GetxController {
       header: "Delete Account",
       text: "Delete all your data",
       icon: AppIcons.delete);
-
-  void changeDarkMode() {
-    Get.back();
-    Get.changeTheme(box.read(BoxKeys.darkMode) == "1"
-        ? AppTheme.lightTheme
-        : AppTheme.darkTheme);
-
-    if (box.read(BoxKeys.darkMode) == "1") {
-      box.write(BoxKeys.darkMode, "0");
-    } else {
-      box.write(BoxKeys.darkMode, "1");
-    }
-
-    Get.offAllNamed(AppRoutes.home);
-  }
 
   void logoutUser() {
     Get.showOverlay(
@@ -86,5 +79,11 @@ class SettingController extends GetxController {
     await Get.showOverlay(
         loadingWidget: LoadingBarsAnimation(),
         asyncFunction: () async => deleteAccount());
+  }
+
+  Future<void> loadAppVersion() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+
+    appVersion.value = 'Version ${packageInfo.version}';
   }
 }

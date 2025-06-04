@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/plan_ride/plan_ride_model.dart';
 import 'package:waiver_user/backend/parser/plan_ride/plan_ride_parser.dart';
@@ -142,18 +143,49 @@ class PlanRideController extends GetxController {
 
   void selectLocationFromMap() {
     Get.back();
-    homeController.choosingLcFromMap.value = true;
-    if (pickupLocFocusNode.hasFocus) {
-      homeController.isPickupLoc.value = true;
+    final controller = homeController;
+    controller.choosingLcFromMap.value = true;
+
+    final isPickupFocused = pickupLocFocusNode.hasFocus;
+    controller.isPickupLoc.value = isPickupFocused;
+
+    final currentLat = controller.currentLocation?.latitude ?? 0.0;
+    final currentLng = controller.currentLocation?.longitude ?? 0.0;
+
+    if (isPickupFocused) {
+      controller.pickUpLocation ??= TripsLocations(
+        name: '',
+        latitude: currentLat,
+        longitude: currentLng,
+      );
+
+      final lat = controller.pickUpLocation!.latitude.value;
+      final lng = controller.pickUpLocation!.longitude.value;
+
+      controller.googleMapController?.animateCamera(
+        CameraUpdate.newLatLng(LatLng(lat, lng)),
+      );
     } else {
-      homeController.isPickupLoc.value = false;
-      if (homeController.destinationLocation == null) {
-        homeController.destinationLocation = DropLocations(
-          name: homeController.pickUpLocation?.name.value ?? '',
-          longitude: homeController.pickUpLocation?.longitude.value ?? 0.0,
-          latitude: homeController.pickUpLocation?.latitude.value ?? 0.0,
+      if (controller.pickUpLocation != null) {
+        controller.destinationLocation = DropLocations(
+          name: controller.pickUpLocation!.name.value,
+          latitude: controller.pickUpLocation!.latitude.value,
+          longitude: controller.pickUpLocation!.longitude.value,
+        );
+      } else {
+        controller.destinationLocation = DropLocations(
+          name: '',
+          latitude: currentLat,
+          longitude: currentLng,
         );
       }
+
+      final lat = controller.destinationLocation!.latitude.value;
+      final lng = controller.destinationLocation!.longitude.value;
+
+      controller.googleMapController?.animateCamera(
+        CameraUpdate.newLatLng(LatLng(lat, lng)),
+      );
     }
   }
 }
