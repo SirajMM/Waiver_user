@@ -123,7 +123,7 @@ class HomeController extends GetxController implements GetxService {
   RxString driverType = ''.obs;
 
   void checkOut(amount) {
-    var options = {
+    Map<String, dynamic> options = {
       'key': 'rzp_live_AGIJ73c4q0mVTI',
       'order_id': razorpayOrderId,
       'amount': total,
@@ -172,15 +172,15 @@ class HomeController extends GetxController implements GetxService {
           // } else
           if (driverPostion.value != null &&
               passengerState.value == PassengerState.waitingForDriver &&
-              pickUpLocation!.latitude.value != null) {
+              pickUpLocation?.latitude.value != null) {
             polyline.value = Polyline(
               polylineId: PolylineId("waiting driver"),
               color: Get.isDarkMode ? Colors.white70 : Colors.black,
               width: 4,
               points: [
                 driverPostion.value!,
-                LatLng(pickUpLocation!.latitude.value!,
-                    pickUpLocation!.longitude.value!)
+                LatLng(pickUpLocation!.latitude.value,
+                    pickUpLocation!.longitude.value)
               ],
             );
           } else {
@@ -236,7 +236,7 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  void handlePaymentSuccess(PaymentSuccessResponse response) {
+  Future<void> handlePaymentSuccess(PaymentSuccessResponse response) async {
     print(response.data);
     razorpayPaymentId = response.paymentId ?? "";
     razorpaySignature = response.signature ?? "";
@@ -245,7 +245,7 @@ class HomeController extends GetxController implements GetxService {
       message: response.paymentId ?? '',
     ));
 
-    paymentSuccessful();
+    await paymentSuccessful();
   }
 
   void handlePaymentError(PaymentFailureResponse response) {
@@ -266,20 +266,26 @@ class HomeController extends GetxController implements GetxService {
   }
 
   Future<void> paymentSuccessful() async {
-    passengerState.value == PassengerState.loading;
+    try {
+      passengerState.value = PassengerState.loading;
 
-    PaymentSuccessModel response = await ApiServices.paymentSuccess(body: {
-      "razorpay_order_id": razorpayOrderId,
-      "razorpay_payment_id": razorpayPaymentId,
-      "razorpay_signature": razorpaySignature
-    });
-    if (response.status == 200) {
-      Get.defaultDialog(middleText: "Ride has Been completed");
-      passengerState.value == PassengerState.idle;
-      Get.until((route) => route.settings.name == AppRoutes.getHome());
-    } else {
-      getRidePayment(rideID.value);
-      Get.defaultDialog(middleText: "Payment Api Error ${response.message}");
+      PaymentSuccessModel response = await ApiServices.paymentSuccess(body: {
+        "razorpay_order_id": razorpayOrderId,
+        "razorpay_payment_id": razorpayPaymentId,
+        "razorpay_signature": razorpaySignature
+      });
+      if (response.status == 200) {
+        Get.defaultDialog(middleText: "Ride has Been completed");
+        passengerState.value = PassengerState.idle;
+        Get.until((route) => route.settings.name == AppRoutes.getHome());
+      } else {
+        getRidePayment(rideID.value);
+        Get.defaultDialog(middleText: "Payment Api Error ${response.message}");
+      }
+    } catch (e) {
+      AppConstants.handleError(e);
+    } finally {
+      passengerState.value = PassengerState.idle;
     }
   }
 
@@ -531,6 +537,7 @@ class HomeController extends GetxController implements GetxService {
         paymentType.value = response.data?.paymentType ?? "";
       }
     } catch (e, s) {
+      AppConstants.handleError(e, s: s);
       log(e.toString(), error: e, stackTrace: s);
     }
   }
