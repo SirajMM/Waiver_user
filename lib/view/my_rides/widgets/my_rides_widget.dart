@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import '../../../assets/icons.dart';
 import '../../../backend/model/my_rides/my_rides_model.dart';
 import '../../../controller/my_rides/my_rides_controller.dart';
@@ -59,7 +60,7 @@ class MyRideWidget extends StatelessWidget {
                               child: Text(
                                 (item.driver?.isEmpty ?? false)
                                     ? "Driver Name Not Available"
-                                    : item.driver ?? '',
+                                    : "${item.driver} (${item.driverType == DriverTypes.driver ? 'Driver' : 'Chauffeur'})",
                                 style: TextStyle(
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.w500),

@@ -96,6 +96,7 @@ class Result {
   String? driver;
   String? passenger;
   String? userVehicle;
+  String? driverType;
 
   Result({
     this.id,
@@ -125,6 +126,7 @@ class Result {
     this.passenger,
     this.userVehicle,
     this.rating,
+    this.driverType,
   });
 
   factory Result.fromJson(Map<String, dynamic> json) => Result(
@@ -161,6 +163,7 @@ class Result {
         driver: json["driver"],
         passenger: json["passenger"],
         userVehicle: json["user_vehicle"],
+    driverType: json["driver_type"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -192,6 +195,7 @@ class Result {
         "driver": driver,
         "passenger": passenger,
         "user_vehicle": userVehicle,
+        "driver_type": driverType,
       };
 }
 

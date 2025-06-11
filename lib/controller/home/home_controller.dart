@@ -34,7 +34,7 @@ class HomeController extends GetxController implements GetxService {
 
   loc.LocationData? currentLocation;
   late Razorpay razorpay;
-  RxInt remainingTime = 180.obs;
+  RxInt remainingTime = 60.obs;
   Timer? timer;
   RxDouble postRating = 0.0.obs;
   RxBool choosingLcFromMap = false.obs;
@@ -806,6 +806,6 @@ class HomeController extends GetxController implements GetxService {
 
   void cancelTimer() {
     timer?.cancel();
-    remainingTime.value = 180;
+    remainingTime.value = 60;
   }
 }
