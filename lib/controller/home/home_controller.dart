@@ -183,12 +183,9 @@ class HomeController extends GetxController implements GetxService {
                     pickUpLocation!.longitude.value)
               ],
             );
-          } else {
-            polyline.value = null;
           }
         },
         onError: (error, s) {
-          polyline.value = null;
           AppConstants.handleError(error, s: s);
         },
       );
@@ -747,9 +744,8 @@ class HomeController extends GetxController implements GetxService {
             color: Get.isDarkMode ? Colors.white70 : Colors.black,
             width: 4,
             points: [
-              // driverPostion.value!,
-              LatLng(pickUpLocation!.latitude.value!,
-                  pickUpLocation!.longitude.value!),
+              LatLng(pickUpLocation?.latitude.value ?? 0.0,
+                  pickUpLocation?.longitude.value ?? 0.0),
               LatLng(destinationLocation?.latitude.value ?? 0.0,
                   destinationLocation?.longitude.value ?? 0.0)
             ],

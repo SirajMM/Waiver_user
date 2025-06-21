@@ -65,6 +65,7 @@ class HomeScreen extends StatelessWidget {
                   switch (controller.passengerState.value) {
                     case PassengerState.idle:
                       return SearchDestination();
+
                     case PassengerState.waitingForDriver:
                       return WaitingForDriverBottomSheet();
                     case PassengerState.driverArrived:

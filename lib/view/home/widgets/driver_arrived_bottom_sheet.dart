@@ -143,39 +143,41 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Column(
                             children: [
-                              SvgPicture.asset(AppIcons.pinLocationIcon,
+                              SvgPicture.asset(AppIcons.currentLocationIcon,
                                   height: 30.sp),
                               SvgPicture.asset(AppIcons.mapLine),
-                              SvgPicture.asset(AppIcons.currentLocationIcon,
+                              SvgPicture.asset(AppIcons.pinLocationIcon,
                                   height: 30.sp),
                             ],
                           ),
-                          SizedBox(
-                            width: 270.sp,
+                          SizedBox(width: 10.sp),
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  controller.endLocation.value,
+                                  controller.startLocation.value,
+                                  style: TextStyle(fontSize: 18),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
                                 ),
                                 Container(
-                                  width: double.infinity,
                                   margin: EdgeInsets.symmetric(vertical: 10.sp),
                                   height: 1.sp,
                                   color: context.theme.indicatorColor
                                       .withValues(alpha: .5),
                                 ),
                                 Text(
-                                  controller.startLocation.value,
+                                  controller.endLocation.value,
+                                  style: TextStyle(fontSize: 18),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
                                 ),
                               ],
                             ),

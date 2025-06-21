@@ -1,23 +1,41 @@
-import 'dart:io';
+import 'dart:async';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:location/location.dart';
 
 class NetworkController extends GetxService {
-  final Connectivity _connectivity = Connectivity();
+  final InternetConnectionChecker connectionChecker =
+      InternetConnectionChecker.instance;
+  late final StreamSubscription<InternetConnectionStatus> subscription;
+
+  final InternetConnectionChecker customChecker =
+      InternetConnectionChecker.createInstance(
+    slowConnectionConfig: SlowConnectionConfig(
+      enableToCheckForSlowConnection: true,
+      slowConnectionThreshold: const Duration(seconds: 1),
+    ),
+  );
   @override
   void onInit() async {
     super.onInit();
-    _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
+    subscription =
+        connectionChecker.onStatusChange.listen(_updateConnectionStatus);
     Geolocator.getServiceStatusStream().listen(_requestPermission);
   }
 
-  Future<void> _updateConnectionStatus(
-      List<ConnectivityResult> connectivityResult) async {
-    if (connectivityResult.contains(ConnectivityResult.none)) {
+  @override
+  void onClose() {
+    subscription.cancel();
+    customChecker.dispose();
+    connectionChecker.dispose();
+    super.onClose();
+  }
+
+  Future<void> _updateConnectionStatus(InternetConnectionStatus status) async {
+    if (status == InternetConnectionStatus.disconnected) {
       Get.closeAllSnackbars();
       _showSnackbar(
         message: 'PLEASE CONNECT TO THE INTERNET',
@@ -71,16 +89,11 @@ class NetworkController extends GetxService {
 
   Future<bool> _isPoorConnection() async {
     try {
-      List<InternetAddress> result = await InternetAddress.lookup('google.com');
-
-      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        return false;
-      }
+      bool isConnected = await customChecker.hasConnection;
+      return !isConnected;
     } catch (e) {
       return true;
     }
-
-    return true;
   }
 
   Future<void> _requestPermission(ServiceStatus status) async {

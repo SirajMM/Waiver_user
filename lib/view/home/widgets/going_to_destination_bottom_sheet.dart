@@ -133,36 +133,38 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                         children: [
                           Column(
                             children: [
-                              SvgPicture.asset(
-                                AppIcons.pinLocationIcon,
-                                height: 30.sp,
-                              ),
+                              SvgPicture.asset(AppIcons.currentLocationIcon,
+                                  height: 30.sp),
                               SvgPicture.asset(AppIcons.mapLine),
-                              SvgPicture.asset(
-                                AppIcons.currentLocationIcon,
-                                height: 30.sp,
-                              ),
+                              SvgPicture.asset(AppIcons.pinLocationIcon,
+                                  height: 30.sp),
                             ],
                           ),
                           SizedBox(width: 10.sp),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  controller.endLocation.value,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 14.sp),
-                                ),
-                                Divider(
-                                    color: context.theme.indicatorColor
-                                        .withOpacity(.5)),
-                                Text(
                                   controller.startLocation.value,
+                                  style: TextStyle(fontSize: 18),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 14.sp),
+                                  textAlign: TextAlign.center,
+                                ),
+                                Container(
+                                  margin: EdgeInsets.symmetric(vertical: 10.sp),
+                                  height: 1.sp,
+                                  color: context.theme.indicatorColor
+                                      .withValues(alpha: .5),
+                                ),
+                                Text(
+                                  controller.endLocation.value,
+                                  style: TextStyle(fontSize: 18),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
                                 ),
                               ],
                             ),
