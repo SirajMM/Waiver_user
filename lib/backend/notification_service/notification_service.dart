@@ -145,7 +145,7 @@ class NotificationService {
         }
         break;
       case "SOUT":
-        Get.offAllNamed(AppRoutes.login);
+        Get.offAllNamed(AppRoutes.getLoginRoute());
         box.erase();
         AppConstants.showToast(message: 'Your are logged in to another device. Please Re-login');
         break;
