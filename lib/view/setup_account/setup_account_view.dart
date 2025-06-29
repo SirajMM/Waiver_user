@@ -23,9 +23,14 @@ class SetupAccountScreen extends StatelessWidget {
         bottomSheet: Container(
             margin: EdgeInsets.fromLTRB(15.sp, 0, 15.sp, 30.sp),
             height: 52.sp,
-            child: GreenButton(
-              text: "Register",
-              onTap: () => setupAccountController.next(),
+            child: GetX<SetupAccountController>(
+              builder: (ctl) {
+                return GreenButton(
+                  isLoading: ctl.isLoading.value,
+                  text: "Register",
+                  onTap: () => setupAccountController.next(),
+                );
+              },
             )),
         body: Form(
           key: setupAccountController.formKeyforSetupAccount,

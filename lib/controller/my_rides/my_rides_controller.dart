@@ -31,8 +31,7 @@ class MyRidesController extends GetxController {
     ]);
 
     scrollController.addListener(() {
-      if (scrollController.position.maxScrollExtent ==
-          scrollController.position.pixels) {
+      if (scrollController.position.maxScrollExtent == scrollController.position.pixels) {
         getRides(disableLoader: true);
       }
     });
@@ -55,8 +54,8 @@ class MyRidesController extends GetxController {
         isLoading.value = true;
       }
 
-      GetRidesResponseModel response = await ApiServices.getRides(
-          queryParameter: {"count": pageCount.toString()});
+      GetRidesResponseModel response =
+          await ApiServices.getRides(queryParameter: {"count": pageCount.toString()});
       if (response.status == 200) {
         ridesData.addAll(response.data?.results ?? []);
         total = response.data?.count ?? 0;
@@ -86,6 +85,7 @@ class MyRidesController extends GetxController {
       isScheduledError.value = true;
       AppConstants.handleError(e, s: s);
     } finally {
+      scheduledRides.refresh();
       isScheduledLoading.value = false;
       // if (!disableLoader) isLoading.value = false;
     }
@@ -113,10 +113,8 @@ class MyRidesController extends GetxController {
 
     try {
       final apiCall = isFavDriver
-          ? ApiServices.removeFavoriteDriver(
-              body: {"driver": item.driverId ?? ''})
-          : ApiServices.addFavoriteDriver(
-              body: {"driver": item.driverId ?? ''});
+          ? ApiServices.removeFavoriteDriver(body: {"driver": item.driverId ?? ''})
+          : ApiServices.addFavoriteDriver(body: {"driver": item.driverId ?? ''});
 
       final response = await apiCall;
 

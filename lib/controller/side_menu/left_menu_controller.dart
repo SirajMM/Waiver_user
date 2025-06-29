@@ -20,30 +20,21 @@ class LeftMenuController extends GetxController implements GetxService {
   final SideMenuParser parser;
   LeftMenuController({required this.parser});
 
-  LeftMenuItemModel myProfile =
-      LeftMenuItemModel(icon: AppIcons.user, text: 'MY Profile');
-  LeftMenuItemModel favourites =
-      LeftMenuItemModel(icon: AppIcons.favouritesIcon, text: 'Favourites');
+  LeftMenuItemModel myProfile = LeftMenuItemModel(icon: AppIcons.user, text: 'MY Profile');
+  LeftMenuItemModel favourites = LeftMenuItemModel(icon: AppIcons.favouritesIcon, text: 'Favourites');
   LeftMenuItemModel subscription =
       LeftMenuItemModel(icon: AppIcons.subscriptionIcon, text: 'Subscription');
-  LeftMenuItemModel myRides =
-      LeftMenuItemModel(icon: AppIcons.clockIcon, text: 'My Rides');
+  LeftMenuItemModel myRides = LeftMenuItemModel(icon: AppIcons.clockIcon, text: 'My Rides');
   LeftMenuItemModel referAndEarn =
       LeftMenuItemModel(icon: AppIcons.referAndEarn, text: 'Refer And Earn');
-  LeftMenuItemModel coupons =
-      LeftMenuItemModel(icon: AppIcons.couponIcon, text: 'My Coupons');
-  LeftMenuItemModel notification =
-      LeftMenuItemModel(icon: AppIcons.notification, text: 'Notification');
-  LeftMenuItemModel setting =
-      LeftMenuItemModel(icon: AppIcons.setting, text: 'Settings');
+  LeftMenuItemModel coupons = LeftMenuItemModel(icon: AppIcons.couponIcon, text: 'My Coupons');
+  LeftMenuItemModel notification = LeftMenuItemModel(icon: AppIcons.notification, text: 'Notification');
+  LeftMenuItemModel setting = LeftMenuItemModel(icon: AppIcons.setting, text: 'Settings');
   LeftMenuItemModel help = LeftMenuItemModel(icon: AppIcons.help, text: 'Help');
-  LeftMenuItemModel logOut =
-      LeftMenuItemModel(icon: AppIcons.logout, text: 'Logout');
+  LeftMenuItemModel logOut = LeftMenuItemModel(icon: AppIcons.logout, text: 'Logout');
 
   logoutUser() {
-    Get.showOverlay(
-        loadingWidget: LoadingBarsAnimation(),
-        asyncFunction: () async => logout());
+    Get.showOverlay(loadingWidget: LoadingBarsAnimation(), asyncFunction: () async => logout());
   }
 
   Future<void> logout() async {
@@ -54,18 +45,10 @@ class LeftMenuController extends GetxController implements GetxService {
         await box.erase();
         Get.offAllNamed(AppRoutes.getLoginRoute());
       } else {
-        Get.showSnackbar(GetSnackBar(
-            duration: const Duration(seconds: 5),
-            backgroundColor: Colors.transparent,
-            padding: EdgeInsets.zero,
-            messageText: AppSnackBar(text: response.message ?? "")));
+        AppConstants.showToast(message: response.message ?? "Try Again");
       }
     } catch (error) {
-      Get.showSnackbar(const GetSnackBar(
-          duration: Duration(seconds: 5),
-          backgroundColor: Colors.transparent,
-          padding: EdgeInsets.zero,
-          messageText: AppSnackBar(text: "OOPS Something went wrong")));
+      AppConstants.handleError(error);
     }
   }
 

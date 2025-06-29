@@ -37,8 +37,15 @@ class HomeScreen extends StatelessWidget {
       onPopInvokedWithResult: (didPop, result) {
         HomeController homeController = Get.find();
 
-        if (homeController.passengerState.value == PassengerState.idle) {
-          exit(0);
+        if (homeController.passengerState.value == PassengerState.idle ||
+            homeController.passengerState.value == PassengerState.review ||
+            homeController.passengerState.value == PassengerState.makingPayment ||
+            homeController.passengerState.value == PassengerState.reachedDestination) {
+          if (homeController.passengerState.value == PassengerState.review) {
+            homeController.passengerState.value = PassengerState.idle;
+          } else if (homeController.passengerState.value == PassengerState.idle) {
+            exit(0);
+          }
         } else {
           Get.defaultDialog(
               middleText: " Your can't exit the app with active order, "
@@ -92,8 +99,7 @@ class HomeScreen extends StatelessWidget {
                         markers.addAll([
                           Marker(
                             markerId: const MarkerId("pickUp"),
-                            icon: controller.customIcon ??
-                                BitmapDescriptor.defaultMarker,
+                            icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                             position: LatLng(
                               controller.pickUpLocation?.latitude.value ?? 0,
                               controller.pickUpLocation?.longitude.value ?? 0,
@@ -102,8 +108,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                           Marker(
                             markerId: const MarkerId("Driver"),
-                            icon: controller.customIcon ??
-                                BitmapDescriptor.defaultMarker,
+                            icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                             position: LatLng(
                               controller.driverPostion.value?.latitude ?? 0,
                               controller.driverPostion.value?.longitude ?? 0,
@@ -117,20 +122,16 @@ class HomeScreen extends StatelessWidget {
                         markers.addAll([
                           Marker(
                             markerId: const MarkerId("destination"),
-                            icon: controller.destinationPositionIcon ??
-                                BitmapDescriptor.defaultMarker,
+                            icon: controller.destinationPositionIcon ?? BitmapDescriptor.defaultMarker,
                             position: LatLng(
-                              controller.destinationLocation?.latitude.value ??
-                                  0,
-                              controller.destinationLocation?.longitude.value ??
-                                  0,
+                              controller.destinationLocation?.latitude.value ?? 0,
+                              controller.destinationLocation?.longitude.value ?? 0,
                             ),
                             anchor: const Offset(0.5, 0.5),
                           ),
                           Marker(
                             markerId: const MarkerId("Driver"),
-                            icon: controller.customIcon ??
-                                BitmapDescriptor.defaultMarker,
+                            icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                             position: LatLng(
                               controller.pickUpLocation?.latitude.value ?? 0,
                               controller.pickUpLocation?.longitude.value ?? 0,
@@ -145,9 +146,8 @@ class HomeScreen extends StatelessWidget {
                           dynamic position = controller.isPickupLoc.value
                               ? controller.pickUpLocation
                               : controller.destinationLocation;
-                          final id = controller.isPickupLoc.value
-                              ? "pick_location"
-                              : "destination_location";
+                          final id =
+                              controller.isPickupLoc.value ? "pick_location" : "destination_location";
 
                           markers.add(
                             Marker(
@@ -159,13 +159,11 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                           );
-                        } else if (controller.pickUpLocation?.latitude !=
-                            null) {
+                        } else if (controller.pickUpLocation?.latitude != null) {
                           markers.add(
                             Marker(
                               markerId: const MarkerId("current"),
-                              icon: controller.customIcon ??
-                                  BitmapDescriptor.defaultMarker,
+                              icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                               position: LatLng(
                                 controller.pickUpLocation!.latitude.value,
                                 controller.pickUpLocation!.longitude.value,
@@ -181,9 +179,7 @@ class HomeScreen extends StatelessWidget {
                   return GoogleMap(
                     onCameraMove: controller.onCameraMove,
                     onCameraIdle: controller.onCameraIdle,
-                    style: Get.isDarkMode
-                        ? AppConstants.darkMapStyle
-                        : AppConstants.lightMapStyle,
+                    style: Get.isDarkMode ? AppConstants.darkMapStyle : AppConstants.lightMapStyle,
                     markers: _buildMarkers(),
                     initialCameraPosition: const CameraPosition(
                       target: LatLng(9.9816, 76.2999),
@@ -193,9 +189,7 @@ class HomeScreen extends StatelessWidget {
                       controller.googleMapController = mapController;
                       await controller.onMapCreate();
                     },
-                    polylines: controller.polyline.value != null
-                        ? {controller.polyline.value!}
-                        : {},
+                    polylines: controller.polyline.value != null ? {controller.polyline.value!} : {},
                   );
                 }),
               );
@@ -333,9 +327,7 @@ class Recenter extends StatelessWidget {
         return Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            controller.recenterLoading.value
-                ? TooltipContainer()
-                : SizedBox.shrink(),
+            controller.recenterLoading.value ? TooltipContainer() : SizedBox.shrink(),
             GestureDetector(
               onTap: controller.recenter,
               child: Container(
@@ -389,9 +381,7 @@ class CashWidget extends StatelessWidget {
                 children: [
                   Obx(() {
                     return Text(
-                      controller.paymentType.value == "CSH"
-                          ? "Cash"
-                          : "Online Payment",
+                      controller.paymentType.value == "CSH" ? "Cash" : "Online Payment",
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14.sp,
@@ -433,8 +423,7 @@ class PaymentMethodBottomSheet extends StatelessWidget {
         return controller.isRideOptionsLoading.value
             ? LoadingBarsAnimation()
             : ListView(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 shrinkWrap: true,
                 children: [
                   Row(
@@ -481,8 +470,7 @@ class TripTypeBottomSheet extends StatelessWidget {
         return controller.isRideOptionsLoading.value
             ? LoadingBarsAnimation(height: 160.h)
             : Padding(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -562,17 +550,13 @@ class PaymentOptionsListingContainer extends StatelessWidget {
               child: paymentOption.name == "Cash"
                   ? Icon(
                       Icons.currency_rupee,
-                      color: controller.selectedPaymentMethod.value ==
-                              paymentOption
-                          ? Colors.black
-                          : null,
+                      color:
+                          controller.selectedPaymentMethod.value == paymentOption ? Colors.black : null,
                     )
                   : Icon(
                       Icons.credit_card,
-                      color: controller.selectedPaymentMethod.value ==
-                              paymentOption
-                          ? Colors.black
-                          : null,
+                      color:
+                          controller.selectedPaymentMethod.value == paymentOption ? Colors.black : null,
                     ),
             ),
             const SizedBox(width: 13),
@@ -583,20 +567,14 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                   paymentOption.name ?? "",
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color:
-                        controller.selectedPaymentMethod.value == paymentOption
-                            ? Colors.black
-                            : null,
+                    color: controller.selectedPaymentMethod.value == paymentOption ? Colors.black : null,
                   ),
                 ),
                 Text(
                   paymentOption.subtext ?? "",
                   style: TextStyle(
                     fontSize: 12,
-                    color:
-                        controller.selectedPaymentMethod.value == paymentOption
-                            ? Colors.black
-                            : null,
+                    color: controller.selectedPaymentMethod.value == paymentOption ? Colors.black : null,
                   ),
                 )
               ],

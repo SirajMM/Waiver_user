@@ -32,119 +32,108 @@ class _MyRidesScreenState extends State<MyRidesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: "My Rides"),
-      body: Column(
-        children: [
-          Container(
-            margin: EdgeInsets.symmetric(horizontal: 5.w),
-            height: 50,
-            decoration: BoxDecoration(
-              color: AppColors.yellow230.withValues(alpha: .3),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                double tabWidth = constraints.maxWidth / tabs.length;
+        appBar: CustomAppBar(title: "My Rides"),
+        body: RefreshIndicator(
+          onRefresh: () async {
+            await Get.find<MyRidesController>().getScheduledRides();
+            await Get.find<MyRidesController>().getRides();
+          },
+          child: Column(
+            children: [
+              Container(
+                margin: EdgeInsets.symmetric(horizontal: 5.w),
+                height: 50,
+                decoration: BoxDecoration(
+                  color: AppColors.yellow230.withValues(alpha: .3),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    double tabWidth = constraints.maxWidth / tabs.length;
 
-                return Stack(
-                  children: [
-                    AnimatedPositioned(
-                      duration: Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      left: selectedIndex * tabWidth,
-                      top: 0,
-                      bottom: 0,
-                      width: tabWidth,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.yellow230,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                    Row(
-                      children: List.generate(tabs.length, (index) {
-                        final isSelected = selectedIndex == index;
-
-                        return Expanded(
-                          child: GestureDetector(
-                            onTap: () => setState(() => selectedIndex = index),
-                            child: Container(
-                              height: double.infinity,
-                              alignment: Alignment.center,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    tabs[index]["title"],
-                                    style: TextStyle(
-                                      color: isSelected
-                                          ? Colors.black
-                                          : AppColors.black10,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  SizedBox(width: 6),
-                                  if (isSelected)
-                                    Icon(
-                                      tabs[index]["icon"],
-                                      color: Colors.black,
-                                      size: 16,
-                                    )
-                                ],
-                              ),
+                    return Stack(
+                      children: [
+                        AnimatedPositioned(
+                          duration: Duration(milliseconds: 300),
+                          curve: Curves.easeInOut,
+                          left: selectedIndex * tabWidth,
+                          top: 0,
+                          bottom: 0,
+                          width: tabWidth,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.yellow230,
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                        );
-                      }),
-                    )
-                  ],
-                );
-              },
-            ),
-          ),
-          Expanded(
-            child: GetX<MyRidesController>(
-              builder: (controller) {
-                if (controller.isLoading.value) {
-                  return const LoadingBarsAnimation();
-                } else if (controller.isError.value) {
-                  return const ErrorPage();
-                } else if (controller.ridesData.isEmpty) {
-                  return EmptyPage(
-                    text: "Empty rides",
-                  );
-                } else {
-                  return AnimatedSwitcher(
-                    duration: Duration(milliseconds: 300),
-                    transitionBuilder:
-                        (Widget child, Animation<double> animation) {
-                      final offsetAnimation = Tween<Offset>(
-                        begin: Offset(selectedIndex == 1 ? 1.0 : -1.0,
-                            0.0), // from right to left
-                        end: Offset.zero,
-                      ).animate(animation);
+                        ),
+                        Row(
+                          children: List.generate(tabs.length, (index) {
+                            final isSelected = selectedIndex == index;
 
-                      return SlideTransition(
-                        position: offsetAnimation,
-                        child: child,
-                      );
-                    },
-                    child: IndexedStack(
-                      key: ValueKey<int>(selectedIndex),
-                      index: selectedIndex,
-                      children: [
-                        HistoryView(),
-                        ScheduledRidesView(),
+                            return Expanded(
+                              child: GestureDetector(
+                                onTap: () => setState(() => selectedIndex = index),
+                                child: Container(
+                                  height: double.infinity,
+                                  alignment: Alignment.center,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        tabs[index]["title"],
+                                        style: TextStyle(
+                                          color: isSelected ? Colors.black : AppColors.black10,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      SizedBox(width: 6),
+                                      if (isSelected)
+                                        Icon(
+                                          tabs[index]["icon"],
+                                          color: Colors.black,
+                                          size: 16,
+                                        )
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        )
                       ],
-                    ),
+                    );
+                  },
+                ),
+              ),
+              Expanded(
+                  child: AnimatedSwitcher(
+                duration: Duration(milliseconds: 300),
+                transitionBuilder: (Widget child, Animation<double> animation) {
+                  final offsetAnimation = Tween<Offset>(
+                    begin: Offset(selectedIndex == 1 ? 1.0 : -1.0, 0.0), // from right to left
+                    end: Offset.zero,
+                  ).animate(animation);
+
+                  return SlideTransition(
+                    position: offsetAnimation,
+                    child: child,
                   );
-                }
-              },
-            ),
+                },
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: IndexedStack(
+                    key: ValueKey<int>(selectedIndex),
+                    index: selectedIndex,
+                    children: [
+                      HistoryView(),
+                      ScheduledRidesView(),
+                    ],
+                  ),
+                ),
+              )),
+            ],
           ),
-        ],
-      ),
-    );
+        ));
   }
 }
