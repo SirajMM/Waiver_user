@@ -57,9 +57,13 @@ class ProfileController extends GetxController implements GetxService {
   }
 
   Future<void> getProfile() async {
-    GetProfileResponseModel response = await ApiServices.getProfile();
-    if (response.status == 200) {
-      profileData.value = response.data ?? ProfileData();
+    try {
+      GetProfileResponseModel response = await ApiServices.getProfile();
+      if (response.status == 200) {
+        profileData.value = response.data ?? ProfileData();
+      }
+    } catch (e) {
+      AppConstants.handleError(e);
     }
   }
 

@@ -241,9 +241,11 @@ class HomeController extends GetxController implements GetxService {
     Get.dialog(PaymentDialog(
       isSuccess: true,
       message: response.paymentId ?? '',
-    ));
-
-    await paymentSuccessful();
+    )).then(
+      (value) async {
+        await paymentSuccessful();
+      },
+    );
   }
 
   void handlePaymentError(PaymentFailureResponse response) {
