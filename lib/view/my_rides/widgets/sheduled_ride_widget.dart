@@ -39,7 +39,7 @@ class ScheduledRideWidget extends StatelessWidget {
       case 'SCD':
       default:
         return {
-          'text': 'On Going',
+          'text': 'Scheduled',
           'color': Colors.orange.shade100,
           'textColor': Colors.orange.shade700,
         };

@@ -163,7 +163,7 @@ class Result {
         driver: json["driver"],
         passenger: json["passenger"],
         userVehicle: json["user_vehicle"],
-    driverType: json["driver_type"],
+        driverType: json["driver_type"],
       );
 
   Map<String, dynamic> toJson() => {

@@ -15,7 +15,7 @@ class NetworkController extends GetxService {
       InternetConnectionChecker.createInstance(
     slowConnectionConfig: SlowConnectionConfig(
       enableToCheckForSlowConnection: true,
-      slowConnectionThreshold: const Duration(seconds: 1),
+      slowConnectionThreshold: const Duration(seconds: 4),
     ),
   );
   @override

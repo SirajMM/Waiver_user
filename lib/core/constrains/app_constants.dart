@@ -90,7 +90,7 @@ class AppConstants {
   }
 
   static String formatSecondsToHrAndMin(int totalSeconds) {
-    int hours = totalSeconds ~/ 3600;
+       int hours = totalSeconds ~/ 3600;
     int minutes = (totalSeconds % 3600) ~/ 60;
     // int seconds = totalSeconds % 60;
 

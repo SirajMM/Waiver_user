@@ -124,7 +124,8 @@ class HomeController extends GetxController implements GetxService {
 
   void checkOut(amount) {
     Map<String, dynamic> options = {
-      'key': 'rzp_live_AGIJ73c4q0mVTI',
+      'key': 'rzp_test_qwXo552PrHgyYl',
+      // 'key': 'rzp_live_AGIJ73c4q0mVTI',
       'order_id': razorpayOrderId,
       'amount': total,
       'name': 'waiver',

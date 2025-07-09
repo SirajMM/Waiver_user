@@ -74,6 +74,7 @@ class NotificationService {
     box.write(BoxKeys.paymentType, data.paymentType);
 
     final rideId = data.rideId ?? "";
+    homeController.rideID.value = data.rideId ?? '';
     final rideStatus = data.rideStatus;
     log("ride status ${rideStatus}");
     switch (rideStatus) {

@@ -257,14 +257,14 @@ class RideOptionsController extends GetxController implements GetxService {
         homeController.rideOptions.clear();
         isRideOptionsLoading.value = true;
         RideOptionsResponse response = await ApiServices.getRideOptions(body: {
-          "start_loc_long": homeController.pickUpLocation?.longitude.value
-              ?.toStringAsFixed(6),
+          "start_loc_long":
+              homeController.pickUpLocation?.longitude.value.toStringAsFixed(6),
           "start_loc_lat":
-              homeController.pickUpLocation?.latitude.value?.toStringAsFixed(6),
+              homeController.pickUpLocation?.latitude.value.toStringAsFixed(6),
           "end_loc_long": homeController.destinationLocation?.longitude.value
-              ?.toStringAsFixed(6),
+              .toStringAsFixed(6),
           "end_loc_lat": homeController.destinationLocation?.latitude.value
-              ?.toStringAsFixed(6),
+              .toStringAsFixed(6),
           "ride_type": selectedTripMode.value?.code,
           "driver_type": tripType.value,
           // "driver_type": homeController.selectedTripTypes.value?.typeCode,
@@ -277,11 +277,8 @@ class RideOptionsController extends GetxController implements GetxService {
         await Future.delayed(Duration(milliseconds: 1000));
         Get.bottomSheet(ConfirmBookingBottomSheet(tripType: tripType.value),
             isScrollControlled: true);
-      } on HttpException catch (e) {
-        log(e.toString());
-        AppConstants.showToast(message: e.message);
-      } catch (e) {
-        AppConstants.showToast(message: e.toString());
+      } catch (e, s) {
+        AppConstants.handleError(e, s: s);
       } finally {
         isRideOptionsLoading.value = false;
       }
