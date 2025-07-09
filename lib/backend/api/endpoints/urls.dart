@@ -14,10 +14,8 @@ class AppUrls {
   /// Image Base
   // static String baseUrlForImage = "https://waiver-api.ajmalk.com";
   static String baseUrlForImage = "https://api.waiverapp.in";
-  static String googleLocationUrl =
-      "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
-  static String googleApiKeyUrl =
-      "&key=AIzaSyCLEfEp-SLiapNoQ9waRFFDFun4g-HawU8";
+  static String googleLocationUrl = "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
+  static String googleApiKeyUrl = "&key=AIzaSyCLEfEp-SLiapNoQ9waRFFDFun4g-HawU8";
   static String googleMapAutocomplete = "/maps/api/place/autocomplete/json";
   static String sendPhoneOtp = "/api/v1/core/send-phone-otp/";
   static String setupAccount = "/api/v1/customer/register/";
@@ -37,7 +35,8 @@ class AppUrls {
   static String profileImage = "/api/v1/core/profile-image/";
   static String bankAccount = "/api/v1/core/bank-account/";
   static String banks = "/api/v1/core/banks/";
-  static String profile = "/api/v1/customer/profile/";
+  // static String profile = "/api/v1/customer/profile/";
+  static String profile = "/api/v2/profile/";
   static String savePreference = "/api/v1/core/save-preference/";
   static String logout = "/api/v1/core/logout/";
   static String deleteAccount = "/api/v1/core/delete-account/";
@@ -59,23 +58,21 @@ class AppUrls {
   static String getRideTip = "/api/v1/ride/add-tip/";
   static String getRidePayment = "/api/v1/ride/ride-payment/";
   static String addVehicle = "/api/v1/customer/add-vehicle/";
-  static String editProfile = "/api/v1/customer/edit-profile/";
+  // static String editProfile = "/api/v1/customer/edit-profile/";
+  static String editProfile = "/api/v2/profile/";
   static String removeVehicle = "/api/v1/customer/remove-vehicle/";
   static String coupon = "/api/v1/customer/coupons/";
   static String cancelRide = "/api/v1/ride/cancel-ride-user/";
   static String paymentSuccess = "/api/v1/ride/ride-payment/success/";
   static String paymentType = "/api/v1/ride/payment-type/";
-  static String paymentTypePushNotification =
-      "/api/v1/ride/payment-type-push-notifcation/";
+  static String paymentTypePushNotification = "/api/v1/ride/payment-type-push-notifcation/";
   static String cashPayment = "/api/v1/ride/cash-payment/";
-  static String removeFavoriteDriver =
-      "/api/v1/customer/remove-favourite-driver/";
+  static String removeFavoriteDriver = "/api/v1/customer/remove-favourite-driver/";
   static String tripCancelReasons = "/api/v1/ride/user-ride-cancel-reasons/";
   static String getReferralCode = "/api/v1/home/referral/";
   static String reviewRide = "/api/v2/user/review-ride/";
   static String bookFavRide = "/api/v2/user/book-favourite-ride/";
   static String getScheduledRides = "/api/v2/scheduled-rides/list/";
   static String cancelScheduledRide = "/api/v2/scheduled-rides/cancel/";
-  static String changeScheduledRideStatus =
-      "/api/v2/change-scheduled-ride-status/";
+  static String changeScheduledRideStatus = "/api/v2/change-scheduled-ride-status/";
 }

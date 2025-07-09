@@ -25,23 +25,17 @@ class SettingController extends GetxController {
 
   RxString appVersion = ''.obs;
 
-  SettingItemModel preferencesItem = SettingItemModel(
-      header: "Preferences",
-      text: "Manage preferences",
-      icon: AppIcons.preferences);
-  SettingItemModel darkModeItem = SettingItemModel(
-      header: "Dark Mode", text: "Switch dark mode", icon: AppIcons.darkMode);
-  SettingItemModel logoutItem = SettingItemModel(
-      header: "Logout", text: "Logout your account", icon: AppIcons.logout);
-  SettingItemModel deleteAccountItem = SettingItemModel(
-      header: "Delete Account",
-      text: "Delete all your data",
-      icon: AppIcons.delete);
+  SettingItemModel preferencesItem =
+      SettingItemModel(header: "Preferences", text: "Manage preferences", icon: AppIcons.preferences);
+  SettingItemModel darkModeItem =
+      SettingItemModel(header: "Dark Mode", text: "Switch dark mode", icon: AppIcons.darkMode);
+  SettingItemModel logoutItem =
+      SettingItemModel(header: "Logout", text: "Logout your account", icon: AppIcons.logout);
+  SettingItemModel deleteAccountItem =
+      SettingItemModel(header: "Delete Account", text: "Delete all your data", icon: AppIcons.delete);
 
   void logoutUser() {
-    Get.showOverlay(
-        loadingWidget: LoadingBarsAnimation(),
-        asyncFunction: () async => logout());
+    Get.showOverlay(loadingWidget: LoadingBarsAnimation(), asyncFunction: () async => logout());
   }
 
   Future<void> logout() async {
@@ -63,12 +57,11 @@ class SettingController extends GetxController {
       var response = await ApiServices.deleteAccount(body: {});
       if (response.status == 200) {
         await box.erase();
-        AppConstants.showToast(
-            message: "Your Account deleted.", isSuccess: true);
+
+        AppConstants.showToast(message: "Your Account deleted.", isSuccess: true);
         Get.offAllNamed(AppRoutes.login);
       } else {
-        AppConstants.showToast(
-            message: response.message ?? "Oops something went wrong");
+        AppConstants.showToast(message: response.message ?? "Oops something went wrong");
       }
     } catch (error) {
       AppConstants.handleError(error);
@@ -77,8 +70,7 @@ class SettingController extends GetxController {
 
   Future<void> deleteUser() async {
     await Get.showOverlay(
-        loadingWidget: LoadingBarsAnimation(),
-        asyncFunction: () async => deleteAccount());
+        loadingWidget: LoadingBarsAnimation(), asyncFunction: () async => deleteAccount());
   }
 
   Future<void> loadAppVersion() async {

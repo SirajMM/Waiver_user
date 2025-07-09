@@ -16,8 +16,7 @@ class AppConstants {
   static final String darkMapStyle = 'assets/map_theme/dark_theme.json';
   static LocationData? locationData;
 
-  static void showToast(
-      {required String message, bool isSuccess = false, int duration = 2}) {
+  static void showToast({required String message, bool isSuccess = false, int duration = 2}) {
     toastification.dismissAll(delayForAnimation: false);
     toastification.show(
       title: Text(
@@ -30,8 +29,7 @@ class AppConstants {
       // applyBlurEffect: true,
       borderSide: BorderSide(color: Colors.transparent),
       progressBarTheme: ProgressIndicatorThemeData(
-          color: isSuccess ? null : Get.context!.theme.indicatorColor,
-          linearMinHeight: 1),
+          color: isSuccess ? null : Get.context!.theme.indicatorColor, linearMinHeight: 1),
       closeButton: ToastCloseButton(
         buttonBuilder: (context, onClose) => Material(
           color: Colors.transparent,
@@ -59,7 +57,11 @@ class AppConstants {
     } else if (e is HttpException) {
       try {
         final error = jsonDecode(e.message);
-        errorMessage = error['message'] ?? 'Something went wrong';
+        errorMessage = error['message'] ??
+            (error['messages'] is List && error['messages'].isNotEmpty
+                ? error['messages'][0]['message']
+                : null) ??
+            'Something went wrong';
       } catch (_) {
         errorMessage = 'Something went wrong';
       }
@@ -71,9 +73,8 @@ class AppConstants {
       errorMessage = e.message;
     } else if (e is Exception) {
       String fullError = e.toString();
-      errorMessage = fullError.startsWith('Exception: ')
-          ? fullError.substring('Exception: '.length)
-          : fullError;
+      errorMessage =
+          fullError.startsWith('Exception: ') ? fullError.substring('Exception: '.length) : fullError;
     } else if (e is Error) {
       errorMessage = e.toString();
     } else {
@@ -99,9 +100,8 @@ class AppConstants {
 }
 
 extension StringExtension on String {
-  String changeDateFormat({String? fromFormat, String? toFormat}) =>
-      DateFormat(toFormat ?? "yyyy-MM-dd")
-          .format(DateFormat(fromFormat ?? "dd / MMM / yyyy").parse(this));
+  String changeDateFormat({String? fromFormat, String? toFormat}) => DateFormat(toFormat ?? "yyyy-MM-dd")
+      .format(DateFormat(fromFormat ?? "dd / MMM / yyyy").parse(this));
 }
 
 extension DateTimeExtensions on DateTime? {

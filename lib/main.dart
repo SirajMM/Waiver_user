@@ -69,10 +69,6 @@ Future<void> main() async {
   FirebaseMessaging.onMessage.listen((message) async {
     RemoteMessage remoteMessage = RemoteMessage(
       data: message.data,
-      notification: RemoteNotification(
-        title: message.data['title'] ?? '',
-        body: message.data['body'] ?? '',
-      ),
     );
 
     NotificationService.showNotification(notification: remoteMessage);

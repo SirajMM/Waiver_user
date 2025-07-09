@@ -17,7 +17,7 @@ class ScheduledRideWidget extends StatelessWidget {
 
   Map<String, dynamic> getStatusProperties(String? status) {
     switch (status?.toUpperCase()) {
-      case 'RRSD' || 'CRSD':
+      case 'RRSD' || 'CRSD' || 'CAD':
         return {
           'text': 'Cancelled',
           'color': Colors.red.shade100,
@@ -30,7 +30,7 @@ class ScheduledRideWidget extends StatelessWidget {
           'color': Colors.green.shade100,
           'textColor': Colors.green.shade700,
         };
-      case 'CAD':
+      case 'COD':
         return {
           'text': 'Completed',
           'color': Colors.green.shade100,
@@ -55,8 +55,7 @@ class ScheduledRideWidget extends StatelessWidget {
 
     String formatISTTime(String startTime) {
       DateTime dateTime = DateTime.parse(startTime).toLocal();
-      String formattedDate =
-          DateFormat('d MMM yyyy \'at\' h:mm a').format(dateTime);
+      String formattedDate = DateFormat('d MMM yyyy \'at\' h:mm a').format(dateTime);
       return formattedDate;
     }
 
@@ -87,18 +86,15 @@ class ScheduledRideWidget extends StatelessWidget {
                   GetX<MyRidesController>(
                     builder: (controller) {
                       return Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 12.sp, vertical: 6.sp),
+                        padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 6.sp),
                         decoration: BoxDecoration(
-                          color: getStatusProperties(
-                              item.rideStatus?.value)['color'],
+                          color: getStatusProperties(item.rideStatus?.value)['color'],
                           borderRadius: BorderRadius.circular(20.sp),
                         ),
                         child: Text(
                           getStatusProperties(item.rideStatus?.value)['text'],
                           style: TextStyle(
-                            color: getStatusProperties(
-                                item.rideStatus?.value)['textColor'],
+                            color: getStatusProperties(item.rideStatus?.value)['textColor'],
                             fontWeight: FontWeight.bold,
                             fontSize: 13.sp,
                           ),
@@ -144,8 +140,7 @@ class ScheduledRideWidget extends StatelessWidget {
                   ),
                   color: context.theme.colorScheme.surface,
                 ),
-                padding:
-                    EdgeInsets.symmetric(horizontal: 12.sp, vertical: 20.sp),
+                padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 20.sp),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

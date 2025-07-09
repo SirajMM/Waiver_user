@@ -76,13 +76,15 @@ class OtpController extends GetxController {
         };
         VerifyOtpResponseModel response = await ApiServices.phoneAuth(body: body);
         if (response.status == 200) {
+          BoxKeys.userID = response.data?.id ?? '';
+          BoxKeys.registerToken = response.data?.accessToken ?? '';
           if (response.data?.isDeleted ?? false) {
             AppConstants.showToast(
                 message:
                     "This account has either been deleted or deactivated please contact driverifyindia@gmail.com");
           } else {
-            box.write(BoxKeys.token, response.data?.accessToken);
             if (response.data?.isRegistered ?? false) {
+              box.write(BoxKeys.token, response.data?.accessToken);
               Get.offAllNamed(AppRoutes.getHome());
             } else {
               Get.offNamed(AppRoutes.getSetupAccount());

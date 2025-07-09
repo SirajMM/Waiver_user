@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:waiver_user/backend/model/home/home_model.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
+import 'package:waiver_user/core/constrains/app_constants.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
@@ -53,25 +54,20 @@ class NotificationService {
 
   static Future<void> onActionReceivedMethod(ReceivedAction action) async {}
 
-  static Future<void> onDismissActionReceivedMethod(
-      ReceivedNotification notification) async {}
+  static Future<void> onDismissActionReceivedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> onNotificationCreatedMethod(
-      ReceivedNotification notification) async {}
+  static Future<void> onNotificationCreatedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> onNotificationDisplayedMethod(
-      ReceivedNotification notification) async {}
+  static Future<void> onNotificationDisplayedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> showNotification(
-      {required RemoteMessage notification}) async {
-    _showNotification(notification: notification);
+  static Future<void> showNotification({required RemoteMessage notification}) async {
+    OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
+    box.write(BoxKeys.paymentType, data.paymentType);
+    _showNotification(title: data.title ?? "", body: data.body ?? "");
 
     HomeController homeController = Get.find<HomeController>();
 
     log("notification data ${notification.data}");
-
-    OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
-    box.write(BoxKeys.paymentType, data.paymentType);
 
     final rideId = data.rideId ?? "";
     homeController.rideID.value = data.rideId ?? '';
@@ -140,8 +136,7 @@ class NotificationService {
         final utcTime = DateTime.tryParse(data.bookingTime.toString());
         if (utcTime != null) {
           final istTime = utcTime.add(const Duration(hours: 5, minutes: 30));
-          final formattedIst =
-              DateFormat("EEEE, d MMMM y 'at' hh:mm a").format(istTime);
+          final formattedIst = DateFormat("EEEE, d MMMM y 'at' hh:mm a").format(istTime);
           Get.dialog(BookingRideCard(
             id: rideId,
             dropLocation: data.endLoc ?? '',
@@ -150,13 +145,17 @@ class NotificationService {
           ));
         }
         break;
+      case "SOUT":
+        Get.offAllNamed(AppRoutes.getLoginRoute());
+        box.erase();
+        AppConstants.showToast(
+            message: 'Your are logged in to another device. Please Re-login', duration: 6);
+        break;
     }
   }
 
-  static Future<void> backgroundNotificationHandles(
-      {required RemoteMessage notification}) async {
-    final SendPort? sendPort =
-        IsolateNameServer.lookupPortByName('main_send_port');
+  static Future<void> backgroundNotificationHandles({required RemoteMessage notification}) async {
+    final SendPort? sendPort = IsolateNameServer.lookupPortByName('main_send_port');
     if (sendPort != null) {
       sendPort.send({
         'title': notification.data['title'] ?? '',
@@ -167,8 +166,7 @@ class NotificationService {
     }
   }
 
-  static Future<void> _showNotification(
-      {required RemoteMessage notification}) async {
+  static Future<void> _showNotification({required String title, required String body}) async {
     await AwesomeNotifications().cancel(101);
     AwesomeNotifications().createNotification(
       content: NotificationContent(
@@ -177,8 +175,8 @@ class NotificationService {
         id: 101,
         backgroundColor: AppColors.black,
         channelKey: "high_importance_channel",
-        title: notification.notification?.title,
-        body: notification.notification?.body,
+        title: title,
+        body: body,
         autoDismissible: true,
       ),
     );
