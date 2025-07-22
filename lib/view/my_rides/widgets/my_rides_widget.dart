@@ -116,6 +116,23 @@ class MyRideWidget extends StatelessWidget {
                               style: TextStyle(
                                   fontSize: 14.sp, fontWeight: FontWeight.w500),
                             ),
+                            Spacer(),
+                            Text(
+                              item.rideStatus == "CAD"
+                                  ? "Cancelled"
+                                  : item.rideStatus == "COD"
+                                      ? "Completed"
+                                      : "Not Available",
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w500,
+                                color: item.rideStatus == "CAD"
+                                    ? AppColors.red
+                                    : item.rideStatus == "COD"
+                                        ? AppColors.green19
+                                        : Colors.orange,
+                              ),
+                            ),
                           ],
                         ),
                       ],

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:waiver_user/assets/icons.dart';
@@ -91,6 +92,7 @@ class HomeController extends GetxController implements GetxService {
       getDriverPosition();
       recenter();
       currentLocationOnChange();
+      checkForUpdate();
     } catch (error, s) {
       isError.value = false;
       log(error.toString(), error: error, stackTrace: s);
@@ -124,7 +126,7 @@ class HomeController extends GetxController implements GetxService {
 
   void checkOut(amount) {
     Map<String, dynamic> options = {
-      'key': 'rzp_test_qwXo552PrHgyYl',
+      'key': 'rzp_test_sITDpSzuyhkk9n',
       // 'key': 'rzp_live_AGIJ73c4q0mVTI',
       'order_id': razorpayOrderId,
       'amount': total,
@@ -187,7 +189,8 @@ class HomeController extends GetxController implements GetxService {
           }
         },
         onError: (error, s) {
-          AppConstants.handleError(error, s: s);
+          log(error.toString(), error: error, stackTrace: s);
+          // AppConstants.handleError(error, s: s);
         },
       );
     } catch (e, s) {
@@ -223,6 +226,7 @@ class HomeController extends GetxController implements GetxService {
         Get.back();
         paymentType.value = paymentSetResponse.data?.paymentType ?? "";
         print(paymentType.value);
+        if (paymentType.value == 'ONL') await getRidePayment(rideID.value);
         print(paymentSetResponse.data?.paymentType);
         Get.dialog(PaymentMethodChangedDialog());
       }
@@ -304,7 +308,7 @@ class HomeController extends GetxController implements GetxService {
   Future<void> onMapCreate() async {
     try {
       // isLoading.value = true;
-      // loadMapStyle();
+      loadMapStyle();
       await googleMapController!.animateCamera(
         CameraUpdate.newLatLng(LatLng(pickUpLocation?.latitude.value ?? 0.0,
             pickUpLocation?.longitude.value ?? 0.0)),
@@ -502,14 +506,6 @@ class HomeController extends GetxController implements GetxService {
         startLocation.value = response.data?.startLocation ?? '';
         endLocation.value = response.data?.endLocation ?? '';
       }
-      print("printing ride response==================");
-      print(driverName);
-      print(rating);
-      print(rideID);
-      print(amount);
-      print(passenger);
-      print(profileImage);
-      print(vehicle);
     } catch (e, s) {
       passengerState.value = PassengerState.idle;
       AppConstants.handleError(e, s: s);
@@ -627,16 +623,16 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  // void loadMapStyle() async {
-  //   final isDarkMode = box.read(BoxKeys.darkMode) == "1";
-  //   if (isDarkMode) {
-  //     googleMapController!.setMapStyle(
-  //         await rootBundle.loadString('assets/map_theme/dark_theme.json'));
-  //   } else {
-  //     googleMapController!.setMapStyle(
-  //         await rootBundle.loadString('assets/map_theme/light_theme.json'));
-  //   }
-  // }
+  void loadMapStyle() async {
+    final isDarkMode = box.read(BoxKeys.darkMode) == "1";
+    if (isDarkMode) {
+      googleMapController!.setMapStyle(
+          await rootBundle.loadString('assets/map_theme/dark_theme.json'));
+    } else {
+      googleMapController!.setMapStyle(
+          await rootBundle.loadString('assets/map_theme/light_theme.json'));
+    }
+  }
 
   Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName,
       {int size = 40}) async {
@@ -806,5 +802,20 @@ class HomeController extends GetxController implements GetxService {
   void cancelTimer() {
     timer?.cancel();
     remainingTime.value = 60;
+  }
+
+  Future<void> checkForUpdate() async {
+    print('checking for Update');
+    await InAppUpdate.checkForUpdate().then((info) async {
+      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
+        print('update available');
+        await InAppUpdate.startFlexibleUpdate();
+        InAppUpdate.completeFlexibleUpdate().then((_) {}).catchError((e) {
+          print(e.toString());
+        });
+      }
+    }).catchError((e, s) {
+      log(e.toString(), error: e, stackTrace: s);
+    });
   }
 }

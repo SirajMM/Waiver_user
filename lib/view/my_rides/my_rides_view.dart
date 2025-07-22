@@ -1,19 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import 'package:get/get.dart';
-
 import 'package:waiver_user/controller/my_rides/my_rides_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
-
 import 'package:waiver_user/core/widgets/app_bar.dart';
-
-import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/view/my_rides/widgets/history_view.dart';
 import 'package:waiver_user/view/my_rides/widgets/scheduled_rides_view.dart';
-
-import '../empty_page/empty_page.dart';
-import '../error_page/error_page.dart';
 
 class MyRidesScreen extends StatefulWidget {
   const MyRidesScreen({Key? key}) : super(key: key);
@@ -23,117 +15,83 @@ class MyRidesScreen extends StatefulWidget {
 }
 
 class _MyRidesScreenState extends State<MyRidesScreen> {
-  int selectedIndex = 0;
-
+  late MyRidesController controller;
   final List<Map<String, dynamic>> tabs = [
     {"title": "History", "icon": Icons.history},
     {"title": "Scheduled Rides", "icon": Icons.timelapse},
   ];
+
+  @override
+  void didChangeDependencies() {
+    controller = Get.find<MyRidesController>();
+    super.didChangeDependencies();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: CustomAppBar(title: "My Rides"),
-        body: RefreshIndicator(
-          onRefresh: () async {
-            await Get.find<MyRidesController>().getScheduledRides();
-            await Get.find<MyRidesController>().getRides();
-          },
-          child: Column(
-            children: [
-              Container(
-                margin: EdgeInsets.symmetric(horizontal: 5.w),
-                height: 50,
-                decoration: BoxDecoration(
-                  color: AppColors.yellow230.withValues(alpha: .3),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    double tabWidth = constraints.maxWidth / tabs.length;
-
-                    return Stack(
-                      children: [
-                        AnimatedPositioned(
-                          duration: Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                          left: selectedIndex * tabWidth,
-                          top: 0,
-                          bottom: 0,
-                          width: tabWidth,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.yellow230,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                        Row(
-                          children: List.generate(tabs.length, (index) {
-                            final isSelected = selectedIndex == index;
-
-                            return Expanded(
-                              child: GestureDetector(
-                                onTap: () => setState(() => selectedIndex = index),
-                                child: Container(
-                                  height: double.infinity,
-                                  alignment: Alignment.center,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        tabs[index]["title"],
-                                        style: TextStyle(
-                                          color: isSelected ? Colors.black : AppColors.black10,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      SizedBox(width: 6),
-                                      if (isSelected)
-                                        Icon(
-                                          tabs[index]["icon"],
-                                          color: Colors.black,
-                                          size: 16,
-                                        )
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        )
-                      ],
-                    );
-                  },
-                ),
+      appBar: CustomAppBar(title: "My Rides"),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          if (controller.selectedTabIndex.value == 0) {
+            await controller.getRides();
+          } else {
+            await controller.getScheduledRides();
+          }
+        },
+        child: Column(
+          children: [
+            Container(
+              margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 8),
+              height: 50,
+              decoration: BoxDecoration(
+                color: AppColors.yellow230.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(16),
               ),
-              Expanded(
-                  child: AnimatedSwitcher(
-                duration: Duration(milliseconds: 300),
-                transitionBuilder: (Widget child, Animation<double> animation) {
-                  final offsetAnimation = Tween<Offset>(
-                    begin: Offset(selectedIndex == 1 ? 1.0 : -1.0, 0.0), // from right to left
-                    end: Offset.zero,
-                  ).animate(animation);
-
-                  return SlideTransition(
-                    position: offsetAnimation,
-                    child: child,
-                  );
-                },
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: IndexedStack(
-                    key: ValueKey<int>(selectedIndex),
-                    index: selectedIndex,
-                    children: [
-                      HistoryView(),
-                      ScheduledRidesView(),
-                    ],
+              child: Obx(() {
+                return TabBar(
+                  controller: controller.tabController,
+                  indicator: BoxDecoration(
+                    color: AppColors.yellow230,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ),
-              )),
-            ],
-          ),
-        ));
+                  indicatorPadding: EdgeInsets.zero,
+                  labelPadding: EdgeInsets.zero,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  labelColor: Colors.black,
+                  unselectedLabelColor: AppColors.black10,
+                  labelStyle: TextStyle(fontWeight: FontWeight.w600),
+                  unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w600),
+                  tabs: List.generate(tabs.length, (index) {
+                    return Tab(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(tabs[index]["title"]),
+                          SizedBox(width: 6),
+                          if (controller.selectedTabIndex.value == index)
+                            Icon(tabs[index]["icon"],
+                                size: 16, color: Colors.black),
+                        ],
+                      ),
+                    );
+                  }),
+                );
+              }),
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: controller.tabController,
+                children: const [
+                  HistoryView(),
+                  ScheduledRidesView(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

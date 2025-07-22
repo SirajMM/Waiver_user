@@ -1,18 +1,18 @@
 import 'dart:convert';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 
 class Interceptor {
   final http.Client _client = http.Client();
-  final Logger _logger = Logger(
+  static final Logger _logger = Logger(
     printer: PrettyPrinter(
       methodCount: 0,
       errorMethodCount: 8,
       lineLength: 120,
       colors: true,
       printEmojis: true,
-      printTime: false, // Should each log print contain a timestamp
     ),
   );
 
@@ -74,5 +74,14 @@ class Interceptor {
 
   void close() {
     _client.close();
+  }
+
+  static logNotificationBody(RemoteMessage data) {
+    final payload = {
+      'title': data.notification?.title,
+      'body': data.notification?.body,
+      'data': data.data,
+    };
+    _logger.w(payload);
   }
 }

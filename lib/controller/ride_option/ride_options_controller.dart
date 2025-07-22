@@ -179,10 +179,10 @@ class RideOptionsController extends GetxController implements GetxService {
         "ride_type": selectedTripMode.value?.code,
         "start_loc": pickUp?.name.value,
         "end_loc": destination?.name.value,
-        "start_loc_long": pickUp?.longitude.value?.toStringAsFixed(6),
-        "start_loc_lat": pickUp?.latitude.value?.toStringAsFixed(6),
-        "end_loc_long": destination?.longitude.value?.toStringAsFixed(6),
-        "end_loc_lat": destination?.latitude.value?.toStringAsFixed(6),
+        "start_loc_long": pickUp?.longitude.value.toStringAsFixed(6),
+        "start_loc_lat": pickUp?.latitude.value.toStringAsFixed(6),
+        "end_loc_long": destination?.longitude.value.toStringAsFixed(6),
+        "end_loc_lat": destination?.latitude.value.toStringAsFixed(6),
         "booking_time": (isSchedule
             ? bookingTime?.changeDateFormat(format: "yyyy-MM-dd HH:mm:ss")
             : DateTime.now().toIso8601String()),

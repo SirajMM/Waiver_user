@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/my_rides/my_rides_model.dart';
@@ -7,10 +8,14 @@ import 'package:waiver_user/core/constrains/app_constants.dart';
 
 import '../../backend/model/scheduled_rides/scheduled_ride_model.dart';
 
-class MyRidesController extends GetxController {
+class MyRidesController extends GetxController
+    with GetSingleTickerProviderStateMixin {
   final MyRidesParser parser;
   MyRidesController({required this.parser});
+  late TabController tabController;
+  late ScrollController scrollController;
 
+  final RxInt selectedTabIndex = 0.obs;
   RxList<Result> ridesData = <Result>[].obs;
   RxList<ScheduledRideData> scheduledRides = <ScheduledRideData>[].obs;
   RxMap<String, dynamic> scheduledStatus = <String, dynamic>{}.obs;
@@ -22,6 +27,11 @@ class MyRidesController extends GetxController {
   @override
   Future<void> onInit() async {
     super.onInit();
+    scrollController = ScrollController();
+    tabController = TabController(length: 2, vsync: this);
+    tabController.addListener(() {
+      selectedTabIndex.value = tabController.index;
+    });
     isError.value = false;
     isScheduledError.value = false;
 
@@ -31,7 +41,8 @@ class MyRidesController extends GetxController {
     ]);
 
     scrollController.addListener(() {
-      if (scrollController.position.maxScrollExtent == scrollController.position.pixels) {
+      if (scrollController.position.maxScrollExtent ==
+          scrollController.position.pixels) {
         getRides(disableLoader: true);
       }
     });
@@ -43,7 +54,12 @@ class MyRidesController extends GetxController {
     // }
   }
 
-  ScrollController scrollController = ScrollController();
+  @override
+  void onClose() {
+    tabController.dispose();
+    scrollController.dispose();
+    super.onClose();
+  }
 
   int total = 0;
   int pageCount = 0;
@@ -54,8 +70,8 @@ class MyRidesController extends GetxController {
         isLoading.value = true;
       }
 
-      GetRidesResponseModel response =
-          await ApiServices.getRides(queryParameter: {"count": pageCount.toString()});
+      GetRidesResponseModel response = await ApiServices.getRides(
+          queryParameter: {"count": pageCount.toString()});
       if (response.status == 200) {
         ridesData.addAll(response.data?.results ?? []);
         total = response.data?.count ?? 0;
@@ -113,8 +129,10 @@ class MyRidesController extends GetxController {
 
     try {
       final apiCall = isFavDriver
-          ? ApiServices.removeFavoriteDriver(body: {"driver": item.driverId ?? ''})
-          : ApiServices.addFavoriteDriver(body: {"driver": item.driverId ?? ''});
+          ? ApiServices.removeFavoriteDriver(
+              body: {"driver": item.driverId ?? ''})
+          : ApiServices.addFavoriteDriver(
+              body: {"driver": item.driverId ?? ''});
 
       final response = await apiCall;
 

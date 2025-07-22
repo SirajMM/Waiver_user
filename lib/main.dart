@@ -25,7 +25,8 @@ ReceivePort? _receivePort;
 void startReceivePort() {
   IsolateNameServer.removePortNameMapping('main_send_port');
   _receivePort ??= ReceivePort();
-  IsolateNameServer.registerPortWithName(_receivePort!.sendPort, 'main_send_port');
+  IsolateNameServer.registerPortWithName(
+      _receivePort!.sendPort, 'main_send_port');
 
   _receivePort!.listen((message) async {
     if (message is Map<String, dynamic>) {
@@ -77,10 +78,6 @@ Future<void> main() async {
   FirebaseMessaging.onMessageOpenedApp.listen((message) {
     RemoteMessage remoteMessage = RemoteMessage(
       data: message.data,
-      notification: RemoteNotification(
-        title: message.data['title'] ?? '',
-        body: message.data['body'] ?? '',
-      ),
     );
 
     NotificationService.showNotification(notification: remoteMessage);
@@ -143,7 +140,7 @@ Future<void> requestPermissions() async {
       locationPermission = await Geolocator.requestPermission();
     }
     if (locationPermission == LocationPermission.deniedForever) {
-      await Geolocator.requestPermission();
+      await Geolocator.openAppSettings();
     }
 
     // String? fcmToken = await FirebaseMessaging.instance.getToken();
@@ -159,6 +156,7 @@ class MyHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     return super.createHttpClient(context)
-      ..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+      ..badCertificateCallback =
+          (X509Certificate cert, String host, int port) => true;
   }
 }
