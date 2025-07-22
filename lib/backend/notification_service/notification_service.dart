@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'dart:isolate';
 import 'dart:ui';
 
@@ -55,17 +54,13 @@ class NotificationService {
 
   static Future<void> onActionReceivedMethod(ReceivedAction action) async {}
 
-  static Future<void> onDismissActionReceivedMethod(
-      ReceivedNotification notification) async {}
+  static Future<void> onDismissActionReceivedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> onNotificationCreatedMethod(
-      ReceivedNotification notification) async {}
+  static Future<void> onNotificationCreatedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> onNotificationDisplayedMethod(
-      ReceivedNotification notification) async {}
+  static Future<void> onNotificationDisplayedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> showNotification(
-      {required RemoteMessage notification}) async {
+  static Future<void> showNotification({required RemoteMessage notification}) async {
     OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
     box.write(BoxKeys.paymentType, data.paymentType);
     _showNotification(title: data.title ?? "", body: data.body ?? "");
@@ -140,8 +135,7 @@ class NotificationService {
         final utcTime = DateTime.tryParse(data.bookingTime.toString());
         if (utcTime != null) {
           final istTime = utcTime.add(const Duration(hours: 5, minutes: 30));
-          final formattedIst =
-              DateFormat("EEEE, d MMMM y 'at' hh:mm a").format(istTime);
+          final formattedIst = DateFormat("EEEE, d MMMM y 'at' hh:mm a").format(istTime);
           Get.dialog(BookingRideCard(
             id: rideId,
             dropLocation: data.endLoc ?? '',
@@ -154,16 +148,13 @@ class NotificationService {
         Get.offAllNamed(AppRoutes.getLoginRoute());
         box.erase();
         AppConstants.showToast(
-            message: 'Your are logged in to another device. Please Re-login',
-            duration: 6);
+            message: 'Your are logged in to another device. Please Re-login', duration: 6);
         break;
     }
   }
 
-  static Future<void> backgroundNotificationHandles(
-      {required RemoteMessage notification}) async {
-    final SendPort? sendPort =
-        IsolateNameServer.lookupPortByName('main_send_port');
+  static Future<void> backgroundNotificationHandles({required RemoteMessage notification}) async {
+    final SendPort? sendPort = IsolateNameServer.lookupPortByName('main_send_port');
     if (sendPort != null) {
       sendPort.send({
         'title': notification.data['title'] ?? '',
@@ -174,8 +165,7 @@ class NotificationService {
     }
   }
 
-  static Future<void> _showNotification(
-      {required String title, required String body}) async {
+  static Future<void> _showNotification({required String title, required String body}) async {
     await AwesomeNotifications().cancel(101);
     AwesomeNotifications().createNotification(
       content: NotificationContent(

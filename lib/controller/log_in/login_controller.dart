@@ -1,6 +1,3 @@
-import 'dart:developer';
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sms_autofill/sms_autofill.dart';
@@ -41,8 +38,7 @@ class LoginController extends GetxController {
           "user_type": "CTR",
           "hash_key": await SmsAutoFill().getAppSignature,
         };
-        SendPhoneOtpResponseModel response =
-            await ApiServices.sendPhoneOtp(body: body);
+        SendPhoneOtpResponseModel response = await ApiServices.sendPhoneOtp(body: body);
         if (response.status == 200) {
           Get.toNamed(AppRoutes.getOtpRoute(),
               arguments: ArgumentModelForOtpPage(

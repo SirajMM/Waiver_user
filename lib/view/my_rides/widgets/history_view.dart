@@ -34,11 +34,12 @@ class HistoryView extends StatelessWidget {
                     item: element,
                   ))
               .toList(),
-          controller.total == controller.ridesData.length
-              ? SizedBox.shrink()
-              : LoadingBarsAnimation(
-                  height: 200,
-                )
+          AnimatedSwitcher(
+            duration: Duration(milliseconds: 300),
+            child: controller.total == controller.ridesData.length
+                ? SizedBox.shrink()
+                : LoadingBarsAnimation(height: 200),
+          ),
         ],
       );
     });

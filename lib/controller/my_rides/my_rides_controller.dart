@@ -6,10 +6,10 @@ import 'package:waiver_user/backend/model/my_rides/my_rides_model.dart';
 import 'package:waiver_user/backend/parser/my_rides/my_rides_parser.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
 
+import '../../backend/api/endpoints/urls.dart';
 import '../../backend/model/scheduled_rides/scheduled_ride_model.dart';
 
-class MyRidesController extends GetxController
-    with GetSingleTickerProviderStateMixin {
+class MyRidesController extends GetxController with GetSingleTickerProviderStateMixin {
   final MyRidesParser parser;
   MyRidesController({required this.parser});
   late TabController tabController;
@@ -40,18 +40,18 @@ class MyRidesController extends GetxController
       getRides(),
     ]);
 
+    // scrollController.addListener(() {
+    //   if (scrollController.position.maxScrollExtent == scrollController.position.pixels) {
+    //     getRides(disableLoader: true);
+    //   }
+    // });
+
     scrollController.addListener(() {
-      if (scrollController.position.maxScrollExtent ==
-          scrollController.position.pixels) {
+      if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 200 &&
+          !isLoading.value) {
         getRides(disableLoader: true);
       }
     });
-    //   isError.value = false;
-    // } catch (e) {
-    //   isError.value = true;
-    // } finally {
-    //   isLoading.value = false;
-    // }
   }
 
   @override
@@ -62,20 +62,20 @@ class MyRidesController extends GetxController
   }
 
   int total = 0;
-  int pageCount = 0;
+  String? _nextUrl = "https://${AppUrls.base + AppUrls.rides}";
   Future<void> getRides({bool disableLoader = false}) async {
+    if (_nextUrl == null || isLoading.value) return;
     try {
       if (!disableLoader) {
         ridesData.clear();
         isLoading.value = true;
       }
 
-      GetRidesResponseModel response = await ApiServices.getRides(
-          queryParameter: {"count": pageCount.toString()});
+      GetRidesResponseModel response = await ApiServices.getRides(url: _nextUrl ?? '');
       if (response.status == 200) {
         ridesData.addAll(response.data?.results ?? []);
+        _nextUrl = response.data?.next;
         total = response.data?.count ?? 0;
-        pageCount = pageCount + 1;
       } else {
         isError.value = true;
       }
@@ -129,10 +129,8 @@ class MyRidesController extends GetxController
 
     try {
       final apiCall = isFavDriver
-          ? ApiServices.removeFavoriteDriver(
-              body: {"driver": item.driverId ?? ''})
-          : ApiServices.addFavoriteDriver(
-              body: {"driver": item.driverId ?? ''});
+          ? ApiServices.removeFavoriteDriver(body: {"driver": item.driverId ?? ''})
+          : ApiServices.addFavoriteDriver(body: {"driver": item.driverId ?? ''});
 
       final response = await apiCall;
 

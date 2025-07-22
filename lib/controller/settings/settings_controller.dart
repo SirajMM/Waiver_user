@@ -1,14 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/settings/settings_model.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
-import 'package:waiver_user/core/constrains/get_storage_constants.dart';
-import 'package:waiver_user/core/theme/app_theme.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
-import 'package:waiver_user/core/widgets/snackbar.dart';
 import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
 
