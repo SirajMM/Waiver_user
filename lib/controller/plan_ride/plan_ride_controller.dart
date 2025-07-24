@@ -27,9 +27,8 @@ class PlanRideController extends GetxController {
     isFromFav = args['fromFav'] ?? false;
     pickupLocFocusNode = FocusNode();
     dropLocFocusNode = FocusNode();
-    controllerDestination.text =
-        homeController.destinationLocation?.name.value ?? '';
-    controllerPickUp.text = homeController.pickUpLocation?.name.value ?? "";
+    controllerDestination.text = homeController.destinationLocation?.name.value ?? '';
+    controllerPickUp.text = homeController.pickUpLocation.value?.name.value ?? "";
     dropLocFocusNode.requestFocus();
     if (!homeController.choosingLcFromMap.value) {
       controllerDestination.clear();
@@ -52,8 +51,7 @@ class PlanRideController extends GetxController {
 
   Future<void> selectLocation({required Prediction location}) async {
     try {
-      var selectedLocation =
-          await locationFromAddress(location.description ?? "");
+      var selectedLocation = await locationFromAddress(location.description ?? "");
       if (isDestinationSelected) {
         dropLocFocusNode.unfocus();
         // homeController.destinationLocation?.name.value = location.description ?? "";
@@ -73,7 +71,7 @@ class PlanRideController extends GetxController {
         // homeController.pickUpLocation?.latitude.value = selectedLocation.first.latitude;
         // homeController.pickUpLocation?.longitude.value = selectedLocation.first.longitude;
 
-        homeController.pickUpLocation = TripsLocations(
+        homeController.pickUpLocation.value = TripsLocations(
           latitude: selectedLocation.first.latitude,
           longitude: selectedLocation.first.longitude,
           name: location.description ?? '',
@@ -86,11 +84,9 @@ class PlanRideController extends GetxController {
   }
 
   void confirmLocation() {
-    if (homeController.pickUpLocation != null &&
-        homeController.destinationLocation != null) {
+    if (homeController.pickUpLocation != null && homeController.destinationLocation != null) {
       homeController.choosingLcFromMap.value = false;
-      Get.toNamed(AppRoutes.getRideOptions(),
-          arguments: {'fromFav': isFromFav});
+      Get.toNamed(AppRoutes.getRideOptions(), arguments: {'fromFav': isFromFav});
     } else {
       AppConstants.showToast(
           message: homeController.pickUpLocation == null
@@ -99,8 +95,7 @@ class PlanRideController extends GetxController {
     }
   }
 
-  Future<void> getSuggestion(
-      {required String location, bool isKeralaOnly = false}) async {
+  Future<void> getSuggestion({required String location, bool isKeralaOnly = false}) async {
     try {
       if (location.isEmpty) {
         placesList.clear();
@@ -115,20 +110,14 @@ class PlanRideController extends GetxController {
       };
 
       if (isKeralaOnly) {
-        queryParams.addAll({
-          "location": "10.8505,76.2711",
-          "radius": "200000",
-          "strictbounds": "true"
-        });
+        queryParams.addAll({"location": "10.8505,76.2711", "radius": "200000", "strictbounds": "true"});
       }
 
       GetPredictionsResponseModel response =
           await ApiServices.getSuggestion(queryParameters: queryParams);
       if (isKeralaOnly) {
         placesList.value = response.predictions
-                ?.where((p) =>
-                    p.description?.contains(", Kerala") ??
-                    false) // Filter Kerala cities
+                ?.where((p) => p.description?.contains(", Kerala") ?? false) // Filter Kerala cities
                 .toList() ??
             [];
       } else {
@@ -153,14 +142,14 @@ class PlanRideController extends GetxController {
     final currentLng = controller.currentLocation?.longitude ?? 0.0;
 
     if (isPickupFocused) {
-      controller.pickUpLocation ??= TripsLocations(
+      controller.pickUpLocation.value ??= TripsLocations(
         name: '',
         latitude: currentLat,
         longitude: currentLng,
       );
 
-      final lat = controller.pickUpLocation!.latitude.value;
-      final lng = controller.pickUpLocation!.longitude.value;
+      final lat = controller.pickUpLocation.value!.latitude.value;
+      final lng = controller.pickUpLocation.value!.longitude.value;
 
       controller.googleMapController?.animateCamera(
         CameraUpdate.newLatLng(LatLng(lat, lng)),
@@ -168,9 +157,9 @@ class PlanRideController extends GetxController {
     } else {
       if (controller.pickUpLocation != null) {
         controller.destinationLocation = DropLocations(
-          name: controller.pickUpLocation!.name.value,
-          latitude: controller.pickUpLocation!.latitude.value,
-          longitude: controller.pickUpLocation!.longitude.value,
+          name: controller.pickUpLocation.value!.name.value,
+          latitude: controller.pickUpLocation.value!.latitude.value,
+          longitude: controller.pickUpLocation.value!.longitude.value,
         );
       } else {
         controller.destinationLocation = DropLocations(

@@ -23,9 +23,7 @@ class SearchDestination extends StatelessWidget {
       children: [
         GetX<HomeController>(
           builder: (controller) {
-            return controller.choosingLcFromMap.value
-                ? SizedBox.shrink()
-                : Recenter();
+            return controller.choosingLcFromMap.value ? SizedBox.shrink() : Recenter();
           },
         ),
         Container(
@@ -52,8 +50,7 @@ class SearchDestination extends StatelessWidget {
                       readOnly: true,
                       onTap: () {
                         if (!controller.choosingLcFromMap.value) {
-                          Get.toNamed(AppRoutes.getSelectLocations(),
-                              arguments: {'fromFav': false});
+                          Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
                           controller.isFromFav.value = false;
                           controller.driverType.value = "";
                           controller.driverId.value = "";
@@ -62,9 +59,7 @@ class SearchDestination extends StatelessWidget {
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(5.sp),
                           borderSide: BorderSide(color: AppColors.grey93)),
-                      placeHolder: controller.choosingLcFromMap.value
-                          ? ''
-                          : "Search Destination",
+                      placeHolder: controller.choosingLcFromMap.value ? '' : "Search Destination",
                       prefixIcon: Padding(
                         padding: EdgeInsets.only(left: 12),
                         child: controller.choosingLcFromMap.value
@@ -77,7 +72,7 @@ class SearchDestination extends StatelessWidget {
                       controller: TextEditingController(
                           text: controller.choosingLcFromMap.value
                               ? controller.isPickupLoc.value
-                                  ? controller.pickUpLocation?.name.value
+                                  ? controller.pickUpLocation.value?.name.value
                                   : controller.destinationLocation?.name.value
                               : ''),
                       header: ""),
@@ -89,8 +84,7 @@ class SearchDestination extends StatelessWidget {
                           : 'Confirm Destination',
                       width: MediaQuery.sizeOf(context).width / 2,
                       onTap: () {
-                        Get.toNamed(AppRoutes.getSelectLocations(),
-                            arguments: {'fromFav': false});
+                        Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
                       },
                     )
                 ],

@@ -163,10 +163,10 @@ class RideOptionsController extends GetxController implements GetxService {
 
       final Map<String, dynamic> body = {
         "ride_type": selectedTripMode.value?.code,
-        "start_loc": pickUp?.name.value,
+        "start_loc": pickUp.value?.name.value,
         "end_loc": destination?.name.value,
-        "start_loc_long": pickUp?.longitude.value.toStringAsFixed(6),
-        "start_loc_lat": pickUp?.latitude.value.toStringAsFixed(6),
+        "start_loc_long": pickUp.value?.longitude.value.toStringAsFixed(6),
+        "start_loc_lat": pickUp.value?.latitude.value.toStringAsFixed(6),
         "end_loc_long": destination?.longitude.value.toStringAsFixed(6),
         "end_loc_lat": destination?.latitude.value.toStringAsFixed(6),
         "booking_time": (isSchedule
@@ -238,8 +238,8 @@ class RideOptionsController extends GetxController implements GetxService {
         homeController.rideOptions.clear();
         isRideOptionsLoading.value = true;
         RideOptionsResponse response = await ApiServices.getRideOptions(body: {
-          "start_loc_long": homeController.pickUpLocation?.longitude.value.toStringAsFixed(6),
-          "start_loc_lat": homeController.pickUpLocation?.latitude.value.toStringAsFixed(6),
+          "start_loc_long": homeController.pickUpLocation.value?.longitude.value.toStringAsFixed(6),
+          "start_loc_lat": homeController.pickUpLocation.value?.latitude.value.toStringAsFixed(6),
           "end_loc_long": homeController.destinationLocation?.longitude.value.toStringAsFixed(6),
           "end_loc_lat": homeController.destinationLocation?.latitude.value.toStringAsFixed(6),
           "ride_type": selectedTripMode.value?.code,

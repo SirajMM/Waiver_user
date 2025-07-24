@@ -7,12 +7,10 @@ import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:location/location.dart';
 
 class NetworkController extends GetxService {
-  final InternetConnectionChecker connectionChecker =
-      InternetConnectionChecker.instance;
+  final InternetConnectionChecker connectionChecker = InternetConnectionChecker.instance;
   late final StreamSubscription<InternetConnectionStatus> subscription;
 
-  final InternetConnectionChecker customChecker =
-      InternetConnectionChecker.createInstance(
+  final InternetConnectionChecker customChecker = InternetConnectionChecker.createInstance(
     slowConnectionConfig: SlowConnectionConfig(
       enableToCheckForSlowConnection: true,
       slowConnectionThreshold: const Duration(seconds: 4),
@@ -21,8 +19,7 @@ class NetworkController extends GetxService {
   @override
   void onInit() async {
     super.onInit();
-    subscription =
-        connectionChecker.onStatusChange.listen(_updateConnectionStatus);
+    subscription = connectionChecker.onStatusChange.listen(_updateConnectionStatus);
     Geolocator.getServiceStatusStream().listen(_requestPermission);
   }
 
@@ -36,14 +33,14 @@ class NetworkController extends GetxService {
 
   Future<void> _updateConnectionStatus(InternetConnectionStatus status) async {
     if (status == InternetConnectionStatus.disconnected) {
-      Get.closeAllSnackbars();
+      if (Get.isSnackbarOpen) Get.back();
       _showSnackbar(
         message: 'PLEASE CONNECT TO THE INTERNET',
         backgroundColor: Colors.red[400]!,
         icon: Icons.wifi_off,
       );
     } else {
-      Get.closeCurrentSnackbar();
+      if (Get.isSnackbarOpen) Get.back();
       _showSnackbar(
         message: 'CONNECTED',
         backgroundColor: Colors.green[400]!,
@@ -51,7 +48,7 @@ class NetworkController extends GetxService {
         duration: const Duration(seconds: 1),
       );
     }
-    Get.closeCurrentSnackbar();
+    if (Get.isSnackbarOpen) Get.back();
     final isPoorConnection = await _isPoorConnection();
 
     if (isPoorConnection) {

@@ -101,8 +101,8 @@ class HomeScreen extends StatelessWidget {
                             markerId: const MarkerId("pickUp"),
                             icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                             position: LatLng(
-                              controller.pickUpLocation?.latitude.value ?? 0,
-                              controller.pickUpLocation?.longitude.value ?? 0,
+                              controller.pickUpLocation.value?.latitude.value ?? 0,
+                              controller.pickUpLocation.value?.longitude.value ?? 0,
                             ),
                             anchor: const Offset(0.5, 0.5),
                           ),
@@ -133,8 +133,8 @@ class HomeScreen extends StatelessWidget {
                             markerId: const MarkerId("Driver"),
                             icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                             position: LatLng(
-                              controller.pickUpLocation?.latitude.value ?? 0,
-                              controller.pickUpLocation?.longitude.value ?? 0,
+                              controller.pickUpLocation.value?.latitude.value ?? 0,
+                              controller.pickUpLocation.value?.longitude.value ?? 0,
                             ),
                             anchor: const Offset(0.5, 0.5),
                           ),
@@ -159,14 +159,14 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                           );
-                        } else if (controller.pickUpLocation?.latitude != null) {
+                        } else if (controller.pickUpLocation.value?.latitude != null) {
                           markers.add(
                             Marker(
                               markerId: const MarkerId("current"),
                               icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
                               position: LatLng(
-                                controller.pickUpLocation!.latitude.value,
-                                controller.pickUpLocation!.longitude.value,
+                                controller.pickUpLocation.value!.latitude.value,
+                                controller.pickUpLocation.value!.longitude.value,
                               ),
                             ),
                           );

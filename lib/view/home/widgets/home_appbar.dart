@@ -48,16 +48,14 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
         return controller.choosingLcFromMap.value
             ? Container()
             : Container(
-                margin:
-                    EdgeInsets.symmetric(vertical: 25.sp, horizontal: 15.sp),
+                margin: EdgeInsets.symmetric(vertical: 25.sp, horizontal: 15.sp),
                 padding: EdgeInsets.all(10.sp),
                 decoration: BoxDecoration(
                     color: context.theme.primaryColor,
                     borderRadius: BorderRadius.circular(12.sp),
                     boxShadow: [
                       BoxShadow(
-                          color:
-                              context.theme.shadowColor.withValues(alpha: 0.5),
+                          color: context.theme.shadowColor.withValues(alpha: 0.5),
                           offset: const Offset(0, 0),
                           blurRadius: 1)
                     ]),
@@ -66,22 +64,13 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
                   children: [
                     Container(
                       width: 250.sp,
-                      child: controller.pickUpLocation == null
-                          ? Text("Unknown Location",
-                              maxLines: 1,
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontSize: 18.sp, fontWeight: FontWeight.w500))
-                          : Obx(() => Text(
-                                controller.pickUpLocation?.name.value ?? '',
-                                maxLines: 1,
-                                textAlign: TextAlign.center,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontSize: 18.sp,
-                                    fontWeight: FontWeight.w500),
-                              )),
+                      child: Obx(() => Text(
+                            controller.pickUpLocation.value?.name.value ?? '',
+                            maxLines: 1,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w500),
+                          )),
                     ),
                     SizedBox(
                       width: 30.sp,
