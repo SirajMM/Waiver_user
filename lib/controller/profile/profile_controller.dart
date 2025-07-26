@@ -71,7 +71,7 @@ class ProfileController extends GetxController implements GetxService {
     try {
       isLoading.value = true;
       EditProfileResponseModel response = await ApiServices.editProfile(body: {
-        "fullname": controllerName.text,
+        "fullname": controllerName.text.toUpperCase(),
       });
       if (response.status == 200) {
         Get.back();
@@ -101,8 +101,8 @@ class ProfileController extends GetxController implements GetxService {
     try {
       isLoading.value = true;
       EditProfileResponseModel response = await ApiServices.editProfile(body: {
-        "dob": controllerDateOfBirth.text.changeDateFormat(
-            fromFormat: "dd / MMM / yyy", toFormat: "yyy-MM-dd")
+        "dob": controllerDateOfBirth.text
+            .changeDateFormat(fromFormat: "dd / MMM / yyy", toFormat: "yyy-MM-dd")
       });
       log('res $response');
       if (response.status == 200) {

@@ -54,8 +54,7 @@ class AppTextFormField extends StatelessWidget {
                 children: [
                   Text(
                     header.tr,
-                    style:
-                        TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
                   ),
                   SizedBox(
                     height: 7.sp,
@@ -70,9 +69,7 @@ class AppTextFormField extends StatelessWidget {
           controller: controller,
           style: TextStyle(
               fontSize: 16.sp,
-              color: (readOnly ?? false)
-                  ? context.theme.textTheme.bodyMedium?.color
-                  : AppColors.grey93),
+              color: (readOnly ?? false) ? context.theme.textTheme.bodyMedium?.color : AppColors.grey93),
           readOnly: readOnly ?? false,
           validator: validator,
           onChanged: onChange,
@@ -115,42 +112,33 @@ class AppTextFormField extends StatelessWidget {
               fontWeight: FontWeight.w400,
               color: AppColors.grey122,
             ),
-            contentPadding:
-                EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
+            contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
             alignLabelWithHint: true,
             errorText: (errorText ?? "").isEmpty ? null : errorText,
             filled: true,
             fillColor: (readOnly ?? false)
-                ? context.theme.indicatorColor.withValues(alpha: .1)
+                ? context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .1)
                 : context.theme.primaryColor,
             border: border ??
                 OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
             enabledBorder: border ??
                 OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
             focusedBorder: border ??
                 OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
             disabledBorder: border ??
                 OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
           ),
         )
       ],
@@ -217,38 +205,29 @@ class AppDropDownFormField<T> extends StatelessWidget {
                 style: TextStyle(fontSize: 16.sp, color: AppColors.grey93),
                 decoration: InputDecoration(
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
-                        horizontal: 15.sp, vertical: 13.sp),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
                     floatingLabelAlignment: FloatingLabelAlignment.start,
                     floatingLabelBehavior: FloatingLabelBehavior.auto,
                     filled: true,
                     counterText: "",
                     fillColor: (readOnly ?? false)
-                        ? context.theme.indicatorColor.withOpacity(.1)
+                        ? context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .1)
                         : context.theme.primaryColor,
                     border: OutlineInputBorder(
                         borderSide: BorderSide(
-                            color: (readOnly ?? false)
-                                ? AppColors.grey249
-                                : AppColors.grey155),
+                            color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155),
                         borderRadius: BorderRadius.circular(8.sp)),
                     focusedBorder: OutlineInputBorder(
                         borderSide: BorderSide(
-                            color: (readOnly ?? false)
-                                ? AppColors.grey249
-                                : AppColors.grey155),
+                            color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155),
                         borderRadius: BorderRadius.circular(8.sp)),
                     focusedErrorBorder: OutlineInputBorder(
                         borderSide: BorderSide(
-                            color: (readOnly ?? false)
-                                ? AppColors.grey249
-                                : AppColors.grey155),
+                            color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155),
                         borderRadius: BorderRadius.circular(8.sp)),
                     enabledBorder: OutlineInputBorder(
                         borderSide: BorderSide(
-                            color: (readOnly ?? false)
-                                ? AppColors.grey249
-                                : AppColors.grey155),
+                            color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155),
                         borderRadius: BorderRadius.circular(8.sp))),
                 isDense: true,
                 iconEnabledColor: AppColors.grey122,
@@ -258,8 +237,7 @@ class AppDropDownFormField<T> extends StatelessWidget {
                           value: e,
                           child: Text(
                             label(e) ?? "",
-                            style: TextStyle(
-                                fontSize: 16.sp, color: AppColors.grey93),
+                            style: TextStyle(fontSize: 16.sp, color: AppColors.grey93),
                           ),
                         ))
                     .toList(),

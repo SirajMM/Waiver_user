@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
-import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/view/home/home_view.dart';
 
@@ -55,7 +53,7 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w400,
-                        color: context.theme.indicatorColor.withValues(alpha: .5)),
+                        color: context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .5)),
                   ),
                   Container(
                     margin: EdgeInsets.symmetric(vertical: 16.sp),
@@ -101,7 +99,7 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                     Text(
                       "Grand total",
                       style: TextStyle(
-                          color: context.theme.indicatorColor.withValues(alpha: .5),
+                          color: context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .5),
                           fontSize: 18.sp,
                           fontWeight: FontWeight.w700),
                     ),

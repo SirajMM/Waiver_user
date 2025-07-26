@@ -29,16 +29,15 @@ class ProfileScreen extends StatelessWidget {
               ? LoadingBarsAnimation()
               : controller.isError.value
                   ? ErrorPage()
-                  : Column(
+                  : ListView(
+                      physics: BouncingScrollPhysics(),
                       children: [
                         SizedBox(height: 40.sp),
                         ProfileItemWidget(
                           title: "Name",
                           data: controller.profileData.value.fullname ?? "",
                           onTap: () => Get.bottomSheet(EditSheet(
-                              title: "Name",
-                              titleData:
-                                  controller.profileData.value.fullname ?? "")),
+                              title: "Name", titleData: controller.profileData.value.fullname ?? "")),
                           icon: AppIcons.user,
                         ),
                         ProfileItemWidget(
@@ -51,9 +50,7 @@ class ProfileScreen extends StatelessWidget {
                           title: 'Email',
                           onTap: () => Get.bottomSheet(
                             EditSheetEmail(
-                                title: "Email",
-                                titleData:
-                                    controller.profileData.value.email ?? ""),
+                                title: "Email", titleData: controller.profileData.value.email ?? ""),
                           ),
                           data: controller.profileData.value.email ?? "",
                           icon: AppIcons.emailIcon,
@@ -73,8 +70,7 @@ class ProfileScreen extends StatelessWidget {
                           onTap: () => Get.bottomSheet(EditSheetEmailDob(
                               title: "Date of Birth",
                               titleData: (controller.profileData.value.dob
-                                      .changeDateFormat(
-                                          format: 'dd / MMM / yyyy'))
+                                      .changeDateFormat(format: 'dd / MMM / yyyy'))
                                   .toString())),
                           data: (controller.profileData.value.dob
                                   .changeDateFormat(format: 'dd / MMM / yyyy'))
@@ -114,9 +110,8 @@ class EditSheet extends StatelessWidget {
     profileController.controllerName.text = titleData;
     return Container(
       padding: EdgeInsets.all(24.sp),
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          color: context.theme.primaryColor),
+      decoration:
+          BoxDecoration(borderRadius: BorderRadius.circular(10), color: context.theme.primaryColor),
       child: ListView(
         shrinkWrap: true,
         children: [
@@ -234,8 +229,7 @@ class EditSheetEmailDob extends StatelessWidget {
           ),
           AppDatePickerFormField(
             placeHolder: "Select",
-            initialDate:
-                DateTime.now().subtract(const Duration(days: 365 * 23)),
+            initialDate: DateTime.now().subtract(const Duration(days: 365 * 23)),
             startDate: DateTime.now().subtract(const Duration(days: 365 * 85)),
             lastDate: DateTime.now().subtract(const Duration(days: 365 * 10)),
             controller: profileController.controllerDateOfBirth,
@@ -251,75 +245,6 @@ class EditSheetEmailDob extends StatelessWidget {
               },
               child: const GreenButton(text: "Save Changes")),
         ],
-      ),
-    );
-  }
-}
-
-class EmergencyItem extends StatelessWidget {
-  EmergencyItem({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ProfileController profileController = Get.find();
-    return GestureDetector(
-      // onTap: () => Get.toNamed(AppRoute.faq, arguments: helpCategory.id),
-      child: Container(
-        margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
-        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
-        decoration: BoxDecoration(
-            border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-            borderRadius: BorderRadius.circular(8.sp)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                CircleWithIcon(
-                    height: 43.sp,
-                    color: AppColors.grey249,
-                    child: Image.asset(
-                      AppIcons.emergencyIcon,
-                      height: 25,
-                      width: 25,
-                    )),
-                SizedBox(
-                  width: 12.sp,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Emergency Contact",
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(
-                      height: 2.sp,
-                    ),
-                    Text(
-                      profileController.profileData.value.toString(),
-                      style:
-                          TextStyle(fontSize: 12.sp, color: AppColors.grey93),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            Container(
-              height: 25.sp,
-              width: 50.sp,
-              decoration: BoxDecoration(
-                  color: AppColors.yellow230,
-                  borderRadius: BorderRadius.circular(10)),
-              child: Center(
-                child: Text("Add"),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

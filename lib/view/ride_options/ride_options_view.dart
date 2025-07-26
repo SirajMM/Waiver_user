@@ -14,7 +14,6 @@ import 'package:waiver_user/core/widgets/circle_with_icon.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/core/widgets/text_fields/app_text_form_fields.dart';
 import 'package:waiver_user/helper/validators.dart';
-import 'package:waiver_user/view/home/home_view.dart';
 
 import '../../backend/model/profile/profile_model.dart';
 import '../../controller/home/home_controller.dart';
@@ -407,14 +406,15 @@ class TripModeListingOptions extends StatelessWidget {
               return Container(
                 padding: EdgeInsets.all(2.sp),
                 decoration: BoxDecoration(
-                    shape: BoxShape.circle, border: Border.all(color: context.theme.indicatorColor)),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: context.theme.tabBarTheme.indicatorColor!)),
                 child: Container(
                   height: 15.sp,
                   width: 15.sp,
                   decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: controller.selectedTripMode.value == tripMode
-                          ? context.theme.indicatorColor
+                          ? context.theme.tabBarTheme.indicatorColor
                           : context.theme.primaryColor),
                 ),
               );
@@ -543,14 +543,15 @@ class VehicleListing extends StatelessWidget {
               return Container(
                 padding: EdgeInsets.all(2.sp),
                 decoration: BoxDecoration(
-                    shape: BoxShape.circle, border: Border.all(color: context.theme.indicatorColor)),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: context.theme.tabBarTheme.indicatorColor!)),
                 child: Container(
                   height: 15.sp,
                   width: 15.sp,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: controller.selectedVehicle.value == vehicle
-                        ? context.theme.indicatorColor
+                        ? context.theme.tabBarTheme.indicatorColor
                         : context.theme.primaryColor,
                   ),
                 ),
@@ -694,7 +695,7 @@ class SchedulePopUp extends StatelessWidget {
       closeIconColor: context.theme.iconTheme.color!,
       pickerTitle: Text('Pick a Date and Time'),
       // Provide the required pickerTitle parameter
-      pickerTextStyle: TextStyle(fontSize: 16.sp, color: context.theme.indicatorColor),
+      pickerTextStyle: TextStyle(fontSize: 16.sp, color: context.theme.tabBarTheme.indicatorColor),
       // Optional: Style for the title
       buttonStyle: BoxDecoration(
         color: AppColors.yellow230,

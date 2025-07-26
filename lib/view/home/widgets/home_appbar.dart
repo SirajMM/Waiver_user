@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 
@@ -39,7 +38,7 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
             onPressed: () => Scaffold.of(context).openDrawer(),
             icon: SvgPicture.asset(
               AppIcons.menu,
-              color: context.theme.indicatorColor,
+              color: context.theme.tabBarTheme.indicatorColor,
             ),
           )),
       centerTitle: true,

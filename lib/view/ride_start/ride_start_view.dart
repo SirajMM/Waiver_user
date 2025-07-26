@@ -4,7 +4,6 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:waiver_user/assets/icons.dart';
-import 'package:waiver_user/assets/images.dart';
 import 'package:waiver_user/backend/model/ride_start/ride_start_model.dart';
 import 'package:waiver_user/controller/ride_start/ride_start_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
@@ -35,52 +34,34 @@ class RideStartScreen extends StatelessWidget {
                         : Expanded(
                             child: GoogleMap(
                               mapType: MapType.terrain,
-                              onMapCreated: (GoogleMapController
-                                  googleMapController) async {
-                                controller.googleMapController =
-                                    googleMapController;
+                              onMapCreated: (GoogleMapController googleMapController) async {
+                                controller.googleMapController = googleMapController;
                                 await controller.onMapCreate();
                               },
                               initialCameraPosition: CameraPosition(
                                 zoom: 13,
-                                target: LatLng(
-                                    controller
-                                            .currentPosition.value?.latitude ??
-                                        0.0,
-                                    controller
-                                            .currentPosition.value?.longitude ??
-                                        0.0),
+                                target: LatLng(controller.currentPosition.value?.latitude ?? 0.0,
+                                    controller.currentPosition.value?.longitude ?? 0.0),
                               ),
                               markers: {
                                 Marker(
                                   markerId: MarkerId("new"),
-                                  icon: controller.customIcon ??
-                                      BitmapDescriptor.defaultMarker,
-                                  position: LatLng(
-                                      controller.currentPosition.value
-                                              ?.latitude ??
-                                          0.0,
-                                      controller.currentPosition.value
-                                              ?.longitude ??
-                                          0.0),
+                                  icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
+                                  position: LatLng(controller.currentPosition.value?.latitude ?? 0.0,
+                                      controller.currentPosition.value?.longitude ?? 0.0),
                                 ),
                                 Marker(
                                   markerId: MarkerId("destination"),
-                                  icon: controller.destinationIcon ??
-                                      BitmapDescriptor.defaultMarker,
-                                  position: LatLng(
-                                      controller.destination.value?.latitude ??
-                                          0.0,
-                                      controller.destination.value?.longitude ??
-                                          0.0),
+                                  icon: controller.destinationIcon ?? BitmapDescriptor.defaultMarker,
+                                  position: LatLng(controller.destination.value?.latitude ?? 0.0,
+                                      controller.destination.value?.longitude ?? 0.0),
                                 )
                               },
                               polylines: {
                                 Polyline(
                                   polylineId: PolylineId("route"),
                                   points: controller.polylineCoordinates,
-                                  color: Colors
-                                      .blue, // Set polyline color for debugging
+                                  color: Colors.blue, // Set polyline color for debugging
                                   width: 5, // Set polyline width for debugging
                                 )
                               },
@@ -118,14 +99,12 @@ class BottomSheetWidget extends StatelessWidget {
               children: [
                 Text(
                   "Your Ride Completion Otp",
-                  style:
-                      TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
+                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
                 ),
                 Obx(() {
                   return Text(
                     rideStartController.rideOtp.toString(),
-                    style:
-                        TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
+                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
                   );
                 }),
               ],
@@ -137,8 +116,7 @@ class BottomSheetWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 AppNetworkImage(
-                  imageUrl:
-                      rideStartController.rideData.value.profileImage ?? "",
+                  imageUrl: rideStartController.rideData.value.profileImage ?? "",
                   height: 50.sp,
                   width: 50.sp,
                 ),
@@ -149,10 +127,8 @@ class BottomSheetWidget extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          rideStartController.rideData.value.driverName ??
-                              "David William ",
-                          style: TextStyle(
-                              fontSize: 16.sp, fontWeight: FontWeight.w500),
+                          rideStartController.rideData.value.driverName ?? "David William ",
+                          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
                         ),
                         Icon(
                           Icons.star_rate_rounded,
@@ -160,16 +136,13 @@ class BottomSheetWidget extends StatelessWidget {
                         ),
                         Text(
                           rideStartController.rideData.value.rating.toString(),
-                          style: TextStyle(
-                              fontSize: 14.sp, fontWeight: FontWeight.w500),
+                          style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
                     Text(
-                      rideStartController.rideData.value.vehicle ??
-                          "Lamborghini Urus",
-                      style:
-                          TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                      rideStartController.rideData.value.vehicle ?? "Lamborghini Urus",
+                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                     ),
                   ],
                 ),
@@ -227,9 +200,7 @@ class BottomSheetWidget extends StatelessWidget {
                         Obx(() {
                           return Container(
                             child: Text(
-                              rideStartController
-                                      .rideData.value.startLocation ??
-                                  "Kallai",
+                              rideStartController.rideData.value.startLocation ?? "Kallai",
                               maxLines: 2,
                               style: TextStyle(fontSize: 14.sp),
                               overflow: TextOverflow.ellipsis,
@@ -242,7 +213,7 @@ class BottomSheetWidget extends StatelessWidget {
                         Container(
                           height: 1.5.sp,
                           width: 200.sp,
-                          color: AppColors.grey155.withOpacity(0.5),
+                          color: AppColors.grey155.withValues(alpha: 0.5),
                         ),
                         SizedBox(
                           height: 14.sp,
@@ -250,8 +221,7 @@ class BottomSheetWidget extends StatelessWidget {
                         Container(
                           width: 230.sp,
                           child: Text(
-                            rideStartController.rideData.value.endLocation ??
-                                "Panniyankara",
+                            rideStartController.rideData.value.endLocation ?? "Panniyankara",
                             maxLines: 2,
                             style: TextStyle(fontSize: 14.sp),
                             overflow: TextOverflow.ellipsis,

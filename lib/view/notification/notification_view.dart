@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_getx_widget.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/model/notification/notification_model.dart';
 import 'package:waiver_user/controller/notification/notification_controller.dart';

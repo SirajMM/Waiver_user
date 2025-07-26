@@ -34,8 +34,7 @@ class TripStartScreen extends StatelessWidget {
                           builder: (logic) {
                             return GoogleMap(
                               onMapCreated: (googleMapController) async {
-                                controller.googleMapController =
-                                    googleMapController;
+                                controller.googleMapController = googleMapController;
                                 controller.googleMapController?.animateCamera(
                                   CameraUpdate.newLatLng(LatLng(
                                     controller.destination?.latitude ?? 0,
@@ -51,37 +50,28 @@ class TripStartScreen extends StatelessWidget {
                               },
                               mapType: MapType.terrain,
                               initialCameraPosition: CameraPosition(
-                                target: LatLng(
-                                    controller.driverLocation.value?.latitude ??
-                                        0,
-                                    controller
-                                            .driverLocation.value?.longitude ??
-                                        0),
+                                target: LatLng(controller.driverLocation.value?.latitude ?? 0,
+                                    controller.driverLocation.value?.longitude ?? 0),
                                 zoom: 14.4746,
                               ),
                               polylines: {
                                 Polyline(
                                   polylineId: PolylineId("route"),
                                   points: controller.polylineCoordinates,
-                                  color: Colors
-                                      .blue, // Set polyline color for debugging
+                                  color: Colors.blue, // Set polyline color for debugging
                                   width: 5, // Set polyline width for debugging
                                 )
                               },
                               markers: {
                                 Marker(
-                                  icon: controller.driverIcon ??
-                                      BitmapDescriptor.defaultMarker,
+                                  icon: controller.driverIcon ?? BitmapDescriptor.defaultMarker,
                                   markerId: MarkerId("driver"),
-                                  position: controller.driverLocation.value ??
-                                      LatLng(0, 0),
+                                  position: controller.driverLocation.value ?? LatLng(0, 0),
                                 ),
                                 Marker(
                                     markerId: MarkerId("pickup"),
-                                    icon: controller.customIcon ??
-                                        BitmapDescriptor.defaultMarker,
-                                    position:
-                                        controller.destination ?? LatLng(0, 0)),
+                                    icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
+                                    position: controller.destination ?? LatLng(0, 0)),
                               },
                             );
                           },
@@ -147,8 +137,7 @@ class BottomSheetWidget extends StatelessWidget {
               Obx(() {
                 return Text(
                   tripStartController.rideOtp.toString(),
-                  style:
-                      TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
+                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
                 );
               }),
             ],
@@ -172,10 +161,8 @@ class BottomSheetWidget extends StatelessWidget {
                     children: [
                       Obx(() {
                         return Text(
-                          tripStartController.rideData.value.driverName ??
-                              "David William ",
-                          style: TextStyle(
-                              fontSize: 16.sp, fontWeight: FontWeight.w500),
+                          tripStartController.rideData.value.driverName ?? "David William ",
+                          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
                         );
                       }),
                       Icon(
@@ -185,18 +172,15 @@ class BottomSheetWidget extends StatelessWidget {
                       Obx(() {
                         return Text(
                           tripStartController.rideData.value.rating.toString(),
-                          style: TextStyle(
-                              fontSize: 14.sp, fontWeight: FontWeight.w500),
+                          style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
                         );
                       }),
                     ],
                   ),
                   Obx(() {
                     return Text(
-                      tripStartController.rideData.value.vehicle ??
-                          "Lamborghini Urus",
-                      style:
-                          TextStyle(fontSize: 12.sp, color: AppColors.grey93),
+                      tripStartController.rideData.value.vehicle ?? "Lamborghini Urus",
+                      style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
                     );
                   }),
                 ],
@@ -255,8 +239,7 @@ class BottomSheetWidget extends StatelessWidget {
                       Obx(() {
                         return Container(
                           child: Text(
-                            tripStartController.rideData.value.startLocation ??
-                                "Kallai",
+                            tripStartController.rideData.value.startLocation ?? "Kallai",
                             maxLines: 2,
                             style: TextStyle(fontSize: 14.sp),
                             overflow: TextOverflow.ellipsis,
@@ -269,7 +252,7 @@ class BottomSheetWidget extends StatelessWidget {
                       Container(
                         height: 1.5.sp,
                         width: 200.sp,
-                        color: AppColors.grey155.withOpacity(0.5),
+                        color: AppColors.grey155.withValues(alpha: 0.5),
                       ),
                       SizedBox(
                         height: 14.sp,
@@ -278,8 +261,7 @@ class BottomSheetWidget extends StatelessWidget {
                         return Container(
                           width: 230.sp,
                           child: Text(
-                            tripStartController.rideData.value.endLocation ??
-                                "Panniyankara",
+                            tripStartController.rideData.value.endLocation ?? "Panniyankara",
                             maxLines: 2,
                             style: TextStyle(fontSize: 14.sp),
                             overflow: TextOverflow.ellipsis,

@@ -72,8 +72,7 @@ class _ReferScreenState extends State<ReferScreen> {
                 } else {
                   return Text(
                     "Your Referral Code: ${snapshot.data?.data.code}",
-                    style:
-                        TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
                   );
                 }
               },
@@ -86,8 +85,9 @@ class _ReferScreenState extends State<ReferScreen> {
               text: "Refer Now",
               onTap: () async {
                 final referralCode = await _referralCodeFuture;
-                Share.share(
-                    "Use my referral code: ${referralCode?.data.code} to get ₹200 free!");
+                SharePlus.instance.share(ShareParams(
+                    title: "Refer a Friend",
+                    text: "Use my referral code: ${referralCode?.data.code} to get ₹200 free!"));
               },
             ),
             SizedBox(height: 20.sp),

@@ -139,10 +139,7 @@ class AppDatePickerFormField extends StatelessWidget {
       children: [
         Text(
           header ?? "",
-          style: TextStyle(
-              fontSize: 15.sp,
-              color: AppColors.black,
-              fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 15.sp, color: AppColors.black, fontWeight: FontWeight.w600),
         ),
         SizedBox(
           height: 7.sp,
@@ -175,8 +172,7 @@ class AppDatePickerFormField extends StatelessWidget {
           child: IgnorePointer(
             child: TextFormField(
               style: TextStyle(
-                  color: readOnly ?? false ? AppColors.black : AppColors.grey93,
-                  fontSize: 14.sp),
+                  color: readOnly ?? false ? AppColors.black : AppColors.grey93, fontSize: 14.sp),
               autovalidateMode: AutovalidateMode.onUserInteraction,
               controller: controller,
               readOnly: readOnly ?? false,
@@ -197,36 +193,27 @@ class AppDatePickerFormField extends StatelessWidget {
                 ),
                 hintText: placeHolder ?? "Select",
                 hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.grey122),
-                contentPadding:
-                    EdgeInsets.symmetric(horizontal: 15.sp, vertical: 15.sp),
+                contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 15.sp),
                 filled: true,
                 fillColor: (readOnly ?? false)
-                    ? context.theme.indicatorColor.withOpacity(.1)
+                    ? context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .1)
                     : context.theme.primaryColor,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
                 focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
                 disabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8.sp),
-                    borderSide: BorderSide(
-                        color: (readOnly ?? false)
-                            ? AppColors.grey249
-                            : AppColors.grey155)),
+                    borderSide:
+                        BorderSide(color: (readOnly ?? false) ? AppColors.grey249 : AppColors.grey155)),
               ),
             ),
           ),

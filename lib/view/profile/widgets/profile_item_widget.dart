@@ -75,7 +75,7 @@ class ProfileItemWidget extends StatelessWidget {
                     padding: EdgeInsets.only(right: 8.sp),
                     child: SvgPicture.asset(
                       AppIcons.arrowRight,
-                      color: context.theme.indicatorColor,
+                      color: context.theme.tabBarTheme.indicatorColor,
                     ),
                   )
                 : SizedBox.shrink(),

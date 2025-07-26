@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -35,6 +34,7 @@ class HomeScreen extends StatelessWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
         HomeController homeController = Get.find();
 
         if (homeController.passengerState.value == PassengerState.idle ||
@@ -44,7 +44,9 @@ class HomeScreen extends StatelessWidget {
           if (homeController.passengerState.value == PassengerState.review) {
             homeController.passengerState.value = PassengerState.idle;
           } else if (homeController.passengerState.value == PassengerState.idle) {
-            exit(0);
+            homeController.choosingLcFromMap.value
+                ? homeController.choosingLcFromMap.value = false
+                : SystemNavigator.pop();
           }
         } else {
           Get.defaultDialog(
@@ -144,7 +146,7 @@ class HomeScreen extends StatelessWidget {
                       default:
                         if (controller.choosingLcFromMap.value) {
                           dynamic position = controller.isPickupLoc.value
-                              ? controller.pickUpLocation
+                              ? controller.pickUpLocation.value
                               : controller.destinationLocation;
                           final id =
                               controller.isPickupLoc.value ? "pick_location" : "destination_location";

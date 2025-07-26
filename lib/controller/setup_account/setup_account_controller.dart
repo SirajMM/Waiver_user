@@ -35,10 +35,10 @@ class SetupAccountController extends GetxController {
       } else if (formKeyforSetupAccount.currentState?.validate() ?? false) {
         isLoading.value = true;
         Map<String, String> body = {
-          "fullname": controllerName.text,
+          "fullname": controllerName.text.trim().toUpperCase(),
           "email": controllerEmail.text,
           "referral_code": controllerReferral.text,
-          "gender": selectedGender!.code,
+          "gender": selectedGender?.code ?? "",
         };
         // SetupAccountResponseModel response =
         final response = await ApiServices.registerAccount(body: body);

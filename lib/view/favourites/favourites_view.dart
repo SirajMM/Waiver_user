@@ -2,10 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart'; // Use the correct GetX import
-import 'package:waiver_user/assets/images.dart';
 import 'package:waiver_user/backend/model/favourite/favourites_model.dart';
 import 'package:waiver_user/controller/favourite/favourites_controller.dart';
-import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';

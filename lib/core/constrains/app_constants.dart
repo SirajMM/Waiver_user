@@ -19,8 +19,7 @@ class AppConstants {
   static final String darkMapStyle = 'assets/map_theme/dark_theme.json';
   static LocationData? locationData;
 
-  static void showToast(
-      {required String message, bool isSuccess = false, int duration = 2}) {
+  static void showToast({required String message, bool isSuccess = false, int duration = 2}) {
     toastification.dismissAll(delayForAnimation: false);
     toastification.show(
       title: Text(
@@ -33,8 +32,7 @@ class AppConstants {
       // applyBlurEffect: true,
       borderSide: BorderSide(color: Colors.transparent),
       progressBarTheme: ProgressIndicatorThemeData(
-          color: isSuccess ? null : Get.context!.theme.indicatorColor,
-          linearMinHeight: 1),
+          color: isSuccess ? null : Get.context!.theme.tabBarTheme.indicatorColor, linearMinHeight: 1),
       closeButton: ToastCloseButton(
         buttonBuilder: (context, onClose) => Material(
           color: Colors.transparent,
@@ -66,9 +64,7 @@ class AppConstants {
           Get.offAllNamed(AppRoutes.getLoginRoute());
           box.erase();
 
-          AppConstants.showToast(
-              message: 'You\'r session has expired. Please Re-login',
-              duration: 6);
+          AppConstants.showToast(message: 'You\'r session has expired. Please Re-login', duration: 6);
           return;
         }
         errorMessage = error['message'] ??
@@ -87,9 +83,8 @@ class AppConstants {
       errorMessage = e.message;
     } else if (e is Exception) {
       String fullError = e.toString();
-      errorMessage = fullError.startsWith('Exception: ')
-          ? fullError.substring('Exception: '.length)
-          : fullError;
+      errorMessage =
+          fullError.startsWith('Exception: ') ? fullError.substring('Exception: '.length) : fullError;
     } else if (e is Error) {
       errorMessage = e.toString();
     } else {
@@ -115,9 +110,8 @@ class AppConstants {
 }
 
 extension StringExtension on String {
-  String changeDateFormat({String? fromFormat, String? toFormat}) =>
-      DateFormat(toFormat ?? "yyyy-MM-dd")
-          .format(DateFormat(fromFormat ?? "dd / MMM / yyyy").parse(this));
+  String changeDateFormat({String? fromFormat, String? toFormat}) => DateFormat(toFormat ?? "yyyy-MM-dd")
+      .format(DateFormat(fromFormat ?? "dd / MMM / yyyy").parse(this));
 }
 
 extension DateTimeExtensions on DateTime? {

@@ -43,8 +43,8 @@ class SearchDestination extends StatelessWidget {
               )),
           child: GetX<HomeController>(
             builder: (controller) {
-              return ListView(
-                shrinkWrap: true,
+              return Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   AppTextFormField(
                       readOnly: true,

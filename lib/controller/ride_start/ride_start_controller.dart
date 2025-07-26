@@ -10,7 +10,6 @@ import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/ride_start/ride_start_model.dart';
 import 'package:waiver_user/backend/parser/ride_start/ride_start_parser.dart';
-import 'package:waiver_user/view/ride_start/ride_start_view.dart';
 
 import '../../backend/model/trip_start/trip_start_model.dart';
 

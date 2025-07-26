@@ -1,14 +1,11 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
-import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/view/home/home_view.dart';
 
 import '../../../controller/home/home_controller.dart';
@@ -125,19 +122,18 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10.sp),
                         border: Border.all(
-                          color: context.theme.indicatorColor.withOpacity(.5),
-                        ),
+                            color: context.theme.tabBarTheme.indicatorColor!.withValues(
+                          alpha: (.5),
+                        )),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Column(
                             children: [
-                              SvgPicture.asset(AppIcons.currentLocationIcon,
-                                  height: 30.sp),
+                              SvgPicture.asset(AppIcons.currentLocationIcon, height: 30.sp),
                               SvgPicture.asset(AppIcons.mapLine),
-                              SvgPicture.asset(AppIcons.pinLocationIcon,
-                                  height: 30.sp),
+                              SvgPicture.asset(AppIcons.pinLocationIcon, height: 30.sp),
                             ],
                           ),
                           SizedBox(width: 10.sp),
@@ -156,8 +152,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                                 Container(
                                   margin: EdgeInsets.symmetric(vertical: 10.sp),
                                   height: 1.sp,
-                                  color: context.theme.indicatorColor
-                                      .withValues(alpha: .5),
+                                  color: context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .5),
                                 ),
                                 Text(
                                   controller.endLocation.value,
@@ -179,8 +174,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         YellowButton(
-                          onTap: () =>
-                              Get.find<HomeController>().launchWhatsApp(),
+                          onTap: () => Get.find<HomeController>().launchWhatsApp(),
                           text: "Help",
                           width: 220.sp,
                         ),
@@ -191,8 +185,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                               "Estimated price",
                               style: TextStyle(
                                 fontSize: 12.sp,
-                                color: context.theme.indicatorColor
-                                    .withOpacity(.5),
+                                color: context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .5),
                               ),
                             ),
                             Text(

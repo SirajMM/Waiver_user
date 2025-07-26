@@ -6,7 +6,6 @@ class AppTheme {
   static ThemeData darkTheme = ThemeData.dark().copyWith(
       primaryColor: AppColors.black10,
       canvasColor: AppColors.black10,
-      indicatorColor: AppColors.grey155,
       iconTheme: IconThemeData(color: Colors.white),
       dividerColor: Color(0xFF35383F),
       dropdownMenuTheme: DropdownMenuThemeData(
@@ -38,12 +37,11 @@ class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-      ));
+      ), tabBarTheme: TabBarThemeData(indicatorColor: AppColors.grey155));
   static ThemeData lightTheme = ThemeData(
       scaffoldBackgroundColor: AppColors.white,
       primaryColor: AppColors.white,
       canvasColor: AppColors.white,
-      indicatorColor: AppColors.black10,
       dividerColor: AppColors.grey155,
       cardColor: Colors.grey.shade100,
       iconTheme: IconThemeData(color: Colors.black),
@@ -75,5 +73,5 @@ class AppTheme {
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-      ));
+      ), tabBarTheme: TabBarThemeData(indicatorColor: AppColors.black10));
 }

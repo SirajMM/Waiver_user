@@ -84,12 +84,12 @@ class PlanRideController extends GetxController {
   }
 
   void confirmLocation() {
-    if (homeController.pickUpLocation != null && homeController.destinationLocation != null) {
+    if (homeController.destinationLocation != null) {
       homeController.choosingLcFromMap.value = false;
       Get.toNamed(AppRoutes.getRideOptions(), arguments: {'fromFav': isFromFav});
     } else {
       AppConstants.showToast(
-          message: homeController.pickUpLocation == null
+          message: homeController.pickUpLocation.value == null
               ? 'Please select Pickup location'
               : 'Please select drop off location');
     }
@@ -155,19 +155,11 @@ class PlanRideController extends GetxController {
         CameraUpdate.newLatLng(LatLng(lat, lng)),
       );
     } else {
-      if (controller.pickUpLocation != null) {
-        controller.destinationLocation = DropLocations(
-          name: controller.pickUpLocation.value!.name.value,
-          latitude: controller.pickUpLocation.value!.latitude.value,
-          longitude: controller.pickUpLocation.value!.longitude.value,
-        );
-      } else {
-        controller.destinationLocation = DropLocations(
-          name: '',
-          latitude: currentLat,
-          longitude: currentLng,
-        );
-      }
+      controller.destinationLocation = DropLocations(
+        name: controller.pickUpLocation.value!.name.value,
+        latitude: controller.pickUpLocation.value!.latitude.value,
+        longitude: controller.pickUpLocation.value!.longitude.value,
+      );
 
       final lat = controller.destinationLocation!.latitude.value;
       final lng = controller.destinationLocation!.longitude.value;

@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
-import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/view/home/home_view.dart';
 
 class ReachedDestinationBottomSheet extends StatelessWidget {
@@ -27,7 +25,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
               color: context.theme.primaryColor,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.black.withOpacity(.1),
+                  color: AppColors.black.withValues(alpha: .1),
                   offset: Offset(3, 3),
                   blurRadius: 5,
                   spreadRadius: 5,
@@ -86,8 +84,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(5.sp),
                       border: Border.all(
-                          color: context.theme.indicatorColor
-                              .withValues(alpha: .5)),
+                          color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
                     ),
                     child: Text(e),
                   ))
@@ -132,8 +129,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
       padding: EdgeInsets.all(10.sp),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10.sp),
-        border: Border.all(
-            color: context.theme.indicatorColor.withValues(alpha: .5)),
+        border: Border.all(color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -163,7 +159,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                     Container(
                       margin: EdgeInsets.symmetric(vertical: 10.sp),
                       height: 1.sp,
-                      color: context.theme.indicatorColor.withValues(alpha: .5),
+                      color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5),
                     ),
                     Text(
                       controller.endLocation.value,
@@ -200,8 +196,7 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
                   "Estimated price",
                   style: TextStyle(
                       fontSize: 12.sp,
-                      color:
-                          context.theme.indicatorColor.withValues(alpha: .5)),
+                      color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
                 ),
                 Text(
                   "₹ ${controller.amount}",

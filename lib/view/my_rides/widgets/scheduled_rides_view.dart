@@ -16,23 +16,11 @@ class ScheduledRidesView extends StatelessWidget {
       () {
         if (ctx.isScheduledLoading.value) return LoadingBarsAnimation();
         return ctx.scheduledRides.isNotEmpty
-            ? ListView(
-                shrinkWrap: true,
-                children: [
-                  ...ctx.scheduledRides
-                      .map((element) => ScheduledRideWidget(
-                            item: element,
-                          ))
-                      .toList(),
-                  // GetX<MyRidesController>(builder: (controller) {
-                  //   return controller.total == controller.ridesData.length
-                  //       ? SizedBox.shrink()
-                  //       : LoadingBarsAnimation(
-                  //     height: 200,
-                  //   );
-                  // })
-                ],
-              )
+            ? ListView.builder(
+                itemCount: ctx.scheduledRides.length,
+                itemBuilder: (context, index) => ScheduledRideWidget(
+                      item: ctx.scheduledRides[index],
+                    ))
             : Center(
                 child: Text(
                 'No Rides Available',

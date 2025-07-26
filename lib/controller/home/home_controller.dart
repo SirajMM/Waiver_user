@@ -382,6 +382,7 @@ class HomeController extends GetxController implements GetxService {
     } finally {
       locDetailsLoading.value = false;
     }
+    return null;
   }
 
   Future<void> makePhoneCall() async {

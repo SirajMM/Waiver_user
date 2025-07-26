@@ -4,7 +4,6 @@ class AppIcons {
   static String appLogo = "assets/icons/app_logo.svg";
   static String waiverText = "assets/icons/waiver_text.svg";
   static String fromDriverify = "assets/icons/from_driverify.png";
-  static String google = "assets/icons/google.svg";
   static String arrowLeft = "assets/icons/arrow_left.svg";
   static String downArrow = "assets/icons/arrow_down.svg";
   static String getLocationIcon = "assets/icons/getLocationIcon.svg";
@@ -21,7 +20,6 @@ class AppIcons {
   static String preferences = "assets/icons/preferences.png";
   static String darkMode = "assets/icons/dark_mode.png";
   static String delete = "assets/icons/delete.png";
-  static String locationPin = "assets/images/locationPin.png";
   static String user = "assets/icons/user.png";
   static String offers = "assets/icons/offers.png";
   static String calender = "assets/icons/calender.png";
@@ -33,8 +31,6 @@ class AppIcons {
   static String phoneIcon = "assets/icons/phone.png";
   static String genderIcon = "assets/icons/gender.png";
   static String vehicleIcon = "assets/icons/vehicle.png";
-  static String emergencyIcon = "assets/icons/emergency.png";
-  static String informationIcon = "assets/icons/informationIcon.png";
   static String referAndEarn = "assets/icons/refer_and_earn.png";
   static String couponIcon = "assets/icons/couponIcon.png";
   static String notification = "assets/icons/notification.png";
@@ -44,10 +40,6 @@ class AppIcons {
   static String currentLocationIcon = "assets/icons/currentLocationIcon.svg";
   static String mapLine = "assets/icons/mapLine.svg";
   static String pinLocationIcon = "assets/icons/pinLocationIcon.svg";
-  static String plusLocationIcon = "assets/icons/plusLocationIcon.svg";
-  static String locationPinBlack = "assets/icons/locationMarker.png";
-  // static String carIcon = "assets/icons/carIcon.png";
-  static String minivanIcon = "assets/icons/minivanIcon.png";
   static String cashYellowIcon = "assets/icons/cashYellowIcon.png";
   static String startAndStop = "assets/icons/start_and_stop.png";
 

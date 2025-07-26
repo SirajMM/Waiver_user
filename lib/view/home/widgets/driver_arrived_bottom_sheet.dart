@@ -7,7 +7,6 @@ import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
-import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/view/home/home_view.dart';
 
 class DriverArrivedBottomSheet extends StatelessWidget {
@@ -53,8 +52,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                           child: Text(
                             "Your ride OTP is",
                             textAlign: TextAlign.start,
-                            style: TextStyle(
-                                fontSize: 16.sp, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
                           ),
                         ),
                         Row(
@@ -62,8 +60,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                               .toString()
                               .split("")
                               .map((e) => Container(
-                                    margin:
-                                        EdgeInsets.symmetric(horizontal: 2.sp),
+                                    margin: EdgeInsets.symmetric(horizontal: 2.sp),
                                     alignment: Alignment.center,
                                     width: 20.sp,
                                     height: 25.sp,
@@ -71,8 +68,8 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                                       color: AppColors.yellow230,
                                       borderRadius: BorderRadius.circular(5.sp),
                                       border: Border.all(
-                                          color: context.theme.indicatorColor
-                                              .withOpacity(.5)),
+                                          color: context.theme.tabBarTheme.indicatorColor!
+                                              .withValues(alpha: .5)),
                                     ),
                                     child: Text(
                                       e,
@@ -97,8 +94,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                         Text(
                           " ${controller.rating} ",
                           style: TextStyle(
-                              fontSize: 20.sp,
-                              color: context.theme.indicatorColor),
+                              fontSize: 20.sp, color: context.theme.tabBarTheme.indicatorColor),
                         ),
                         Spacer(),
                         GestureDetector(
@@ -114,9 +110,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                     ),
 
                     SizedBox(height: 10.sp),
-                    Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text("${controller.tripType}")),
+                    Align(alignment: Alignment.centerLeft, child: Text("${controller.tripType}")),
 
                     SizedBox(height: 10.sp),
                     Row(
@@ -138,19 +132,16 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10.sp),
                         border: Border.all(
-                            color: context.theme.indicatorColor
-                                .withValues(alpha: .5)),
+                            color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Column(
                             children: [
-                              SvgPicture.asset(AppIcons.currentLocationIcon,
-                                  height: 30.sp),
+                              SvgPicture.asset(AppIcons.currentLocationIcon, height: 30.sp),
                               SvgPicture.asset(AppIcons.mapLine),
-                              SvgPicture.asset(AppIcons.pinLocationIcon,
-                                  height: 30.sp),
+                              SvgPicture.asset(AppIcons.pinLocationIcon, height: 30.sp),
                             ],
                           ),
                           SizedBox(width: 10.sp),
@@ -169,8 +160,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                                 Container(
                                   margin: EdgeInsets.symmetric(vertical: 10.sp),
                                   height: 1.sp,
-                                  color: context.theme.indicatorColor
-                                      .withValues(alpha: .5),
+                                  color: context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .5),
                                 ),
                                 Text(
                                   controller.endLocation.value,
@@ -193,8 +183,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         YellowButton(
-                          onTap: () =>
-                              Get.find<HomeController>().launchWhatsApp(),
+                          onTap: () => Get.find<HomeController>().launchWhatsApp(),
                           text: "Help",
                           width: 220.sp,
                         ),
@@ -205,8 +194,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                               "Estimated price",
                               style: TextStyle(
                                 fontSize: 12.sp,
-                                color: context.theme.indicatorColor
-                                    .withValues(alpha: .5),
+                                color: context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .5),
                               ),
                             ),
                             Text(

@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
-import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/view/home/home_view.dart';
 
 class WaitingForDriverBottomSheet extends StatelessWidget {
@@ -33,8 +31,7 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                     spreadRadius: 5,
                   )
                 ],
-                borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(10.sp)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(10.sp)),
               ),
               child: GetX<HomeController>(
                 builder: (controller) {
@@ -43,8 +40,7 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                       Text(
                         "Your ${controller.tripType.value} will be arriving soon",
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 16.sp, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
                       ),
                       SizedBox(height: 15.sp),
 
@@ -57,8 +53,7 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                           ),
                           Padding(
                             padding: EdgeInsets.only(left: 5.sp),
-                            child: Icon(Icons.star,
-                                color: AppColors.yellow230, size: 20.sp),
+                            child: Icon(Icons.star, color: AppColors.yellow230, size: 20.sp),
                           ),
                           Text(
                             "  ${controller.rating}",
@@ -71,16 +66,13 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                               height: 40.sp,
                               padding: EdgeInsets.all(5.sp),
                               color: AppColors.yellow230,
-                              child: Icon(Icons.phone,
-                                  color: AppColors.black, size: 22.sp),
+                              child: Icon(Icons.phone, color: AppColors.black, size: 22.sp),
                             ),
                           ),
                         ],
                       ),
                       // SizedBox(height: 5.sp),
-                      Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text("${controller.tripType}")),
+                      Align(alignment: Alignment.centerLeft, child: Text("${controller.tripType}")),
                       SizedBox(height: 10.sp),
                       Row(
                         children: [
@@ -101,19 +93,16 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(10.sp),
                           border: Border.all(
-                              color: context.theme.indicatorColor
-                                  .withValues(alpha: .5)),
+                              color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Column(
                               children: [
-                                SvgPicture.asset(AppIcons.currentLocationIcon,
-                                    height: 30.sp),
+                                SvgPicture.asset(AppIcons.currentLocationIcon, height: 30.sp),
                                 SvgPicture.asset(AppIcons.mapLine),
-                                SvgPicture.asset(AppIcons.pinLocationIcon,
-                                    height: 30.sp),
+                                SvgPicture.asset(AppIcons.pinLocationIcon, height: 30.sp),
                               ],
                             ),
                             SizedBox(width: 10.sp),
@@ -130,11 +119,10 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                                     textAlign: TextAlign.center,
                                   ),
                                   Container(
-                                    margin:
-                                        EdgeInsets.symmetric(vertical: 10.sp),
+                                    margin: EdgeInsets.symmetric(vertical: 10.sp),
                                     height: 1.sp,
-                                    color: context.theme.indicatorColor
-                                        .withValues(alpha: .5),
+                                    color:
+                                        context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5),
                                   ),
                                   Text(
                                     controller.endLocation.value,
@@ -172,8 +160,8 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                                 "Estimated price",
                                 style: TextStyle(
                                     fontSize: 12.sp,
-                                    color: context.theme.indicatorColor
-                                        .withValues(alpha: .5)),
+                                    color:
+                                        context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
                               ),
                               Text(
                                 "₹ ${controller.amount}",

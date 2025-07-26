@@ -16,8 +16,7 @@ class LeftMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LeftMenuController leftMenuController =
-        Get.put(LeftMenuController(parser: Get.find()));
+    final LeftMenuController leftMenuController = Get.put(LeftMenuController(parser: Get.find()));
 
     return Container(
       width: Get.width * .7,
@@ -133,8 +132,7 @@ class LeftMenuItem extends StatelessWidget {
   final LeftMenuItemModel item;
   final VoidCallback? onTap;
 
-  const LeftMenuItem({Key? key, required this.item, required this.onTap})
-      : super(key: key);
+  const LeftMenuItem({Key? key, required this.item, required this.onTap}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +150,7 @@ class LeftMenuItem extends StatelessWidget {
               children: [
                 Image.asset(
                   item.icon,
-                  color: Theme.of(context).indicatorColor,
+                  color: Theme.of(context).tabBarTheme.indicatorColor,
                   height: 20.sp,
                 ),
                 SizedBox(width: 10.sp),
@@ -170,7 +168,7 @@ class LeftMenuItem extends StatelessWidget {
             SvgPicture.asset(
               AppIcons.arrowRight,
               height: 18.sp,
-              color: Theme.of(context).indicatorColor,
+              color: Theme.of(context).tabBarTheme.indicatorColor,
             ),
           ],
         ),

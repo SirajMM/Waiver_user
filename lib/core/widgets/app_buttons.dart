@@ -39,8 +39,7 @@ class GreenButton extends StatelessWidget {
             height: (isLoading ?? false) ? height ?? 60.sp : height ?? 52.sp,
             width: (isLoading ?? false) ? height ?? 60.sp : width ?? 370.sp,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(
-                  (isLoading ?? false) ? 55.sp : radius ?? 8.sp),
+              borderRadius: BorderRadius.circular((isLoading ?? false) ? 55.sp : radius ?? 8.sp),
               color: AppColors.yellow230,
             ),
             child: Center(
@@ -111,8 +110,7 @@ class WhiteButton extends StatelessWidget {
             width: (isLoading ?? false) ? height ?? 60.sp : width ?? 370.sp,
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.grey155, width: 1.5.sp),
-              borderRadius: BorderRadius.circular(
-                  (isLoading ?? false) ? 55.sp : radius ?? 8.sp),
+              borderRadius: BorderRadius.circular((isLoading ?? false) ? 55.sp : radius ?? 8.sp),
               color: AppColors.white,
             ),
             child: Center(
@@ -131,9 +129,7 @@ class WhiteButton extends StatelessWidget {
                             : const SizedBox(),
                         Text(
                           text,
-                          style: TextStyle(
-                              fontSize: fontSize ?? 16.sp,
-                              color: AppColors.black),
+                          style: TextStyle(fontSize: fontSize ?? 16.sp, color: AppColors.black),
                         ),
                       ],
                     ),
@@ -226,13 +222,12 @@ class BackArrow extends StatelessWidget {
         onTap: onTap,
         child: Container(
             decoration: BoxDecoration(
-                border: Border.all(
-                    color: context.theme.dividerColor, width: 1.5.sp),
+                border: Border.all(color: context.theme.dividerColor, width: 1.5.sp),
                 shape: BoxShape.circle),
             padding: EdgeInsets.all(5.sp),
             child: SvgPicture.asset(
               AppIcons.arrowLeft,
-              color: context.theme.indicatorColor,
+              color: context.theme.tabBarTheme.indicatorColor,
             )));
   }
 }
@@ -271,8 +266,7 @@ class RedButton extends StatelessWidget {
             height: (isLoading ?? false) ? height ?? 60.sp : height ?? 52.sp,
             width: (isLoading ?? false) ? height ?? 60.sp : width ?? 370.sp,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(
-                  (isLoading ?? false) ? 55.sp : radius ?? 8.sp),
+              borderRadius: BorderRadius.circular((isLoading ?? false) ? 55.sp : radius ?? 8.sp),
               color: AppColors.red,
             ),
             child: Center(
@@ -291,9 +285,7 @@ class RedButton extends StatelessWidget {
                             : const SizedBox(),
                         Text(
                           text,
-                          style: TextStyle(
-                              fontSize: fontSize ?? 16.sp,
-                              color: AppColors.white),
+                          style: TextStyle(fontSize: fontSize ?? 16.sp, color: AppColors.white),
                         ),
                       ],
                     ),
@@ -425,8 +417,7 @@ class SolidButton extends StatelessWidget {
               width: isLoading ? 60.sp : defaultWidth,
               decoration: BoxDecoration(
                 border: Border.all(color: borderColor ?? Colors.transparent),
-                borderRadius:
-                    BorderRadius.circular(isLoading ? 55.sp : defaultRadius),
+                borderRadius: BorderRadius.circular(isLoading ? 55.sp : defaultRadius),
                 color: buttonColor ?? AppColors.yellow230,
               ),
               child: Center(
@@ -437,14 +428,11 @@ class SolidButton extends StatelessWidget {
                         children: [
                           if (prefixIcon != null) prefixIcon!,
                           Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 8.0),
+                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
                             child: Text(
                               text,
                               style: style ??
-                                  TextStyle(
-                                      fontSize: fontSize ?? 16.sp,
-                                      color: AppColors.black),
+                                  TextStyle(fontSize: fontSize ?? 16.sp, color: AppColors.black),
                             ),
                           ),
                           if (suffixIcon != null) suffixIcon!,

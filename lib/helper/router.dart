@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-import 'package:waiver_user/backend/binding/booking/booking_binding.dart';
 import 'package:waiver_user/backend/binding/coupons/coupons_binding.dart';
 import 'package:waiver_user/backend/binding/faq/faq_binding.dart';
 import 'package:waiver_user/backend/binding/favourite/favourite_binding.dart';
@@ -24,7 +23,6 @@ import 'package:waiver_user/backend/binding/trip_start/trip_start_binding.dart';
 import 'package:waiver_user/backend/binding/user_heip/user_heip_binding.dart';
 import 'package:waiver_user/backend/binding/vehicles/vehicles_binding.dart';
 import 'package:waiver_user/controller/trip_details/trip_details_controller.dart';
-import 'package:waiver_user/view/booking/booking_view.dart';
 import 'package:waiver_user/view/faq/faq_view.dart';
 import 'package:waiver_user/controller/faq_listing/faq_listing_controller.dart';
 import 'package:waiver_user/view/faq_details/faq_details_controller.dart';

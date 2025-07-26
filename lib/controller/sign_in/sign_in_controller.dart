@@ -1,7 +1,5 @@
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/parser/sign_in/signin_parser.dart';
-import 'package:waiver_user/core/constrains/app_constants.dart';
-import 'package:waiver_user/helper/router.dart';
 
 class SignInController extends GetxController {
   final SignInParser parser;
