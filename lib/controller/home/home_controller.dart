@@ -353,27 +353,32 @@ class HomeController extends GetxController implements GetxService {
 
         GoogleLocationResponse response = await ApiServices.getCurrentLocation(lat ?? 0.0, log ?? 0.0);
 
-        String? neighborhood = response.results?.firstOrNull?.addressComponents
-            ?.firstWhereOrNull((address) => ((address.types ?? []).contains("neighborhood")))
-            ?.longName;
+        // String? neighborhood = response.results?.firstOrNull?.addressComponents
+        //     ?.firstWhereOrNull((address) => ((address.types ?? []).contains("neighborhood")))
+        //     ?.longName;
+        //
+        // String? political = response.results?.firstOrNull?.addressComponents
+        //     ?.firstWhereOrNull((address) => ((address.types ?? []).contains("political")))
+        //     ?.longName;
+        // String? sublocality = response.results?.firstOrNull?.addressComponents
+        //     ?.firstWhereOrNull((address) => ((address.types ?? []).contains("sublocality")))
+        //     ?.longName;
+        // String? locality = response.results?.firstOrNull?.addressComponents
+        //     ?.firstWhereOrNull((address) => ((address.types ?? []).contains("locality")))
+        //     ?.longName;
+        //
+        // String? premise = response.results?.firstOrNull?.addressComponents
+        //     ?.firstWhereOrNull((address) => ((address.types ?? []).contains("premise")))
+        //     ?.longName;
 
-        String? political = response.results?.firstOrNull?.addressComponents
-            ?.firstWhereOrNull((address) => ((address.types ?? []).contains("political")))
-            ?.longName;
-        String? sublocality = response.results?.firstOrNull?.addressComponents
-            ?.firstWhereOrNull((address) => ((address.types ?? []).contains("sublocality")))
-            ?.longName;
-        String? locality = response.results?.firstOrNull?.addressComponents
-            ?.firstWhereOrNull((address) => ((address.types ?? []).contains("locality")))
-            ?.longName;
+        if (response.results != null) {
+          return response.results?[0].formattedAddress;
+        }
 
-        String? premise = response.results?.firstOrNull?.addressComponents
-            ?.firstWhereOrNull((address) => ((address.types ?? []).contains("premise")))
-            ?.longName;
-        return ({premise, neighborhood, political, sublocality, locality}
-            .toList()
-            .where((name) => name != null)
-            .join(","));
+        // return ({premise, neighborhood, political, sublocality, locality}
+        //     .toList()
+        //     .where((name) => name != null)
+        //     .join(","));
       } else {
         return "";
       }

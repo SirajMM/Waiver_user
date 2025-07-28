@@ -23,8 +23,7 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 0,
       leadingWidth: 45.sp,
       leading: Container(
-          height: 30.sp,
-          margin: EdgeInsets.only(top: 5.sp, bottom: 5.sp, left: 5.sp),
+          margin: EdgeInsets.only(top: 8.sp, bottom: 8.sp, left: 5.sp),
           decoration: BoxDecoration(
               color: context.theme.primaryColor,
               borderRadius: BorderRadius.circular(5.sp),
@@ -35,6 +34,8 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
                     blurRadius: 1)
               ]),
           child: IconButton(
+            padding: EdgeInsets.zero,
+            visualDensity: VisualDensity.compact,
             onPressed: () => Scaffold.of(context).openDrawer(),
             icon: SvgPicture.asset(
               AppIcons.menu,
@@ -59,21 +60,19 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
                           blurRadius: 1)
                     ]),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 250.sp,
-                      child: Obx(() => Text(
-                            controller.pickUpLocation.value?.name.value ?? '',
-                            maxLines: 1,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w500),
+                    Flexible(
+                      child: Obx(() => SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Text(
+                              controller.pickUpLocation.value?.name.value ?? '',
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w500),
+                            ),
                           )),
                     ),
-                    SizedBox(
-                      width: 30.sp,
-                    )
                   ],
                 ),
               );

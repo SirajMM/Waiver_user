@@ -106,11 +106,13 @@ class ApiServices extends GetxService {
   }
 
   static Future<GoogleLocationResponse> getCurrentLocation(double latitude, double longitude) async {
-    http.Response response = await http.get(
+    // http.Response response = await http.get(
+    //   Uri.parse("${AppUrls.googleLocationUrl}$latitude,$longitude${AppUrls.googleApiKeyUrl}"),
+    // );
+    http.Response response = await Interceptor().get(
       Uri.parse("${AppUrls.googleLocationUrl}$latitude,$longitude${AppUrls.googleApiKeyUrl}"),
+      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
     );
-
-    //
     if (response.statusCode == 200) {
       return googleLocationResponseFromJson(response.body);
     } else {
