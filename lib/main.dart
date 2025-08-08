@@ -25,8 +25,7 @@ ReceivePort? _receivePort;
 void startReceivePort() {
   IsolateNameServer.removePortNameMapping('main_send_port');
   _receivePort ??= ReceivePort();
-  IsolateNameServer.registerPortWithName(
-      _receivePort!.sendPort, 'main_send_port');
+  IsolateNameServer.registerPortWithName(_receivePort!.sendPort, 'main_send_port');
 
   _receivePort!.listen((message) async {
     if (message is Map<String, dynamic>) {
@@ -83,7 +82,7 @@ Future<void> main() async {
     NotificationService.showNotification(notification: remoteMessage);
   });
 
-  await MainBinding().dependencies();
+  MainBinding().dependencies();
   HttpOverrides.global = MyHttpOverrides();
   runApp(const MyApp());
 }
@@ -156,7 +155,6 @@ class MyHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     return super.createHttpClient(context)
-      ..badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
+      ..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
   }
 }

@@ -127,7 +127,7 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                         )),
                       ),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Column(
                             children: [
@@ -144,10 +144,9 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                               children: [
                                 Text(
                                   controller.startLocation.value,
-                                  style: TextStyle(fontSize: 18),
-                                  maxLines: 1,
+                                  style: TextStyle(fontSize: 17),
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
                                 ),
                                 Container(
                                   margin: EdgeInsets.symmetric(vertical: 10.sp),
@@ -156,10 +155,9 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                                 ),
                                 Text(
                                   controller.endLocation.value,
-                                  style: TextStyle(fontSize: 18),
-                                  maxLines: 1,
+                                  style: TextStyle(fontSize: 17),
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
                                 ),
                               ],
                             ),

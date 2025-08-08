@@ -82,7 +82,6 @@ class SearchDestination extends StatelessWidget {
                       text: controller.isPickupLoc.value
                           ? 'Confirm Pickup Location'
                           : 'Confirm Destination',
-                      width: MediaQuery.sizeOf(context).width / 2,
                       onTap: () {
                         Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
                       },

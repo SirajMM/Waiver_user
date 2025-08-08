@@ -56,6 +56,7 @@ class ProfileItemWidget extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
+                        color: AppColors.grey93,
                       ),
                     ),
                     SizedBox(height: 2.sp),
@@ -63,7 +64,6 @@ class ProfileItemWidget extends StatelessWidget {
                       data,
                       style: TextStyle(
                         fontSize: 12.sp,
-                        color: AppColors.grey93,
                       ),
                     ),
                   ],

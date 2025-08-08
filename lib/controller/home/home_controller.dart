@@ -371,8 +371,21 @@ class HomeController extends GetxController implements GetxService {
         //     ?.firstWhereOrNull((address) => ((address.types ?? []).contains("premise")))
         //     ?.longName;
 
-        if (response.results != null) {
-          return response.results?[0].formattedAddress;
+        if (response.results?.isNotEmpty ?? false) {
+          final address = response.results![0].formattedAddress ?? '';
+          final regex = RegExp(r'[!@#\$%\^&\*\(\)_\+\=\[\]{};:\' "\\|<>\/?\+\-]");
+          final hasSpecialChars = regex.hasMatch(address);
+
+          String returnAddress = address;
+
+          if (hasSpecialChars) {
+            final parts = address.split(',');
+            final firstWords = parts.first.trim().split(' ');
+            final lastWord = firstWords.length > 1 ? "${firstWords.last}," : '';
+            returnAddress = lastWord + parts.skip(1).join(',').trim();
+          }
+
+          return returnAddress;
         }
 
         // return ({premise, neighborhood, political, sublocality, locality}

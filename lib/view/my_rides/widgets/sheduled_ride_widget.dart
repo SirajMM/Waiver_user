@@ -142,11 +142,11 @@ class ScheduledRideWidget extends StatelessWidget {
                 ),
                 padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 20.sp),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Image.asset(
                       AppIcons.startAndStop,
-                      height: 80.sp,
+                      height: 85.sp,
                     ),
                     SizedBox(width: 14.sp),
                     Expanded(
@@ -155,10 +155,10 @@ class ScheduledRideWidget extends StatelessWidget {
                         children: [
                           Text(
                             item.startLocation ?? "",
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 16.sp,
+                              fontSize: 14.sp,
                               color: context.theme.textTheme.titleMedium?.color,
                             ),
                           ),
@@ -171,10 +171,10 @@ class ScheduledRideWidget extends StatelessWidget {
                           SizedBox(height: 14.sp),
                           Text(
                             item.endLocation ?? "",
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 16.sp,
+                              fontSize: 14.sp,
                               color: context.theme.textTheme.titleMedium?.color,
                             ),
                           ),

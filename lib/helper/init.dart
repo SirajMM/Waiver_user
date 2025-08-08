@@ -31,7 +31,7 @@ import '../backend/parser/favourite/favourite_parser.dart';
 
 class MainBinding extends Bindings {
   @override
-  Future<void> dependencies() async {
+  void dependencies() {
     Get.put<GetStorage>(GetStorage(), permanent: true);
     Get.lazyPut(() => ApiServices(appBaseUrl: AppUrls.base), fenix: true);
     Get.lazyPut(() => SplashParser(apiService: Get.find()), fenix: true);

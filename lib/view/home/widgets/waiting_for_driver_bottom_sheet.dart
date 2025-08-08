@@ -96,7 +96,7 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                               color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
                         ),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Column(
                               children: [
@@ -113,10 +113,9 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                                 children: [
                                   Text(
                                     controller.startLocation.value,
-                                    style: TextStyle(fontSize: 18),
-                                    maxLines: 1,
+                                    style: TextStyle(fontSize: 17),
+                                    maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
                                   ),
                                   Container(
                                     margin: EdgeInsets.symmetric(vertical: 10.sp),
@@ -126,10 +125,9 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                                   ),
                                   Text(
                                     controller.endLocation.value,
-                                    style: TextStyle(fontSize: 18),
-                                    maxLines: 1,
+                                    style: TextStyle(fontSize: 17),
+                                    maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
                                   ),
                                 ],
                               ),

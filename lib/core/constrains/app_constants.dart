@@ -64,7 +64,7 @@ class AppConstants {
           Get.offAllNamed(AppRoutes.getLoginRoute());
           box.erase();
 
-          AppConstants.showToast(message: 'You\'r session has expired. Please Re-login', duration: 6);
+          AppConstants.showToast(message: 'You\'r session has expired. Please Re-login', duration: 8);
           return;
         }
         errorMessage = error['message'] ??
@@ -81,6 +81,8 @@ class AppConstants {
       errorMessage = 'Connection failed: ${e.message}';
     } else if (e is FormatException) {
       errorMessage = e.message;
+    } else if (e is RangeError) {
+      errorMessage = "Oops! Something went wrong.";
     } else if (e is Exception) {
       String fullError = e.toString();
       errorMessage =

@@ -15,12 +15,11 @@ class DriverArrivedBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      // Prevents boundary issues
       child: Column(
-        mainAxisSize: MainAxisSize.min, // Prevents overflow issues
+        mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(height: 10.sp), // Adds spacing
-          Recenter(), // Ensure this does not have unbounded height issues
+          Recenter(),
           Container(
             padding: EdgeInsets.symmetric(vertical: 20.sp, horizontal: 20.sp),
             decoration: BoxDecoration(
@@ -135,7 +134,7 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                             color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
                       ),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Column(
                             children: [
@@ -152,10 +151,9 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                               children: [
                                 Text(
                                   controller.startLocation.value,
-                                  style: TextStyle(fontSize: 18),
-                                  maxLines: 1,
+                                  style: TextStyle(fontSize: 17),
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
                                 ),
                                 Container(
                                   margin: EdgeInsets.symmetric(vertical: 10.sp),
@@ -164,10 +162,9 @@ class DriverArrivedBottomSheet extends StatelessWidget {
                                 ),
                                 Text(
                                   controller.endLocation.value,
-                                  style: TextStyle(fontSize: 18),
-                                  maxLines: 1,
+                                  style: TextStyle(fontSize: 17),
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
                                 ),
                               ],
                             ),

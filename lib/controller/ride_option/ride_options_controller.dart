@@ -253,11 +253,8 @@ class RideOptionsController extends GetxController implements GetxService {
         log(homeController.rideOptions.toString());
         await Future.delayed(Duration(milliseconds: 1000));
         Get.bottomSheet(ConfirmBookingBottomSheet(), isScrollControlled: true);
-      } on HttpException catch (e) {
-        log(e.toString());
-        AppConstants.showToast(message: e.message);
-      } catch (e) {
-        AppConstants.showToast(message: e.toString());
+      } catch (e, s) {
+        AppConstants.handleError(e, s: s);
       } finally {
         isRideOptionsLoading.value = false;
       }

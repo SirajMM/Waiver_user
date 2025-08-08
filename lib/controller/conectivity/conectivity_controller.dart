@@ -9,6 +9,8 @@ import 'package:location/location.dart';
 class NetworkController extends GetxService {
   final InternetConnectionChecker connectionChecker = InternetConnectionChecker.instance;
   late final StreamSubscription<InternetConnectionStatus> subscription;
+  String? _currentMessage;
+  bool _isFirstCheck = true;
 
   final InternetConnectionChecker customChecker = InternetConnectionChecker.createInstance(
     slowConnectionConfig: SlowConnectionConfig(
@@ -17,7 +19,7 @@ class NetworkController extends GetxService {
     ),
   );
   @override
-  void onInit() async {
+  void onInit() {
     super.onInit();
     subscription = connectionChecker.onStatusChange.listen(_updateConnectionStatus);
     Geolocator.getServiceStatusStream().listen(_requestPermission);
@@ -32,31 +34,35 @@ class NetworkController extends GetxService {
   }
 
   Future<void> _updateConnectionStatus(InternetConnectionStatus status) async {
+    if (_isFirstCheck) {
+      _isFirstCheck = false;
+      if (status == InternetConnectionStatus.connected) return;
+    }
     if (status == InternetConnectionStatus.disconnected) {
-      if (Get.isSnackbarOpen) Get.back();
       _showSnackbar(
         message: 'PLEASE CONNECT TO THE INTERNET',
         backgroundColor: Colors.red[400]!,
         icon: Icons.wifi_off,
       );
-    } else {
-      if (Get.isSnackbarOpen) Get.back();
+    } else if (status == InternetConnectionStatus.connected) {
       _showSnackbar(
         message: 'CONNECTED',
         backgroundColor: Colors.green[400]!,
         icon: Icons.wifi,
         duration: const Duration(seconds: 1),
       );
+    } else {
+      if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
     }
-    if (Get.isSnackbarOpen) Get.back();
-    final isPoorConnection = await _isPoorConnection();
-
+    bool isPoorConnection = await _isPoorConnection();
     if (isPoorConnection) {
       _showSnackbar(
         message: 'POOR CONNECTION',
         backgroundColor: Colors.orange[400]!,
         icon: Icons.signal_cellular_connected_no_internet_4_bar,
       );
+    } else {
+      if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
     }
   }
 
@@ -66,6 +72,9 @@ class NetworkController extends GetxService {
     required IconData icon,
     Duration duration = const Duration(days: 1),
   }) {
+    if (_currentMessage == message) return;
+    _currentMessage = message;
+    if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
     Get.rawSnackbar(
       messageText: Text(
         message,

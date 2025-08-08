@@ -22,8 +22,7 @@ class MyRideWidget extends StatelessWidget {
 
     String formatISTTime(String startTime) {
       DateTime dateTime = DateTime.parse(startTime).toLocal();
-      String formattedDate =
-          DateFormat('d MMM yyyy \'at\' h:mm a').format(dateTime);
+      String formattedDate = DateFormat('d MMM yyyy \'at\' h:mm a').format(dateTime);
       return formattedDate;
     }
 
@@ -33,9 +32,8 @@ class MyRideWidget extends StatelessWidget {
         double padding = width * 0.05;
         double imageSize = width * 0.12;
         return Container(
-          decoration: BoxDecoration(
-              color: context.theme.cardColor,
-              borderRadius: BorderRadius.circular(15)),
+          decoration:
+              BoxDecoration(color: context.theme.cardColor, borderRadius: BorderRadius.circular(15)),
           margin: EdgeInsets.symmetric(horizontal: padding, vertical: 10.sp),
           padding: EdgeInsets.all(padding),
           child: Column(
@@ -61,9 +59,7 @@ class MyRideWidget extends StatelessWidget {
                                 (item.driver?.isEmpty ?? false)
                                     ? "Driver Name Not Available"
                                     : "${item.driver} (${item.driverType == DriverTypes.driver ? 'Driver' : 'Chauffeur'})",
-                                style: TextStyle(
-                                    fontSize: 15.sp,
-                                    fontWeight: FontWeight.w500),
+                                style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w500),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -82,8 +78,7 @@ class MyRideWidget extends StatelessWidget {
                                   },
                                   child: Center(
                                     child: Obx(() {
-                                      return (item.isFaveIconLoading?.value ??
-                                              false)
+                                      return (item.isFaveIconLoading?.value ?? false)
                                           ? CupertinoActivityIndicator(
                                               color: AppColors.black,
                                             )
@@ -113,24 +108,15 @@ class MyRideWidget extends StatelessWidget {
                             ),
                             Text(
                               item.rating ?? "0.0",
-                              style: TextStyle(
-                                  fontSize: 14.sp, fontWeight: FontWeight.w500),
+                              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
                             ),
                             Spacer(),
                             Text(
-                              item.rideStatus == "CAD"
-                                  ? "Cancelled"
-                                  : item.rideStatus == "COD"
-                                      ? "Completed"
-                                      : "Not Available",
+                              getStatus(item.rideStatus),
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w500,
-                                color: item.rideStatus == "CAD"
-                                    ? AppColors.red
-                                    : item.rideStatus == "COD"
-                                        ? AppColors.green19
-                                        : Colors.orange,
+                                color: getStatusColor(item.rideStatus),
                               ),
                             ),
                           ],
@@ -148,12 +134,10 @@ class MyRideWidget extends StatelessWidget {
                 runSpacing: 8.sp,
                 runAlignment: WrapAlignment.spaceBetween,
                 children: [
-                  _buildInfoIcon(
-                      Icons.location_on_sharp, item.distance.toString() + "km"),
+                  _buildInfoIcon(Icons.location_on_sharp, item.distance.toString() + "km"),
                   _buildInfoIcon(Icons.access_time_filled_outlined,
                       AppConstants.formatSecondsToHrAndMin(item.duration ?? 0)),
-                  _buildInfoIcon(
-                      Icons.account_balance_wallet_rounded, "₹${item.amount}"),
+                  _buildInfoIcon(Icons.account_balance_wallet_rounded, "₹${item.amount}"),
                 ],
               ),
               SizedBox(height: 16.sp),
@@ -173,11 +157,10 @@ class MyRideWidget extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8.sp),
-                  border: Border.all(
-                      color: context.theme.dividerColor, width: 1.5.sp),
+                  border: Border.all(color: context.theme.dividerColor, width: 1.5.sp),
                 ),
-                padding:
-                    EdgeInsets.symmetric(horizontal: 8.sp, vertical: 15.sp),
+                alignment: Alignment.centerLeft,
+                padding: EdgeInsets.symmetric(horizontal: 8.sp, vertical: 15.sp),
                 child: Row(
                   children: [
                     Image.asset(
@@ -192,7 +175,7 @@ class MyRideWidget extends StatelessWidget {
                         children: [
                           Text(
                             item.startLocation ?? "",
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                           SizedBox(height: 14.sp),
@@ -204,7 +187,7 @@ class MyRideWidget extends StatelessWidget {
                           SizedBox(height: 14.sp),
                           Text(
                             item.endLocation ?? "",
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
@@ -243,5 +226,46 @@ class MyRideWidget extends StatelessWidget {
         Text(text, overflow: TextOverflow.ellipsis),
       ],
     );
+  }
+
+  String getStatus(String? rideStatus) {
+    switch (rideStatus) {
+      case "RED" || "FRED":
+        return "Requested";
+      case "ACD":
+        return "Accepted";
+      case "CAD" || "FCAD":
+        return "Cancelled";
+      case "ONG":
+        return "Ongoing";
+      case "COD":
+        return "Completed";
+      case "PSD":
+        return "Paused";
+      case "RSD":
+        return "Resumed";
+      case "RDP":
+        return "Reached Pickup";
+      case "RDF":
+        return "Reached Drop-off";
+      case "PID":
+        return "Payment Initiated";
+      case "PCD":
+        return "Payment Completed";
+
+      default:
+        return "Not Available";
+    }
+  }
+
+  Color getStatusColor(String? rideStatus) {
+    switch (rideStatus) {
+      case "COD":
+        return AppColors.green19;
+      case "CAD" || "FCAD": // Cancelled
+        return AppColors.red;
+      default:
+        return Colors.orangeAccent;
+    }
   }
 }

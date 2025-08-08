@@ -45,7 +45,7 @@ class PlanRideScreen extends StatelessWidget {
                     buttonColor: AppColors.white,
                     borderColor: AppColors.grey93,
                     onTap: pController.selectLocationFromMap,
-                    prefixIcon: Icon(Icons.location_searching),
+                    prefixIcon: Icon(Icons.location_searching, color: AppColors.black),
                     text: "Choose Location From Map"),
                 SizedBox(height: 10.sp),
                 if (pController.placesList.isNotEmpty || pController.isSuggestionLoading.value)
