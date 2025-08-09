@@ -69,7 +69,11 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
                               controller.pickUpLocation.value?.name.value ?? '',
                               maxLines: 1,
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w500),
+                              style: TextStyle(
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w500,
+                                color: context.theme.textTheme.bodyLarge?.color,
+                              ),
                             ),
                           )),
                     ),

@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import '../colors/app_colors.dart';
 
 class AppTheme {
-  static ThemeData darkTheme = ThemeData.dark().copyWith(
+  static ThemeData darkTheme = ThemeData(
+      brightness: Brightness.dark,
+      fontFamily: 'AlbertSans',
       primaryColor: AppColors.black10,
       canvasColor: AppColors.black10,
       iconTheme: IconThemeData(color: Colors.white),
       dividerColor: Color(0xFF35383F),
       dropdownMenuTheme: DropdownMenuThemeData(
-          inputDecorationTheme:
-              InputDecorationTheme(filled: true, fillColor: AppColors.black10)),
+          inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: AppColors.black10)),
       expansionTileTheme: ExpansionTileThemeData(
           collapsedTextColor: AppColors.white,
           iconColor: AppColors.white,
@@ -37,8 +38,11 @@ class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-      ), tabBarTheme: TabBarThemeData(indicatorColor: AppColors.grey155));
+      ),
+      tabBarTheme: TabBarThemeData(indicatorColor: AppColors.grey155));
   static ThemeData lightTheme = ThemeData(
+      brightness: Brightness.light,
+      fontFamily: 'AlbertSans',
       scaffoldBackgroundColor: AppColors.white,
       primaryColor: AppColors.white,
       canvasColor: AppColors.white,
@@ -68,10 +72,10 @@ class AppTheme {
         labelSmall: TextStyle(color: AppColors.black),
       ),
       dropdownMenuTheme: DropdownMenuThemeData(
-          inputDecorationTheme:
-              InputDecorationTheme(filled: true, fillColor: AppColors.white)),
+          inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: AppColors.white)),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-      ), tabBarTheme: TabBarThemeData(indicatorColor: AppColors.black10));
+      ),
+      tabBarTheme: TabBarThemeData(indicatorColor: AppColors.black10));
 }

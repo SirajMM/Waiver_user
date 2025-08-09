@@ -257,25 +257,29 @@ class RideOptionsListingContainer extends StatelessWidget {
                   imageUrl: rideOption.image ?? "",
                 )),
             const SizedBox(width: 13),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  rideOption.name ?? "",
-                  style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: controller.selectedRideOption.value == rideOption ? AppColors.black : null),
-                ),
-                Text(
-                  rideOption.subtext ?? "",
-                  style: TextStyle(
-                      fontSize: 12,
-                      color:
-                          controller.selectedRideOption.value == rideOption ? AppColors.black10 : null),
-                )
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    rideOption.name ?? "",
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color:
+                            controller.selectedRideOption.value == rideOption ? AppColors.black : null),
+                  ),
+                  Text(
+                    rideOption.subtext ?? "",
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: controller.selectedRideOption.value == rideOption
+                            ? AppColors.black10
+                            : null),
+                  )
+                ],
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 13),
             Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [

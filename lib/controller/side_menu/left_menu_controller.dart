@@ -70,7 +70,7 @@ class LeftMenuController extends GetxController implements GetxService {
 
     box.write(BoxKeys.darkMode, isDarkMode ? "0" : "1");
     //
-    // Get.forceAppUpdate();
-    update();
+    Get.forceAppUpdate();
+    // update();
   }
 }
