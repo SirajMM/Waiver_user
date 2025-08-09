@@ -64,8 +64,14 @@ class AppConstants {
           Get.offAllNamed(AppRoutes.getLoginRoute());
           box.erase();
 
-          AppConstants.showToast(message: 'You\'r session has expired. Please Re-login', duration: 8);
-          return;
+          return AppConstants.showToast(
+              message: 'You\'r session has expired. Please Re-login', duration: 8);
+        } else if (error['code'] == "user_not_found") {
+          Get.offAllNamed(AppRoutes.getLoginRoute());
+          box.erase();
+
+          return AppConstants.showToast(
+              message: 'User not found. Please Re-login with valid phone number', duration: 8);
         }
         errorMessage = error['message'] ??
             (error['messages'] is List && error['messages'].isNotEmpty

@@ -23,6 +23,7 @@ class NotificationService {
         null,
         [
           NotificationChannel(
+            icon: "resource://drawable/notification_icon",
             channelGroupKey: "high_importance_channel",
             channelKey: "high_importance_channel",
             channelName: "Waiver user notification channel",
@@ -167,10 +168,11 @@ class NotificationService {
 
   static Future<void> _showNotification({required String title, required String body}) async {
     await AwesomeNotifications().cancel(101);
-    AwesomeNotifications().createNotification(
+    await AwesomeNotifications().createNotification(
       content: NotificationContent(
         notificationLayout: NotificationLayout.BigPicture,
         icon: "resource://drawable/notification_icon",
+        // largeIcon: "resource://drawable/notification_icon",
         id: 101,
         backgroundColor: AppColors.black,
         channelKey: "high_importance_channel",
