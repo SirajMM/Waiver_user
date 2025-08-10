@@ -19,7 +19,7 @@ class LeftMenuController extends GetxController implements GetxService {
   final SideMenuParser parser;
   LeftMenuController({required this.parser});
 
-  LeftMenuItemModel myProfile = LeftMenuItemModel(icon: AppIcons.user, text: 'MY Profile');
+  LeftMenuItemModel myProfile = LeftMenuItemModel(icon: AppIcons.user, text: 'My Profile');
   LeftMenuItemModel favourites = LeftMenuItemModel(icon: AppIcons.favouritesIcon, text: 'Favourites');
   LeftMenuItemModel subscription =
       LeftMenuItemModel(icon: AppIcons.subscriptionIcon, text: 'Subscription');
