@@ -79,10 +79,11 @@ class BookingRideCard extends StatelessWidget {
                 children: [
                   Icon(Icons.schedule, color: Colors.blueGrey),
                   const SizedBox(width: 8),
-                  Text(
-                    'Time: $scheduledTime',
-                    style: const TextStyle(
-                        fontSize: 14, fontStyle: FontStyle.italic),
+                  Flexible(
+                    child: Text(
+                      'Time: $scheduledTime',
+                      style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic),
+                    ),
                   ),
                 ],
               ),

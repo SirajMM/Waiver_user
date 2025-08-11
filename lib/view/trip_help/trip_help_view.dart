@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/model/trip_help/trip_help_model.dart';
+import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/controller/trip_help/trip_help_controller.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
@@ -15,7 +17,18 @@ class TripHelpScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final TripHelpController tripHelpController = Get.find();
     return Scaffold(
-        appBar: CustomAppBar(title: "Cancel Reason"),
+        appBar: CustomAppBar(
+          title: "Cancel Reason",
+          actions: [
+            IconButton(
+                onPressed: () => Get.find<HomeController>().launchWhatsApp(),
+                icon: Image.asset(
+                  AppIcons.customerSupport,
+                  height: 30,
+                  color: context.theme.iconTheme.color,
+                ))
+          ],
+        ),
         body: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -54,12 +67,8 @@ class RideCancelReasonWidget extends StatelessWidget {
     return Obx(() {
       return ListTile(
         leading: Icon(
-          tripHelpController.selectedValue.value == item.id
-              ? Icons.check_circle
-              : Icons.circle_outlined,
-          color: tripHelpController.selectedValue.value == item.id
-              ? AppColors.green33
-              : null,
+          tripHelpController.selectedValue.value == item.id ? Icons.check_circle : Icons.circle_outlined,
+          color: tripHelpController.selectedValue.value == item.id ? AppColors.green33 : null,
         ),
         title: Text(item.reason ?? '',
             style: TextStyle(

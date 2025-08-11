@@ -28,6 +28,8 @@ import '../../core/widgets/payment_method_changed_dialog.dart';
 import '../../core/widgets/ride_cancelled_dialog.dart';
 
 import '../../core/widgets/payment_dialog.dart';
+import '../../core/widgets/scheduled_booking_confirm_dialog.dart';
+import '../../view/trip_help/trip_help_view.dart';
 
 class HomeController extends GetxController implements GetxService {
   final HomeParser parser;
@@ -122,8 +124,7 @@ class HomeController extends GetxController implements GetxService {
 
   void checkOut(amount) {
     Map<String, dynamic> options = {
-      'key': 'rzp_test_sITDpSzuyhkk9n',
-      // 'key': 'rzp_live_AGIJ73c4q0mVTI',
+      'key': 'rzp_live_MRZpT7fffrAY3F',
       'order_id': razorpayOrderId,
       'amount': total,
       'name': 'waiver',
@@ -754,7 +755,7 @@ class HomeController extends GetxController implements GetxService {
   }
 
   Future<void> launchWhatsApp({String message = ''}) async {
-    final Uri whatsapp = Uri.parse('https://api.whatsapp.com/send?phone=918943099085&text=Hi');
+    final Uri whatsapp = Uri.parse('https://wa.me/message/E77GKX77TDBHD1?src=qr');
     await launchUrl(whatsapp);
   }
 

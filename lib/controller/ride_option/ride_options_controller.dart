@@ -62,7 +62,7 @@ class RideOptionsController extends GetxController implements GetxService {
 
   List<TripTypeModel> tripTypes = [
     TripTypeModel(text: "Chauffeur", code: DriverTypes.chauffeur, image: AppIcons.chauffeurIcon),
-    TripTypeModel(text: "Cab", code: DriverTypes.driver, image: AppIcons.cabIcon),
+    TripTypeModel(text: "Waiver Pod", code: DriverTypes.driver, image: AppIcons.cabIcon),
   ];
 
   RxBool isLoading = false.obs;

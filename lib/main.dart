@@ -67,11 +67,10 @@ Future<void> main() async {
   startReceivePort();
   await NotificationService.onInit();
   FirebaseMessaging.onMessage.listen((message) async {
-    RemoteMessage remoteMessage = RemoteMessage(
-      data: message.data,
-    );
+    if (message.notification == null) return;
+    RemoteMessage remoteMessage = RemoteMessage(data: message.data);
 
-    NotificationService.showNotification(notification: remoteMessage);
+    NotificationService.showNotification(notification: remoteMessage, doNotShow: Platform.isIOS);
   });
 
   FirebaseMessaging.onMessageOpenedApp.listen((message) {

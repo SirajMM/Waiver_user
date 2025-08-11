@@ -61,10 +61,10 @@ class NotificationService {
 
   static Future<void> onNotificationDisplayedMethod(ReceivedNotification notification) async {}
 
-  static Future<void> showNotification({required RemoteMessage notification}) async {
+  static Future<void> showNotification({required RemoteMessage notification, doNotShow = false}) async {
     OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
     box.write(BoxKeys.paymentType, data.paymentType);
-    _showNotification(title: data.title ?? "", body: data.body ?? "");
+    if (!doNotShow) _showNotification(title: data.title ?? "", body: data.body ?? "");
 
     HomeController homeController = Get.find<HomeController>();
 

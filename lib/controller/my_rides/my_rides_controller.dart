@@ -64,12 +64,12 @@ class MyRidesController extends GetxController with GetSingleTickerProviderState
   String? _nextUrl = "https://${AppUrls.base + AppUrls.rides}";
   Future<void> getRides({bool disableLoader = false}) async {
     if (_nextUrl == null || isLoading.value) return;
+
     try {
       if (!disableLoader) {
         ridesData.clear();
-        isLoading.value = true;
       }
-
+      isLoading.value = true;
       GetRidesResponseModel response = await ApiServices.getRides(url: _nextUrl ?? '');
       if (response.status == 200) {
         ridesData.addAll(response.data?.results ?? []);

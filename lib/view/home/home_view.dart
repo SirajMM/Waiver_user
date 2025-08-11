@@ -633,7 +633,7 @@ class TripTypeListingContainer extends StatelessWidget {
                       color: controller.tripType.value == tripType.code
                           ? AppColors.black
                           : context.theme.iconTheme.color,
-                      height: 37,
+                      height: 30.h,
                       fit: BoxFit.contain,
                     )),
                 const SizedBox(width: 13),

@@ -16,7 +16,7 @@ class HistoryView extends StatelessWidget {
     final MyRidesController controller = Get.find();
 
     return Obx(() {
-      if (controller.isLoading.value) {
+      if (controller.isLoading.value && controller.ridesData.isEmpty) {
         return const LoadingBarsAnimation();
       } else if (controller.isError.value) {
         return const ErrorPage();
