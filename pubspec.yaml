@@ -1,7 +1,7 @@
 name: waiver_user
 description: "Waiver client project"
 publish_to: 'none'
-version: 6.0.18+35
+version: 6.0.19+36
 
 environment:
   sdk: ^3.6.0
