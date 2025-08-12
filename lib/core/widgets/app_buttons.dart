@@ -426,6 +426,7 @@ class SolidButton extends StatelessWidget {
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          if (prefixIcon != null) SizedBox(width: 5.w),
                           if (prefixIcon != null) prefixIcon!,
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8.0),

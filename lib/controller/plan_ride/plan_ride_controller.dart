@@ -20,11 +20,15 @@ class PlanRideController extends GetxController {
   final HomeController homeController = Get.find<HomeController>();
   late FocusNode pickupLocFocusNode;
   late FocusNode dropLocFocusNode;
+  late TextEditingController controllerPickUp;
+  late TextEditingController controllerDestination;
   @override
   void onInit() {
     super.onInit();
     args = Get.arguments as Map<String, dynamic>;
     isFromFav = args['fromFav'] ?? false;
+    controllerPickUp = TextEditingController();
+    controllerDestination = TextEditingController();
     pickupLocFocusNode = FocusNode();
     dropLocFocusNode = FocusNode();
     controllerDestination.text = homeController.destinationLocation?.name.value ?? '';
@@ -34,17 +38,29 @@ class PlanRideController extends GetxController {
       controllerDestination.clear();
       homeController.destinationLocation = null;
     }
+    pickupLocFocusNode.addListener(() {
+      update();
+    });
+    dropLocFocusNode.addListener(() {
+      update();
+    });
+    controllerPickUp.addListener(() {
+      update();
+    });
+    controllerDestination.addListener(() {
+      update();
+    });
   }
 
   @override
   void dispose() {
     pickupLocFocusNode.dispose();
     dropLocFocusNode.dispose();
+    controllerPickUp.dispose();
+    controllerDestination.dispose();
     super.dispose();
   }
 
-  TextEditingController controllerPickUp = TextEditingController();
-  TextEditingController controllerDestination = TextEditingController();
   RxList<Prediction> placesList = <Prediction>[].obs;
   bool isDestinationSelected = false;
   RxBool isSuggestionLoading = false.obs;

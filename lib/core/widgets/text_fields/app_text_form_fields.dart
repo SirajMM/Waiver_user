@@ -69,7 +69,7 @@ class AppTextFormField extends StatelessWidget {
           controller: controller,
           style: TextStyle(
               fontSize: 16.sp,
-              color: (readOnly ?? false) ? context.theme.textTheme.bodyMedium?.color : AppColors.grey93),
+              color: (readOnly ?? false) ? context.theme.textTheme.bodyMedium?.color : null),
           readOnly: readOnly ?? false,
           validator: validator,
           onChanged: onChange,

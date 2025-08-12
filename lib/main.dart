@@ -67,7 +67,6 @@ Future<void> main() async {
   startReceivePort();
   await NotificationService.onInit();
   FirebaseMessaging.onMessage.listen((message) async {
-    if (message.notification == null) return;
     RemoteMessage remoteMessage = RemoteMessage(data: message.data);
 
     NotificationService.showNotification(notification: remoteMessage, doNotShow: Platform.isIOS);

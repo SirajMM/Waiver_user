@@ -40,7 +40,7 @@ class PlanRideScreen extends StatelessWidget {
                 const SelectedLocation(),
                 SizedBox(height: 10.sp),
                 SolidButton(
-                    width: 250.w,
+                    width: 255.w,
                     height: 35.h,
                     buttonColor: AppColors.white,
                     borderColor: AppColors.grey93,
@@ -92,6 +92,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
             borderRadius: BorderRadius.circular(10.sp), border: Border.all(color: AppColors.grey155)),
         child: Row(
           children: [
+            SizedBox(width: 10),
             Column(
               children: [
                 SvgPicture.asset(
@@ -105,8 +106,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
                 )
               ],
             ),
-            Container(
-              width: 280.sp,
+            Flexible(
+              // width: 280.sp,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -127,6 +128,21 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     },
                     controller: planRideController.controllerPickUp,
                     header: "",
+                    suffixIcon: GetBuilder<PlanRideController>(builder: (ctx) {
+                      return planRideController.pickupLocFocusNode.hasFocus &&
+                              planRideController.controllerPickUp.text.isNotEmpty
+                          ? InkWell(
+                              onTap: () => planRideController.controllerPickUp.clear(),
+                              child: CircleAvatar(
+                                  radius: 13,
+                                  backgroundColor: context.theme.iconTheme.color?.withValues(alpha: .8),
+                                  child: Icon(
+                                    Icons.clear,
+                                    size: 16.0,
+                                    color: context.theme.cardColor,
+                                  )))
+                          : SizedBox.shrink();
+                    }),
                     border: OutlineInputBorder(
                         borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
                   ),
@@ -136,22 +152,36 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     height: 1.sp,
                   ),
                   AppTextFormField(
-                    focusNode: planRideController.dropLocFocusNode,
-                    placeHolder: 'Enter Drop off Location',
-                    onChange: (location) {
-                      _debouncer.run(
-                        () {
-                          homeController.destinationLocation = null;
-                          planRideController.isDestinationSelected = true;
-                          planRideController.getSuggestion(location: location);
-                        },
-                      );
-                    },
-                    controller: planRideController.controllerDestination,
-                    header: "",
-                    border: OutlineInputBorder(
-                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
-                  )
+                      focusNode: planRideController.dropLocFocusNode,
+                      placeHolder: 'Enter Drop off Location',
+                      onChange: (location) {
+                        _debouncer.run(
+                          () {
+                            homeController.destinationLocation = null;
+                            planRideController.isDestinationSelected = true;
+                            planRideController.getSuggestion(location: location);
+                          },
+                        );
+                      },
+                      controller: planRideController.controllerDestination,
+                      header: "",
+                      border: OutlineInputBorder(
+                          borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
+                      suffixIcon: GetBuilder<PlanRideController>(builder: (ctx) {
+                        return planRideController.dropLocFocusNode.hasFocus &&
+                                planRideController.controllerDestination.text.isNotEmpty
+                            ? InkWell(
+                                onTap: () => planRideController.controllerDestination.clear(),
+                                child: CircleAvatar(
+                                    radius: 13,
+                                    backgroundColor: context.theme.iconTheme.color,
+                                    child: Icon(
+                                      Icons.clear,
+                                      size: 16.0,
+                                      color: context.theme.cardColor,
+                                    )))
+                            : SizedBox.shrink();
+                      }))
                 ],
               ),
             ),
