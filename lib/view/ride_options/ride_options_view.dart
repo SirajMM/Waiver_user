@@ -90,7 +90,7 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
                 children: [
                   BackArrow(onTap: Get.back),
                   Text(
-                    'Trip Options',
+                    'Estimated Pricing',
                     style: context.theme.textTheme.titleLarge,
                     textAlign: TextAlign.center,
                   ),
@@ -101,7 +101,7 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
               if (rideOptions.isEmpty)
                 Center(
                   child: Text(
-                    "No trip options available",
+                    "Pricing not available",
                     style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
                   ),
                 )
@@ -335,7 +335,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                 SizedBox(
                   width: 43.sp,
                   child: Icon(
-                    paymentOption.name == "Cash" ? Icons.currency_rupee : Icons.credit_card,
+                    paymentOption.name == "Pay Driver" ? Icons.currency_rupee : Icons.credit_card,
                     color: rideOptionsController.selectedPaymentMethod.value == paymentOption
                         ? Colors.black
                         : null,

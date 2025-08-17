@@ -524,7 +524,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     HomeController homeController = Get.find<HomeController>();
     return GestureDetector(onTap: () {
-      if (paymentOption.name == "Cash") {
+      if (paymentOption.name == "Pay Driver") {
         homeController.paymentType.value = "CSH";
         // box.write(BoxKeys.paymentMethod, "CSH");
       } else {
@@ -549,7 +549,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
           children: [
             SizedBox(
               width: 43.sp,
-              child: paymentOption.name == "Cash"
+              child: paymentOption.name == "Pay Driver"
                   ? Icon(
                       Icons.currency_rupee,
                       color:

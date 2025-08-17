@@ -29,7 +29,7 @@ class SearchDestination extends StatelessWidget {
         Container(
           padding: EdgeInsets.symmetric(vertical: 24.sp, horizontal: 20.sp),
           decoration: BoxDecoration(
-              color: context.theme.primaryColor,
+              color: AppColors.yellow230,
               boxShadow: [
                 BoxShadow(
                     color: AppColors.black.withValues(alpha: .1),
@@ -48,6 +48,7 @@ class SearchDestination extends StatelessWidget {
                 children: [
                   AppTextFormField(
                       readOnly: true,
+                      disabledColor: AppColors.white.withValues(alpha: .9),
                       onTap: () {
                         if (!controller.choosingLcFromMap.value) {
                           Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
@@ -78,7 +79,7 @@ class SearchDestination extends StatelessWidget {
                       header: ""),
                   SizedBox(height: 10.sp),
                   if (controller.choosingLcFromMap.value)
-                    YellowButton(
+                    BlackButton(
                       text: controller.isPickupLoc.value
                           ? 'Confirm Pickup Location'
                           : 'Confirm Destination',

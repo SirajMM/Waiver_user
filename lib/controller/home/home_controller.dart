@@ -111,8 +111,9 @@ class HomeController extends GetxController implements GetxService {
   RxString paymentType = "".obs;
   Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
   List<PaymentMethodData> paymentOption = [
-    PaymentMethodData(name: "Cash", image: "currency_rupee", subtext: "Pay with cash"),
-    PaymentMethodData(name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
+    PaymentMethodData(
+        name: "Pay Driver", image: "currency_rupee", subtext: "Pay Driver via UPI or Cash"),
+    PaymentMethodData(name: "Online", image: "credit_card", subtext: "UPI,Visa or MasterCard"),
   ];
   RxDouble cameraZoom = 15.0.obs;
   RxBool recenterLoading = false.obs;

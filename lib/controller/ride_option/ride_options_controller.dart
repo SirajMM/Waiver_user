@@ -49,8 +49,9 @@ class RideOptionsController extends GetxController implements GetxService {
   RxString tripType = ''.obs;
   Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
   List<PaymentMethodData> paymentOption = [
-    PaymentMethodData(name: "Cash", image: "currency_rupee", subtext: "Pay with cash"),
-    PaymentMethodData(name: "Online", image: "credit_card", subtext: "Visa, MasterCard"),
+    PaymentMethodData(
+        name: "Pay Driver", image: "currency_rupee", subtext: "Pay Driver via UPI or Cash"),
+    PaymentMethodData(name: "Online", image: "credit_card", subtext: "UPI,Visa or MasterCard"),
   ];
 
   Rx<TripsModeModel?> selectedTripMode = Rx<TripsModeModel?>(null);
@@ -272,7 +273,7 @@ class RideOptionsController extends GetxController implements GetxService {
   void paymentSelection(PaymentMethodData paymentOption) async {
     final homeController = Get.find<HomeController>();
 
-    paymentType = paymentOption.name == "Cash" ? "CSH" : "ONL";
+    paymentType = paymentOption.name == "Pay Driver" ? "CSH" : "ONL";
     selectedPaymentMethod.value = paymentOption;
 
     if (homeController.isFromFav.value) {

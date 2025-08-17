@@ -11,6 +11,7 @@ class AppTextFormField extends StatelessWidget {
   final int? minLines;
   final int? maxLength;
   final bool? readOnly;
+  final Color? disabledColor;
   final String? placeHolder;
   final Widget? suffixIcon;
   final Widget? prefixIcon;
@@ -31,6 +32,7 @@ class AppTextFormField extends StatelessWidget {
       this.maxLInes,
       this.onTap,
       this.readOnly,
+      this.disabledColor,
       this.prefixIcon,
       this.suffixIcon,
       this.maxLength,
@@ -117,7 +119,7 @@ class AppTextFormField extends StatelessWidget {
             errorText: (errorText ?? "").isEmpty ? null : errorText,
             filled: true,
             fillColor: (readOnly ?? false)
-                ? context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .1)
+                ? (disabledColor ?? context.theme.tabBarTheme.indicatorColor?.withValues(alpha: .1))
                 : context.theme.primaryColor,
             border: border ??
                 OutlineInputBorder(

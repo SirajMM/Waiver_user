@@ -133,11 +133,9 @@ Future<void> requestPermissions() async {
     }
 
     LocationPermission locationPermission = await Geolocator.checkPermission();
-    if (locationPermission == LocationPermission.denied) {
+    if (locationPermission == LocationPermission.denied ||
+        locationPermission == LocationPermission.deniedForever) {
       locationPermission = await Geolocator.requestPermission();
-    }
-    if (locationPermission == LocationPermission.deniedForever) {
-      await Geolocator.openAppSettings();
     }
 
     // String? fcmToken = await FirebaseMessaging.instance.getToken();
