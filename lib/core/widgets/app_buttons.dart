@@ -487,7 +487,7 @@ class BlackButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(
               (isLoading ?? false) ? 55.sp : radius ?? 8.sp,
             ),
-            color: context.theme.primaryColor,
+            color: AppColors.black,
           ),
           child: Center(
             child: isLoading ?? false
@@ -503,9 +503,7 @@ class BlackButton extends StatelessWidget {
                           ),
                       Text(
                         text,
-                        style: TextStyle(
-                          fontSize: fontSize ?? 16.sp,
-                        ),
+                        style: TextStyle(fontSize: fontSize ?? 16.sp, color: AppColors.white),
                       ),
                       suffixIcon ??
                           SizedBox(
