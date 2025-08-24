@@ -12,6 +12,7 @@ class AppTextFormField extends StatelessWidget {
   final int? maxLength;
   final bool? readOnly;
   final Color? disabledColor;
+  final Color? textColor;
   final String? placeHolder;
   final Widget? suffixIcon;
   final Widget? prefixIcon;
@@ -33,6 +34,7 @@ class AppTextFormField extends StatelessWidget {
       this.onTap,
       this.readOnly,
       this.disabledColor,
+      this.textColor,
       this.prefixIcon,
       this.suffixIcon,
       this.maxLength,
@@ -63,15 +65,15 @@ class AppTextFormField extends StatelessWidget {
                   )
                 ],
               )
-            : const SizedBox(),
+            : const SizedBox.shrink(),
         TextFormField(
           onTap: onTap,
           focusNode: focusNode,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           controller: controller,
-          style: TextStyle(
-              fontSize: 16.sp,
-              color: (readOnly ?? false) ? context.theme.textTheme.bodyMedium?.color : null),
+          autocorrect: false,
+          enableSuggestions: false,
+          style: TextStyle(fontSize: 16.sp, color: textColor),
           readOnly: readOnly ?? false,
           validator: validator,
           onChanged: onChange,

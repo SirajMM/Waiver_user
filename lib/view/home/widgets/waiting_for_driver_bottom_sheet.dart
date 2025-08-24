@@ -9,6 +9,8 @@ import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
 import 'package:waiver_user/view/home/home_view.dart';
 
+import '../../../helper/router.dart';
+
 class WaitingForDriverBottomSheet extends StatelessWidget {
   const WaitingForDriverBottomSheet({super.key});
 
@@ -37,6 +39,11 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                 builder: (controller) {
                   return Column(
                     children: [
+                      Align(
+                          alignment: Alignment.topRight,
+                          child: InkWell(
+                              onTap: () => Get.toNamed(AppRoutes.getTripHelp()),
+                              child: Icon(Icons.clear))),
                       Text(
                         "Your ${controller.tripType.value} will be arriving soon",
                         textAlign: TextAlign.center,

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -33,31 +34,44 @@ class PlanRideScreen extends StatelessWidget {
         },
         child: GetX<PlanRideController>(
           builder: (pController) {
-            return ListView(
-              padding: EdgeInsets.symmetric(horizontal: 24.sp),
-              shrinkWrap: true,
+            return Stack(
               children: [
-                const SelectedLocation(),
-                SizedBox(height: 10.sp),
-                SolidButton(
-                    width: 255.w,
-                    height: 35.h,
-                    buttonColor: AppColors.white,
-                    borderColor: AppColors.grey93,
-                    onTap: pController.selectLocationFromMap,
-                    prefixIcon: Icon(Icons.location_searching, color: AppColors.black),
-                    text: "Choose Location From Map"),
-                SizedBox(height: 10.sp),
-                if (pController.placesList.isNotEmpty || pController.isSuggestionLoading.value)
-                  PlacesList(),
-                SizedBox(
-                  height: pController.placesList.isNotEmpty ? 10.sp : 0,
+                ListView(
+                  padding: EdgeInsets.symmetric(horizontal: 24.sp),
+                  shrinkWrap: true,
+                  children: [
+                    const SelectedLocation(),
+                    SizedBox(height: 10.sp),
+                    SolidButton(
+                        width: 255.w,
+                        height: 35.h,
+                        buttonColor: AppColors.white,
+                        borderColor: AppColors.grey93,
+                        onTap: pController.selectLocationFromMap,
+                        prefixIcon: Icon(Icons.location_searching, color: AppColors.black),
+                        text: "Choose Location From Map"),
+                    SizedBox(height: 10.sp),
+                    if (pController.placesList.isNotEmpty || pController.isSuggestionLoading.value)
+                      PlacesList(),
+                    SizedBox(
+                      height: pController.placesList.isNotEmpty ? 10.sp : 0,
+                    ),
+                    SolidButton(
+                      buttonColor: AppColors.yellow230,
+                      text: "Confirm Location",
+                      onTap: pController.confirmLocation,
+                    )
+                  ],
                 ),
-                SolidButton(
-                  buttonColor: AppColors.yellow230,
-                  text: "Confirm Location",
-                  onTap: pController.confirmLocation,
-                )
+                if (pController.isLoading.value)
+                  Container(
+                    color: Colors.black26,
+                    child: Center(
+                      child: CupertinoActivityIndicator(
+                        color: AppColors.yellow230,
+                      ),
+                    ),
+                  ),
               ],
             );
           },

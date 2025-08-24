@@ -22,6 +22,7 @@ class PlanRideController extends GetxController {
   late FocusNode dropLocFocusNode;
   late TextEditingController controllerPickUp;
   late TextEditingController controllerDestination;
+  RxBool isLoading = false.obs;
   @override
   void onInit() {
     super.onInit();
@@ -67,7 +68,13 @@ class PlanRideController extends GetxController {
 
   Future<void> selectLocation({required Prediction location}) async {
     try {
-      var selectedLocation = await locationFromAddress(location.description ?? "");
+      isLoading.value = true;
+      // var selectedLocation = await locationFromAddress(location.description ?? "");
+      var selectedLocation = await ApiServices.getLatAndLongFromAddress(queryParameters: {
+        "address": location.description ?? "",
+        "key": GoogleMapApiKeys.apiKey,
+      });
+
       if (isDestinationSelected) {
         dropLocFocusNode.unfocus();
         // homeController.destinationLocation?.name.value = location.description ?? "";
@@ -75,8 +82,8 @@ class PlanRideController extends GetxController {
         // homeController.destinationLocation?.longitude.value = selectedLocation.first.longitude;
         controllerDestination.text = location.description ?? "";
         homeController.destinationLocation = DropLocations(
-          latitude: selectedLocation.first.latitude,
-          longitude: selectedLocation.first.longitude,
+          latitude: selectedLocation.results.first.geometry.location.lat,
+          longitude: selectedLocation.results.first.geometry.location.lng,
           name: location.description ?? '',
         );
       } else {
@@ -88,14 +95,16 @@ class PlanRideController extends GetxController {
         // homeController.pickUpLocation?.longitude.value = selectedLocation.first.longitude;
 
         homeController.pickUpLocation.value = TripsLocations(
-          latitude: selectedLocation.first.latitude,
-          longitude: selectedLocation.first.longitude,
+          latitude: selectedLocation.results.first.geometry.location.lat,
+          longitude: selectedLocation.results.first.geometry.location.lng,
           name: location.description ?? '',
         );
       }
       placesList.clear();
     } catch (e) {
       AppConstants.showToast(message: e.toString());
+    } finally {
+      isLoading.value = false;
     }
   }
 

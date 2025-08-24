@@ -49,6 +49,7 @@ class SearchDestination extends StatelessWidget {
                   AppTextFormField(
                       readOnly: true,
                       disabledColor: AppColors.white.withValues(alpha: .9),
+                      textColor: AppColors.grey122,
                       onTap: () {
                         if (!controller.choosingLcFromMap.value) {
                           Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
@@ -59,7 +60,7 @@ class SearchDestination extends StatelessWidget {
                       },
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(5.sp),
-                          borderSide: BorderSide(color: AppColors.grey93)),
+                          borderSide: BorderSide(color: context.theme.dividerColor)),
                       placeHolder: controller.choosingLcFromMap.value ? '' : "Search Destination",
                       prefixIcon: Padding(
                         padding: EdgeInsets.only(left: 12),

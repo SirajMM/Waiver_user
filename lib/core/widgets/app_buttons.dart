@@ -483,7 +483,7 @@ class BlackButton extends StatelessWidget {
           height: (isLoading ?? false) ? height ?? 60.sp : height ?? 52.sp,
           width: (isLoading ?? false) ? height ?? 60.sp : width ?? 370.sp,
           decoration: BoxDecoration(
-            border: Border.all(color: AppColors.grey155),
+            // border: Border.all(color: AppColors.grey155),
             borderRadius: BorderRadius.circular(
               (isLoading ?? false) ? 55.sp : radius ?? 8.sp,
             ),

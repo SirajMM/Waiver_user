@@ -17,6 +17,7 @@ class AppUrls {
   static String googleLocationUrl = "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
   static String googleApiKeyUrl = "&key=AIzaSyCLEfEp-SLiapNoQ9waRFFDFun4g-HawU8";
   static String googleMapAutocomplete = "/maps/api/place/autocomplete/json";
+  static String geoCodingApi = "maps/api/geocode/json";
   static String sendPhoneOtp = "/api/v1/core/send-phone-otp/";
   static String setupAccount = "/api/v1/customer/register/";
   static String getRideOptions = "/api/v1/ride/get-ride-options/";

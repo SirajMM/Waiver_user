@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -128,7 +129,7 @@ class HomeController extends GetxController implements GetxService {
       'key': 'rzp_live_MRZpT7fffrAY3F',
       'order_id': razorpayOrderId,
       'amount': total,
-      'name': 'waiver',
+      'name': 'Waiver',
       'prefill': {'contact': '123245', 'email': 'jho@gmail.com'},
       'external': {
         'wallets': ['paytm']
@@ -791,17 +792,16 @@ class HomeController extends GetxController implements GetxService {
   }
 
   Future<void> checkForUpdate() async {
-    print('checking for Update');
-    await InAppUpdate.checkForUpdate().then((info) async {
-      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
-        print('update available');
-        await InAppUpdate.startFlexibleUpdate();
-        InAppUpdate.completeFlexibleUpdate().then((_) {}).catchError((e) {
-          print(e.toString());
-        });
-      }
-    }).catchError((e, s) {
-      log(e.toString(), error: e, stackTrace: s);
-    });
+    if (Platform.isAndroid)
+      await InAppUpdate.checkForUpdate().then((info) async {
+        if (info.updateAvailability == UpdateAvailability.updateAvailable) {
+          await InAppUpdate.startFlexibleUpdate();
+          InAppUpdate.completeFlexibleUpdate().then((_) {}).catchError((e, s) {
+            log(e.toString(), error: e, stackTrace: s);
+          });
+        }
+      }).catchError((e, s) {
+        log(e.toString(), error: e, stackTrace: s);
+      });
   }
 }

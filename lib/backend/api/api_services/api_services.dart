@@ -29,6 +29,7 @@ import 'package:waiver_user/helper/logger.dart';
 import 'package:waiver_user/main.dart';
 import 'package:waiver_user/backend/model/subscrption/subscription_model.dart';
 
+import '../../model/plan_ride/geo_coding_model.dart';
 import '../../model/refer/refer_model.dart';
 import '../../model/scheduled_rides/scheduled_ride_model.dart';
 
@@ -52,6 +53,18 @@ class ApiServices extends GetxService {
 
     if (response.statusCode == 200) {
       return getPredictionsResponseModelFromJson(response.body);
+    } else {
+      throw HttpException('Failed to load data');
+    }
+  }
+
+  static Future<GeoCodingResponse> getLatAndLongFromAddress(
+      {required Map<String, dynamic> queryParameters}) async {
+    var response = await Interceptor()
+        .get(Uri.https(AppUrls.mapGoogleapisBase, AppUrls.geoCodingApi, queryParameters));
+
+    if (response.statusCode == 200) {
+      return GeoCodingResponse.fromJson(json.decode(response.body));
     } else {
       throw HttpException('Failed to load data');
     }
