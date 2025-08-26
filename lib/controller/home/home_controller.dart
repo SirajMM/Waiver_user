@@ -29,8 +29,6 @@ import '../../core/widgets/payment_method_changed_dialog.dart';
 import '../../core/widgets/ride_cancelled_dialog.dart';
 
 import '../../core/widgets/payment_dialog.dart';
-import '../../core/widgets/scheduled_booking_confirm_dialog.dart';
-import '../../view/trip_help/trip_help_view.dart';
 
 class HomeController extends GetxController implements GetxService {
   final HomeParser parser;
@@ -124,11 +122,15 @@ class HomeController extends GetxController implements GetxService {
   RxString driverId = ''.obs;
   RxString driverType = ''.obs;
 
-  void checkOut(amount) {
+  void checkOut() {
+    if (razorpayOrderId == null || (razorpayOrderId?.isEmpty ?? true)) {
+      return AppConstants.showToast(message: 'Razorpay order id is not generated.Try with cash payment');
+    }
+    final double toPay = double.tryParse(this.total ?? '0') ?? 0;
     Map<String, dynamic> options = {
       'key': 'rzp_live_MRZpT7fffrAY3F',
       'order_id': razorpayOrderId,
-      'amount': total,
+      'amount': (toPay * 100).toString(),
       'name': 'Waiver',
       'prefill': {'contact': '123245', 'email': 'jho@gmail.com'},
       'external': {

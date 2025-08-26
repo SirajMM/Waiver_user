@@ -54,12 +54,11 @@ class SplashController extends GetxController implements GetxService {
 
     log('Permission: $permissionGranted, Service Enabled: $serviceEnabled');
 
-    final route =
-        (permissionGranted != PermissionStatus.granted || !serviceEnabled)
-            ? AppRoutes.getLocation()
-            : (token?.isEmpty ?? true)
-                ? AppRoutes.getSignInRoute()
-                : AppRoutes.getHome();
+    final route = (permissionGranted != PermissionStatus.granted || !serviceEnabled)
+        ? AppRoutes.getLocation()
+        : (token?.isEmpty ?? true)
+            ? AppRoutes.getSignInRoute()
+            : AppRoutes.getHome();
 
     final currentRoute = Get.currentRoute;
     if (currentRoute != route) {
@@ -88,9 +87,16 @@ class SplashController extends GetxController implements GetxService {
 
     if (permissionGranted == PermissionStatus.granted) {
       final token = box.read(BoxKeys.token);
-      final route = (token?.isEmpty ?? true)
-          ? AppRoutes.getSignInRoute()
-          : AppRoutes.getHome();
+      final route = (token?.isEmpty ?? true) ? AppRoutes.getSignInRoute() : AppRoutes.getHome();
+      Get.offAllNamed(route);
+    }
+  }
+
+  Future<void> goToRoute() async {
+    PermissionStatus permissionGranted = await Location().hasPermission();
+    if (permissionGranted == PermissionStatus.granted) {
+      final token = box.read(BoxKeys.token);
+      final route = (token?.isEmpty ?? true) ? AppRoutes.getSignInRoute() : AppRoutes.getHome();
       Get.offAllNamed(route);
     }
   }

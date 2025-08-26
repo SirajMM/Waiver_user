@@ -8,8 +8,33 @@ import 'package:waiver_user/core/colors/app_colors.dart';
 
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 
-class LocationScreen extends StatelessWidget {
+class LocationScreen extends StatefulWidget {
   const LocationScreen({Key? key}) : super(key: key);
+
+  @override
+  State<LocationScreen> createState() => _LocationScreenState();
+}
+
+class _LocationScreenState extends State<LocationScreen> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed) {
+      Get.find<SplashController>().goToRoute();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +55,7 @@ class LocationScreen extends StatelessWidget {
             Text(
               "Location not enabled",
               style: TextStyle(
-                  color: AppColors.black,
-                  height: 1,
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.w600),
+                  color: AppColors.black, height: 1, fontSize: 24.sp, fontWeight: FontWeight.w600),
             ),
             SizedBox(height: 16.sp),
             Padding(
@@ -42,10 +64,7 @@ class LocationScreen extends StatelessWidget {
                 "Share location permission helps us improve your ride booking and pickup experience",
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: AppColors.grey93,
-                    fontSize: 16.sp,
-                    height: 1,
-                    fontWeight: FontWeight.w200),
+                    color: AppColors.grey93, fontSize: 16.sp, height: 1, fontWeight: FontWeight.w200),
               ),
             ),
           ],

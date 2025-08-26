@@ -127,7 +127,7 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                       if (controller.paymentType.value == "CSH") {
                         controller.checkoutCashPayment();
                       } else {
-                        controller.checkOut(controller.total);
+                        controller.checkOut();
                       }
 
                       // homeController.passengerState.value = PassengerState.idle
