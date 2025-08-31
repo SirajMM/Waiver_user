@@ -1,7 +1,7 @@
 name: waiver_user
 description: "Waiver client project"
 publish_to: 'none'
-version: 6.0.23+40
+version: 6.0.25+42
 
 environment:
   sdk: ^3.6.0
@@ -18,36 +18,36 @@ dependencies:
   geolocator: ^14.0.2
   get_storage: ^2.1.1
   permission_handler: ^12.0.1
-  http: ^1.4.0
+  http: ^1.5.0
   awesome_notifications: ^0.10.1
-  flutter_svg: ^2.1.0
+  flutter_svg: ^2.2.0
   sms_autofill: ^2.4.1
   razorpay_flutter: ^1.4.0
-  google_maps_flutter: ^2.12.2
-  url_launcher: ^6.3.1
-  web_socket_channel: ^3.0.1
+  google_maps_flutter: ^2.12.3
+  url_launcher: ^6.3.2
+  web_socket_channel: ^3.0.3
 #  google_sign_in: ^6.2.2
-  device_info_plus: ^11.2.0
+  device_info_plus: ^11.5.0
   flutter_polyline_points: ^3.0.1
   geocoding: ^4.0.0
-  bottom_picker: ^4.1.0
+  bottom_picker: ^4.1.1
   internet_connection_checker: ^3.0.1
-  logger: ^2.6.0
-  location: ^8.0.0
+  logger: ^2.6.1
+  location: ^8.0.1
   shimmer: ^3.0.0
-  share_plus: ^11.0.0
-  toastification: ^3.0.2
+  share_plus: ^11.1.0
+  toastification: ^3.0.3
   flutter_rating_bar: ^4.0.1
   lottie: ^3.3.1
   equatable: ^2.0.7
-  package_info_plus: ^8.3.0
+  package_info_plus: ^8.3.1
   in_app_update: ^4.2.3
 
 
 
-  intl: any
+  intl: ^0.20.2
 dev_dependencies:
-  flutter_launcher_icons: ^0.14.2
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
 
@@ -59,7 +59,7 @@ flutter_launcher_icons:
   alpha: true
   remove_alpha_ios: true
 
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true

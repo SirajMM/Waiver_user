@@ -77,6 +77,7 @@ class OtpController extends GetxController {
         if (response.status == 200) {
           BoxKeys.userID = response.data?.id ?? '';
           BoxKeys.registerToken = response.data?.accessToken ?? '';
+          // box.write(BoxKeys.token, BoxKeys.registerToken);
           if (response.data?.isDeleted ?? false) {
             AppConstants.showToast(
                 message:

@@ -128,7 +128,7 @@ class HomeController extends GetxController implements GetxService {
     }
     final double toPay = double.tryParse(this.total ?? '0') ?? 0;
     Map<String, dynamic> options = {
-      'key': 'rzp_live_MRZpT7fffrAY3F',
+      'key': 'rzp_live_RAQZCEedNkxXEj',
       'order_id': razorpayOrderId,
       'amount': (toPay * 100).toString(),
       'name': 'Waiver',
@@ -759,7 +759,7 @@ class HomeController extends GetxController implements GetxService {
   }
 
   Future<void> launchWhatsApp({String message = ''}) async {
-    final Uri whatsapp = Uri.parse('https://wa.me/message/E77GKX77TDBHD1?src=qr');
+    final Uri whatsapp = Uri.parse('https://wa.me/message/MM6RHYVHYARKM1');
     await launchUrl(whatsapp);
   }
 

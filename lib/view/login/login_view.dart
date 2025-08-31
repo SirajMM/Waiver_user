@@ -29,8 +29,7 @@ class LoginScreen extends StatelessWidget {
             ),
             Text(
               "Phone signup, easy",
-              style: TextStyle(
-                  height: 1, fontSize: 24.sp, fontWeight: FontWeight.w600),
+              style: TextStyle(height: 1, fontSize: 24.sp, fontWeight: FontWeight.w600),
             ),
             SizedBox(
               height: 14.sp,
@@ -38,10 +37,7 @@ class LoginScreen extends StatelessWidget {
             Text(
               "This number will be used to contact you and communicate all ride related details",
               style: TextStyle(
-                  color: AppColors.grey93,
-                  fontSize: 16.sp,
-                  height: 1,
-                  fontWeight: FontWeight.w200),
+                  color: AppColors.grey93, fontSize: 16.sp, height: 1, fontWeight: FontWeight.w200),
             ),
             SizedBox(
               height: 25.sp,
@@ -87,8 +83,7 @@ class MobileNumberTextField extends StatelessWidget {
     return TextFormField(
       autovalidateMode: AutovalidateMode.onUserInteraction,
       controller: loginController.controllerPhoneNumber,
-      validator: (value) =>
-          Validators.isMobile(value: value?.replaceAll(" ", "")),
+      validator: (value) => Validators.isMobile(value: value?.replaceAll(" ", "")),
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
       ],
@@ -101,8 +96,7 @@ class MobileNumberTextField extends StatelessWidget {
         hintText: "Phone Number",
         hintStyle: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
         counterText: "",
-        contentPadding:
-            EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
+        contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
         filled: true,
         fillColor: context.theme.primaryColor,
         focusedErrorBorder: OutlineInputBorder(
@@ -136,11 +130,10 @@ class CountrySelection extends StatelessWidget {
     final LoginController loginController = Get.find();
     return DropdownButtonHideUnderline(
       child: DropdownButtonFormField<CountryModel>(
-          validator: (value) => Validators.isEmpty(
-              value: value?.mobileCode ?? "",
-              errorText: "This field is required"),
-          value: loginController.selectedCountry,
-          icon: SvgPicture.asset(AppIcons.downArrow),
+          validator: (value) =>
+              Validators.isEmpty(value: value?.mobileCode ?? "", errorText: "This field is required"),
+          initialValue: loginController.selectedCountry,
+          icon: SvgPicture.asset(AppIcons.downArrow, width: 10, fit: BoxFit.fitWidth),
           items: loginController.countryList
               .map((country) => DropdownMenuItem(
                     value: country,
@@ -159,8 +152,7 @@ class CountrySelection extends StatelessWidget {
                   ))
               .toList(),
           decoration: InputDecoration(
-            contentPadding:
-                EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
+            contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
             filled: true,
             fillColor: context.theme.primaryColor,
             isDense: false,

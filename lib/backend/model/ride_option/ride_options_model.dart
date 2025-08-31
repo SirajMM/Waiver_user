@@ -30,8 +30,7 @@ class TripTypeModel {
 RideOptionsResponse rideOptionsResponseFromJson(String str) =>
     RideOptionsResponse.fromJson(json.decode(str));
 
-String rideOptionsResponseToJson(RideOptionsResponse data) =>
-    json.encode(data.toJson());
+String rideOptionsResponseToJson(RideOptionsResponse data) => json.encode(data.toJson());
 
 class RideOptionsResponse {
   int? status;
@@ -44,22 +43,18 @@ class RideOptionsResponse {
     this.data,
   });
 
-  factory RideOptionsResponse.fromJson(Map<String, dynamic> json) =>
-      RideOptionsResponse(
+  factory RideOptionsResponse.fromJson(Map<String, dynamic> json) => RideOptionsResponse(
         status: json["status"],
         message: json["message"],
         data: json["data"] == null
             ? []
-            : List<RideOptionsData>.from(
-                json["data"]!.map((x) => RideOptionsData.fromJson(x))),
+            : List<RideOptionsData>.from(json["data"]!.map((x) => RideOptionsData.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
         "status": status,
         "message": message,
-        "data": data == null
-            ? []
-            : List<dynamic>.from(data!.map((x) => x.toJson())),
+        "data": data == null ? [] : List<dynamic>.from(data!.map((x) => x.toJson())),
       };
 }
 
@@ -84,19 +79,17 @@ class RideOptionsData {
     this.drivers,
   });
 
-  factory RideOptionsData.fromJson(Map<String, dynamic> json) =>
-      RideOptionsData(
+  factory RideOptionsData.fromJson(Map<String, dynamic> json) => RideOptionsData(
         id: json["id"],
         name: json["name"],
         image: json["image"],
         subtext: json["subtext"],
-        duration: json["duration"],
+        duration: int.tryParse(json["duration"].toString()),
         cost: json["cost"],
         type: json["type"],
         drivers: json["drivers"] == null
             ? []
-            : List<Driver>.from(
-                json["drivers"]!.map((x) => Driver.fromJson(x))),
+            : List<Driver>.from(json["drivers"]!.map((x) => Driver.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -106,9 +99,7 @@ class RideOptionsData {
         "duration": duration,
         "cost": cost,
         "type": type,
-        "drivers": drivers == null
-            ? []
-            : List<dynamic>.from(drivers!.map((x) => x.toJson())),
+        "drivers": drivers == null ? [] : List<dynamic>.from(drivers!.map((x) => x.toJson())),
       };
 }
 
@@ -123,8 +114,7 @@ class PaymentMethodData {
     this.subtext,
   });
 
-  factory PaymentMethodData.fromJson(Map<String, dynamic> json) =>
-      PaymentMethodData(
+  factory PaymentMethodData.fromJson(Map<String, dynamic> json) => PaymentMethodData(
         name: json["name"],
         image: json["image"],
         subtext: json["subtext"],
@@ -160,12 +150,8 @@ class Driver {
         driverType: json["driver_type"],
         currentLocLat: json["current_loc_lat"],
         currentLocLong: json["current_loc_long"],
-        createdAt: json["created_at"] == null
-            ? null
-            : DateTime.parse(json["created_at"]),
-        updatedAt: json["updated_at"] == null
-            ? null
-            : DateTime.parse(json["updated_at"]),
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         driver: json["driver"],
       );
 
@@ -182,11 +168,9 @@ class Driver {
       };
 }
 
-BookRideRequest bookRideRequestFromJson(String str) =>
-    BookRideRequest.fromJson(json.decode(str));
+BookRideRequest bookRideRequestFromJson(String str) => BookRideRequest.fromJson(json.decode(str));
 
-String bookRideRequestToJson(BookRideRequest data) =>
-    json.encode(data.toJson());
+String bookRideRequestToJson(BookRideRequest data) => json.encode(data.toJson());
 
 class BookRideRequest {
   String? startLocLong;
@@ -205,8 +189,7 @@ class BookRideRequest {
     this.driverType,
   });
 
-  factory BookRideRequest.fromJson(Map<String, dynamic> json) =>
-      BookRideRequest(
+  factory BookRideRequest.fromJson(Map<String, dynamic> json) => BookRideRequest(
         startLocLong: json["start_loc_long"],
         startLocLat: json["start_loc_lat"],
         endLocLong: json["end_loc_long"],
