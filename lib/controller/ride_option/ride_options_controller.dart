@@ -22,6 +22,7 @@ import '../../backend/model/home/home_model.dart';
 import '../../core/widgets/sheduled_dialog.dart';
 import '../../view/home/home_view.dart';
 import '../../view/home/widgets/order_confirm_popup.dart';
+import '../../view/home/widgets/trip_type_bottom_sheet.dart';
 
 class RideOptionsController extends GetxController implements GetxService {
   final RideOptionsParser parser;

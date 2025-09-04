@@ -9,7 +9,7 @@ import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/text_fields/app_text_form_fields.dart';
 import 'package:waiver_user/helper/router.dart';
-import 'package:waiver_user/view/home/home_view.dart';
+import 'package:waiver_user/view/home/widgets/recenter_button.dart';
 
 import '../../../controller/home/home_controller.dart';
 

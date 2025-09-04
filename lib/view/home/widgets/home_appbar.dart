@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
+import 'package:waiver_user/core/colors/app_colors.dart';
 
 class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HomePageAppBar({super.key});
@@ -48,8 +49,8 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
         return controller.choosingLcFromMap.value
             ? Container()
             : Container(
+                clipBehavior: Clip.antiAlias,
                 margin: EdgeInsets.symmetric(vertical: 25.sp, horizontal: 15.sp),
-                padding: EdgeInsets.all(10.sp),
                 decoration: BoxDecoration(
                     color: context.theme.primaryColor,
                     borderRadius: BorderRadius.circular(12.sp),
@@ -59,24 +60,42 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
                           offset: const Offset(0, 0),
                           blurRadius: 1)
                     ]),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Column(
                   children: [
-                    Flexible(
-                      child: Obx(() => SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Text(
-                              controller.pickUpLocation.value?.name.value ?? '',
-                              maxLines: 1,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w500,
-                                color: context.theme.textTheme.bodyLarge?.color,
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(10.sp, 10.sp, 10.sp, 0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Obx(() => SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Text(
+                                    controller.pickUpLocation.value?.name.value ?? '',
+                                    maxLines: 1,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: context.theme.textTheme.bodyLarge?.color,
+                                    ),
+                                  ),
+                                )),
+                          ),
+                        ],
+                      ),
+                    ),
+                    controller.locDetailsLoading.value
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 6.0),
+                            child: LinearProgressIndicator(
+                              backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.grey122,
                               ),
                             ),
-                          )),
-                    ),
+                          )
+                        : SizedBox(height: 10),
                   ],
                 ),
               );

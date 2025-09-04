@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/view/home/home_view.dart';
+import 'package:waiver_user/view/home/widgets/payment_method_bottom_sheet.dart';
 
+import '../../../assets/icons.dart';
 import '../../../core/widgets/app_network_image.dart';
 
 class MakingPaymentBottomSheet extends StatelessWidget {
@@ -113,9 +116,7 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                   ),
                   GestureDetector(
                       onTap: () {
-                        Get.bottomSheet(
-                          PaymentMethodBottomSheet(),
-                        );
+                        Get.bottomSheet(PaymentMethodBottomSheet());
                       },
                       child: CashWidget()),
                   SizedBox(
@@ -156,6 +157,83 @@ class MakingPaymentBottomSheet extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class InvoiceListingItem extends StatelessWidget {
+  final String text;
+  final String? amount;
+
+  InvoiceListingItem({
+    super.key,
+    required this.text,
+    required this.amount,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Text(
+        text,
+        style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+      ),
+      Text(
+        "₹ ${amount ?? "0.0"}",
+        style: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
+      )
+    ]);
+  }
+}
+
+class CashWidget extends StatelessWidget {
+  const CashWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(left: 24.sp, right: 24.sp),
+      child: GetX<HomeController>(
+        builder: (controller) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              controller.paymentType.value == "CSH"
+                  ? Image.asset(
+                      AppIcons.cashYellowIcon,
+                      height: 30.sp,
+                    )
+                  : SizedBox(height: 30.sp, child: Icon(Icons.payment)),
+              SizedBox(
+                width: 12.sp,
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Obx(() {
+                    return Text(
+                      controller.paymentType.value == "CSH" ? "Cash" : "Online Payment",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.sp,
+                      ),
+                    );
+                  }),
+                  Text(
+                    "Change your payment method",
+                    style: TextStyle(fontSize: 12.sp),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              SvgPicture.asset(
+                AppIcons.arrowRight,
+                color: context.theme.textTheme.bodyMedium!.color,
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

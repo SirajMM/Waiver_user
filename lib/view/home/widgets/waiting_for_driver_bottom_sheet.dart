@@ -8,6 +8,7 @@ import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
 import 'package:waiver_user/view/home/home_view.dart';
+import 'package:waiver_user/view/home/widgets/recenter_button.dart';
 
 import '../../../helper/router.dart';
 

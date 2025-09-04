@@ -5,9 +5,9 @@ import 'package:get/get.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
+import 'package:waiver_user/view/home/widgets/recenter_button.dart';
 
 import '../../../core/colors/app_colors.dart';
-import '../home_view.dart';
 
 class ReviewBottomSheet extends StatefulWidget {
   @override
@@ -63,8 +63,7 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
                   alignment: Alignment.topRight,
                   child: InkWell(
                       onTap: () => {
-                            homeController.passengerState.value =
-                                PassengerState.idle,
+                            homeController.passengerState.value = PassengerState.idle,
                             homeController.recenter()
                           },
                       child: Icon(Icons.clear))),
@@ -100,18 +99,15 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
                   hintText: "Write your review...",
                   border: OutlineInputBorder(),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(
-                        color: context.theme.dividerColor,
-                        width: 2), // Focused border color
+                    borderSide:
+                        BorderSide(color: context.theme.dividerColor, width: 2), // Focused border color
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: Colors.grey), // Default border color
+                    borderSide: BorderSide(color: Colors.grey), // Default border color
                   ),
                   focusedErrorBorder: OutlineInputBorder(
-                    borderSide: BorderSide(
-                        color: AppColors
-                            .yellow230), // Error border color when focused
+                    borderSide:
+                        BorderSide(color: AppColors.yellow230), // Error border color when focused
                   ),
                 ),
               ),
