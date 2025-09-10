@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -48,50 +49,31 @@ class HomeController extends GetxController implements GetxService {
   @override
   void onInit() async {
     super.onInit();
-    razorpay = Razorpay();
-    razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, handlePaymentSuccess);
-    razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, handlePaymentError);
-    razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handlePaymentExternalWallet);
-    // loc.Location location = loc.Location();
     try {
-      isLoading.value = true;
+      // isLoading.value = true;
       currentLocation = AppConstants.locationData;
-      log("current location $currentLocation");
+      pickUpLocation.value = TripsLocations(
+          latitude: currentLocation?.latitude ?? 9.9816,
+          longitude: currentLocation?.longitude ?? 76.2999,
+          name: '');
       List<Future> apis = [
-        latestActiveRide(),
+        // latestActiveRide(),
         svgToBitmapDescriptor(AppIcons.mapMarker),
         svgToBitmapDescriptor(AppIcons.destinationMapMarker),
         svgToBitmapDescriptor(AppIcons.mapLocationPicker),
+        svgToBitmapDescriptor(AppIcons.driverMarker),
       ];
       // if (currentLocation == null) apis.add(loc.Location().getLocation());
 
       final results = await Future.wait(apis);
 
-      customIcon = results[1] as BitmapDescriptor;
-      destinationPositionIcon = results[2] as BitmapDescriptor;
-      chooseLocIcon = results[3] as BitmapDescriptor;
-      // if (currentLocation == null)
-      //   currentLocation = results[3] as loc.LocationData;
-      // pickUpLocation = TripsLocations(
-      //     latitude: Rx(currentLocation?.latitude),
-      //     longitude: Rx(currentLocation?.longitude),
-      //     name: "".obs);
-      if (currentLocation != null) {
-        pickUpLocation.value = TripsLocations(
-            latitude: currentLocation?.latitude ?? 0.0,
-            longitude: currentLocation?.longitude ?? 0.0,
-            name: '');
-      }
-      // else {
-      //   pickUpLocation.value = TripsLocations(latitude: 9.9816, longitude: 76.2999, name: '');
-      // }
+      customIcon = results[0] as BitmapDescriptor;
+      destinationPositionIcon = results[1] as BitmapDescriptor;
+      chooseLocIcon = results[2] as BitmapDescriptor;
+      vehicleIcon = results[3] as BitmapDescriptor;
 
-      isLoading.value = false;
-
-      getDriverPosition();
+      // isLoading.value = false;
       recenter();
-      currentLocationOnChange();
-      checkForUpdate();
     } catch (error, s) {
       isError.value = false;
       log(error.toString(), error: error, stackTrace: s);
@@ -99,6 +81,19 @@ class HomeController extends GetxController implements GetxService {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  @override
+  void onReady() async {
+    super.onReady();
+    razorpay = Razorpay();
+    razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, handlePaymentSuccess);
+    razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, handlePaymentError);
+    razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handlePaymentExternalWallet);
+    currentLocationOnChange();
+    latestActiveRide();
+    getDriverPosition();
+    checkForUpdate();
   }
 
   @override
@@ -292,6 +287,7 @@ class HomeController extends GetxController implements GetxService {
   BitmapDescriptor? chooseLocIcon;
 
   BitmapDescriptor? destinationPositionIcon;
+  BitmapDescriptor? vehicleIcon;
 
   Rx<Polyline?> polyline = Rx<Polyline?>(null);
 
@@ -531,9 +527,12 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  Future<void> latestActiveRide() async {
+  Future<void> latestActiveRide({bool diableLoader = false}) async {
     try {
+      if (!diableLoader) isLoading.value = true;
       RideDetailsResponseModel response = await ApiServices.latestActiveRide();
+      if (!diableLoader) isLoading.value = false;
+
       final rideData = response.data;
       final rideId = rideData?.id ?? "";
       final rideStatus = rideData?.rideStatus ?? "";
@@ -611,6 +610,8 @@ class HomeController extends GetxController implements GetxService {
     } catch (error, stackTrace) {
       passengerState.value = PassengerState.idle;
       AppConstants.handleError(error, s: stackTrace);
+    } finally {
+      if (isLoading.value) isLoading.value = false;
     }
   }
 
@@ -655,7 +656,7 @@ class HomeController extends GetxController implements GetxService {
     if (!recenterLoading.value) {
       recenterLoading.value = true;
       pickUpLocation.value?.name.value = "Loading...";
-      if (passengerState.value != PassengerState.idle) latestActiveRide();
+      if (passengerState.value != PassengerState.idle) latestActiveRide(diableLoader: true);
       loc.Location().getLocation().then(
         (newLoc) async {
           recenterLoading.value = false;
@@ -794,7 +795,7 @@ class HomeController extends GetxController implements GetxService {
   }
 
   Future<void> checkForUpdate() async {
-    if (Platform.isAndroid)
+    if (Platform.isAndroid && kReleaseMode)
       await InAppUpdate.checkForUpdate().then((info) async {
         if (info.updateAvailability == UpdateAvailability.updateAvailable) {
           await InAppUpdate.startFlexibleUpdate();

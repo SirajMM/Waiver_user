@@ -13,6 +13,8 @@ import 'package:waiver_user/core/widgets/loading_animation.dart';
 import 'package:waiver_user/core/widgets/text_fields/app_text_form_fields.dart';
 import 'package:waiver_user/view/error_page/error_page.dart';
 
+import '../../helper/upper_cas_alpha_numeric_formatter.dart';
+
 class VehiclesScreen extends StatelessWidget {
   const VehiclesScreen({Key? key}) : super(key: key);
 
@@ -40,8 +42,7 @@ class VehiclesScreen extends StatelessWidget {
                     : ListView.builder(
                         itemCount: controller.vehicleData.length,
                         itemBuilder: (context, index) {
-                          return VehicleWidget(
-                              item: controller.vehicleData[index]);
+                          return VehicleWidget(item: controller.vehicleData[index]);
                         },
                       ),
               ),
@@ -78,12 +79,10 @@ class VehicleWidget extends StatelessWidget {
               children: [
                 Text(
                   item.name ?? "",
-                  style:
-                      TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  item.registrationNumber ??
-                      "" + " - " + item.vehicleType.toString(),
+                  item.registrationNumber ?? "" + " - " + item.vehicleType.toString(),
                   style: TextStyle(
                     fontSize: 12.sp,
                   ),
@@ -169,8 +168,7 @@ class AddNewVehicle extends StatelessWidget {
             ),
             Container(
                 padding: EdgeInsets.only(right: 8.sp),
-                child: SvgPicture.asset(AppIcons.arrowRight,
-                    color: context.theme.iconTheme.color)),
+                child: SvgPicture.asset(AppIcons.arrowRight, color: context.theme.iconTheme.color)),
           ],
         ),
       ),
@@ -211,8 +209,11 @@ class AddVehicleBottomSheet extends StatelessWidget {
             verticalSpace(16),
             AppTextFormField(
               header: '',
+              textCapitalization: TextCapitalization.characters,
               controller: vehiclesController.controllerRegistrationNumber,
               placeHolder: "Vehicle Registration Number",
+              maxLength: 10,
+              inputFormatters: [UpperCaseAlphaNumericFormatter()],
             ),
             verticalSpace(16),
             AppDropDownFormField(
@@ -229,10 +230,8 @@ class AddVehicleBottomSheet extends StatelessWidget {
             AppDropDownFormField(
               placeHolder: "Vehicle Transmission Type",
               onChange: (vehicleTransmissionType) {
-                vehiclesController.selectedTransmissionType =
-                    vehicleTransmissionType;
-                vehiclesController.selectedTransmissionId =
-                    vehicleTransmissionType?.id;
+                vehiclesController.selectedTransmissionType = vehicleTransmissionType;
+                vehiclesController.selectedTransmissionId = vehicleTransmissionType?.id;
               },
               value: vehiclesController.selectedTransmissionType,
               itemList: vehiclesController.transmissionTypes,
@@ -260,9 +259,7 @@ class AddVehicleBottomSheet extends StatelessWidget {
             GestureDetector(
               onTap: vehiclesController.addVehicle,
               child: Obx(() {
-                return GreenButton(
-                    isLoading: vehiclesController.isLoading.value,
-                    text: "Register");
+                return GreenButton(isLoading: vehiclesController.isLoading.value, text: "Register");
               }),
             ),
           ],

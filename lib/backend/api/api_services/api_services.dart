@@ -36,19 +36,14 @@ import '../../model/scheduled_rides/scheduled_ride_model.dart';
 class ApiServices extends GetxService {
   final String appBaseUrl;
   ApiServices({required this.appBaseUrl});
-  static String getToken() {
-    return "Bearer ${box.read(BoxKeys.token)}";
-    // return "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzE5NTc0NjA4LCJpYXQiOjE3MTY5ODI2MDgsImp0aSI6IjY3NWU4OTMyNGNiZTQ5YWE4YWViMThkYTY2YzRlMzBlIiwidXNlcl9pZCI6IjYyZDFmMDcxLTVjMzItNGQ2ZS1iZDZhLTlkYWUyZWVmZDY0ZCJ9.1Krkj-CASlNaIQ2af7yKFFL8FGPRQggp7ALEHrNxELI";
-  }
 
-  static String regToken() {
-    return "Bearer ${BoxKeys.registerToken}";
-    // return "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzE5NTc0NjA4LCJpYXQiOjE3MTY5ODI2MDgsImp0aSI6IjY3NWU4OTMyNGNiZTQ5YWE4YWViMThkYTY2YzRlMzBlIiwidXNlcl9pZCI6IjYyZDFmMDcxLTVjMzItNGQ2ZS1iZDZhLTlkYWUyZWVmZDY0ZCJ9.1Krkj-CASlNaIQ2af7yKFFL8FGPRQggp7ALEHrNxELI";
-  }
+  static String getToken() => "Bearer ${box.read(BoxKeys.token)}";
+
+  static String regToken() => "Bearer ${BoxKeys.registerToken}";
 
   static Future<GetPredictionsResponseModel> getSuggestion(
       {required Map<String, dynamic> queryParameters}) async {
-    var response = await Interceptor()
+    http.Response response = await Interceptor()
         .get(Uri.https(AppUrls.mapGoogleapisBase, AppUrls.googleMapAutocomplete, queryParameters));
 
     if (response.statusCode == 200) {
@@ -119,13 +114,13 @@ class ApiServices extends GetxService {
   }
 
   static Future<GoogleLocationResponse> getCurrentLocation(double latitude, double longitude) async {
-    // http.Response response = await http.get(
-    //   Uri.parse("${AppUrls.googleLocationUrl}$latitude,$longitude${AppUrls.googleApiKeyUrl}"),
-    // );
-    http.Response response = await Interceptor().get(
+    http.Response response = await http.get(
       Uri.parse("${AppUrls.googleLocationUrl}$latitude,$longitude${AppUrls.googleApiKeyUrl}"),
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
     );
+    // http.Response response = await Interceptor().get(
+    //   Uri.parse("${AppUrls.googleLocationUrl}$latitude,$longitude${AppUrls.googleApiKeyUrl}"),
+    //   headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+    // );
     if (response.statusCode == 200) {
       return googleLocationResponseFromJson(response.body);
     } else {

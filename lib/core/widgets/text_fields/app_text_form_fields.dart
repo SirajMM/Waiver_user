@@ -16,6 +16,7 @@ class AppTextFormField extends StatelessWidget {
   final String? placeHolder;
   final Widget? suffixIcon;
   final Widget? prefixIcon;
+  final TextCapitalization textCapitalization;
   final InputBorder? border;
   final FocusNode? focusNode;
   final void Function()? onTap;
@@ -43,6 +44,7 @@ class AppTextFormField extends StatelessWidget {
       this.onChange,
       this.placeHolder,
       this.border,
+      this.textCapitalization = TextCapitalization.none,
       required this.header,
       this.textInputType,
       this.focusNode,
@@ -71,6 +73,7 @@ class AppTextFormField extends StatelessWidget {
           focusNode: focusNode,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           controller: controller,
+          textCapitalization: this.textCapitalization,
           autocorrect: false,
           enableSuggestions: false,
           style: TextStyle(fontSize: 16.sp, color: textColor),

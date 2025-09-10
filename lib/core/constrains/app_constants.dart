@@ -61,15 +61,15 @@ class AppConstants {
       try {
         final error = jsonDecode(e.message);
         if (error['code'] == "authentication_failed") {
+          Get.deleteAll(force: true);
           Get.offAllNamed(AppRoutes.getLoginRoute());
           box.erase();
-
           return AppConstants.showToast(
               message: 'You\'r session has expired. Please Re-login', duration: 8);
         } else if (error['code'] == "user_not_found") {
+          Get.deleteAll(force: true);
           Get.offAllNamed(AppRoutes.getLoginRoute());
           box.erase();
-
           return AppConstants.showToast(
               message: 'User not found. Please Re-login with valid phone number', duration: 8);
         }

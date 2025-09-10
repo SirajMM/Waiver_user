@@ -42,6 +42,7 @@ class LeftMenuController extends GetxController implements GetxService {
 
       if (response.status == 200) {
         await box.erase();
+        Get.deleteAll(force: true);
         Get.offAllNamed(AppRoutes.getLoginRoute());
       } else {
         AppConstants.showToast(message: response.message ?? "Try Again");

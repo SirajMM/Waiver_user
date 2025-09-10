@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:developer';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -20,7 +19,6 @@ import 'package:waiver_user/view/ride_options/ride_options_view.dart';
 import '../../backend/model/booking/booking_model.dart';
 import '../../backend/model/home/home_model.dart';
 import '../../core/widgets/sheduled_dialog.dart';
-import '../../view/home/home_view.dart';
 import '../../view/home/widgets/order_confirm_popup.dart';
 import '../../view/home/widgets/trip_type_bottom_sheet.dart';
 
@@ -131,6 +129,8 @@ class RideOptionsController extends GetxController implements GetxService {
           vehicles.add(newVehicle);
           Get.back();
         }
+      } catch (e, s) {
+        AppConstants.handleError(e, s: s);
       } finally {
         isAddVehicleLoading.value = false;
       }

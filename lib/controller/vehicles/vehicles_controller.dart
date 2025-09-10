@@ -65,8 +65,7 @@ class VehiclesController extends GetxController {
     try {
       isLoading.value = true;
       if (vehicleData.any((e) =>
-          e.registrationNumber!.toLowerCase() ==
-          controllerRegistrationNumber.text.toLowerCase())) {
+          e.registrationNumber!.toLowerCase() == controllerRegistrationNumber.text.toLowerCase())) {
         AppConstants.showToast(message: 'Vehicle already added');
         return;
       }
@@ -85,11 +84,10 @@ class VehiclesController extends GetxController {
         controllerVehicleBrand.clear();
         getVehicles();
         Get.back();
-        AppConstants.showToast(
-            message: 'Vehicle added successfully', isSuccess: true);
+        AppConstants.showToast(message: 'Vehicle added successfully', isSuccess: true);
       }
-    } catch (e) {
-      AppConstants.showToast(message: 'OOPs Something went wrong');
+    } catch (e, s) {
+      AppConstants.handleError(e, s: s);
     } finally {
       isLoading.value = false;
     }
@@ -98,8 +96,7 @@ class VehiclesController extends GetxController {
   Future<void> removeVehicle(VehicleData item) async {
     try {
       item.isDeleteButtonLoading.value = true;
-      final resp =
-          await ApiServices.removeVehicle(body: {"vehicle_id": item.id ?? ''});
+      final resp = await ApiServices.removeVehicle(body: {"vehicle_id": item.id ?? ''});
       if (resp.status == 200) {
         vehicleData.remove(item);
         AppConstants.showToast(message: '${item.name} deleted');
@@ -110,8 +107,7 @@ class VehiclesController extends GetxController {
   }
 
   Future<void> getTransmissionTypes() async {
-    GetTransmissionTypeResponseModel response =
-        await ApiServices.getTransmissionTypes();
+    GetTransmissionTypeResponseModel response = await ApiServices.getTransmissionTypes();
     transmissionTypes = response.data ?? [];
   }
 }

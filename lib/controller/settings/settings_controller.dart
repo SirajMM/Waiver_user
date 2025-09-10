@@ -30,24 +30,6 @@ class SettingController extends GetxController {
   SettingItemModel deleteAccountItem =
       SettingItemModel(header: "Delete Account", text: "Delete all your data", icon: AppIcons.delete);
 
-  void logoutUser() {
-    Get.showOverlay(loadingWidget: LoadingBarsAnimation(), asyncFunction: () async => logout());
-  }
-
-  Future<void> logout() async {
-    try {
-      var response = await ApiServices.logout(body: {});
-      if (response.status == 200) {
-        await box.erase();
-        Get.offAllNamed(AppRoutes.login);
-      } else {
-        AppConstants.showToast(message: response.message ?? "");
-      }
-    } catch (error) {
-      AppConstants.showToast(message: "OOPS Something went wrong");
-    }
-  }
-
   Future<void> deleteAccount() async {
     try {
       var response = await ApiServices.deleteAccount(body: {});

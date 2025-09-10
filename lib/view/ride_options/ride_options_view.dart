@@ -17,6 +17,7 @@ import 'package:waiver_user/helper/validators.dart';
 
 import '../../backend/model/profile/profile_model.dart';
 import '../../controller/home/home_controller.dart';
+import '../../helper/upper_cas_alpha_numeric_formatter.dart';
 
 class RideOptionsScreen extends StatelessWidget {
   const RideOptionsScreen({Key? key}) : super(key: key);
@@ -617,14 +618,11 @@ class AddVehicleBottomSheet extends StatelessWidget {
             ),
             AppTextFormField(
               controller: rideOptionsController.controllerRegistrationNumber,
+              textCapitalization: TextCapitalization.characters,
               header: "",
-              inputFormatters: [
-                MaskedTextInputFormatter(
-                  mask: "XX-XX-XXXXXX",
-                  separator: "",
-                ),
-              ],
+              inputFormatters: [UpperCaseAlphaNumericFormatter()],
               validator: (value) => Validators.isEmpty(value: value),
+              maxLength: 10,
               placeHolder: "Vehicle Registration Number",
             ),
             SizedBox(

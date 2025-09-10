@@ -16,7 +16,6 @@ class ProfileController extends GetxController implements GetxService {
 
     try {
       isLoading.value = true;
-
       await getProfile();
 
       isError.value = false;

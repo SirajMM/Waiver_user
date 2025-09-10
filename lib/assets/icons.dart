@@ -44,6 +44,7 @@ class AppIcons {
   static String startAndStop = "assets/icons/start_and_stop.png";
 
   static String mapMarker = "assets/icons/map_icon_driver.svg";
+  static String driverMarker = "assets/icons/car.svg";
 
   static String destinationMapMarker = "assets/icons/destination.svg";
   static String mapLocationPicker = "assets/icons/location_picker.svg";

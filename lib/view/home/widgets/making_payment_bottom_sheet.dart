@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
-import 'package:waiver_user/view/home/home_view.dart';
 import 'package:waiver_user/view/home/widgets/payment_method_bottom_sheet.dart';
 
 import '../../../assets/icons.dart';
