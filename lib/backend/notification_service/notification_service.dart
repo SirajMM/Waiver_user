@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/model/home/home_model.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
+import 'package:waiver_user/controller/ride_option/ride_options_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
@@ -75,6 +76,7 @@ class NotificationService {
     final String rideStatus = data.rideStatus ?? "";
     switch (rideStatus) {
       case "ACD":
+        Get.find<RideOptionsController>().clearSelectedFields();
         Get.until((route) => route.settings.name == AppRoutes.home);
         homeController.passengerState.value = PassengerState.loading;
         await homeController.getRideDetails(rideId: rideId);

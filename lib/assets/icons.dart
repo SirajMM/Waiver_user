@@ -18,14 +18,12 @@ class AppIcons {
   static String passwordHidden = "assets/icons/icon_password_hidden.png";
   static String customerSupport = "assets/icons/customer_support.png";
   static String preferences = "assets/icons/preferences.png";
-  static String darkMode = "assets/icons/dark_mode.png";
   static String delete = "assets/icons/delete.png";
   static String user = "assets/icons/user.png";
   static String offers = "assets/icons/offers.png";
   static String calender = "assets/icons/calender.png";
   static String wallet = "assets/icons/wallet.png";
   static String favouritesIcon = "assets/icons/favouritesIcon.png";
-  static String subscriptionIcon = "assets/icons/subscriptionIcon.png";
   static String clockIcon = "assets/icons/clockIcon.png";
   static String emailIcon = "assets/icons/email.png";
   static String phoneIcon = "assets/icons/phone.png";
@@ -44,7 +42,7 @@ class AppIcons {
   static String startAndStop = "assets/icons/start_and_stop.png";
 
   static String mapMarker = "assets/icons/map_icon_driver.svg";
-  static String driverMarker = "assets/icons/car.svg";
+  static String driverMarker = "assets/icons/taxi.svg";
 
   static String destinationMapMarker = "assets/icons/destination.svg";
   static String mapLocationPicker = "assets/icons/location_picker.svg";

@@ -21,8 +21,7 @@ class LeftMenuController extends GetxController implements GetxService {
 
   LeftMenuItemModel myProfile = LeftMenuItemModel(icon: AppIcons.user, text: 'My Profile');
   LeftMenuItemModel favourites = LeftMenuItemModel(icon: AppIcons.favouritesIcon, text: 'Favourites');
-  LeftMenuItemModel subscription =
-      LeftMenuItemModel(icon: AppIcons.subscriptionIcon, text: 'Subscription');
+
   LeftMenuItemModel myRides = LeftMenuItemModel(icon: AppIcons.clockIcon, text: 'My Rides');
   LeftMenuItemModel referAndEarn =
       LeftMenuItemModel(icon: AppIcons.referAndEarn, text: 'Refer And Earn');

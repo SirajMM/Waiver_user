@@ -148,9 +148,9 @@ class RideOptionsController extends GetxController implements GetxService {
   RxBool isContinueButtonLoading = false.obs;
 
   Future<void> bookRide() async {
-    try {
-      final HomeController homeController = Get.find<HomeController>();
+    final HomeController homeController = Get.find<HomeController>();
 
+    try {
       final selectedRideOption = homeController.selectedRideOption.value;
       final selectedTripType = homeController.selectedTripTypes.value;
       final pickUp = homeController.pickUpLocation;
@@ -174,7 +174,7 @@ class RideOptionsController extends GetxController implements GetxService {
         "booking_time": (isSchedule
             ? bookingTime?.changeDateFormat(format: "yyyy-MM-dd HH:mm:ss")
             : DateTime.now().toIso8601String()),
-        "driver_type": isFromFav ? homeController.driverType.value : selectedTripType?.typeCode,
+        "driver_type": isFromFav ? homeController.driverType.value : tripType.value,
         "ride_option_id": selectedRideOption?.id ?? '',
         "schedule": isSchedule,
         "vehicle_id": selectedVehicle.value?.id,
@@ -217,7 +217,7 @@ class RideOptionsController extends GetxController implements GetxService {
           AppConstants.showToast(message: "Trip has been scheduled");
         }
 
-        clearSelectedFields();
+        // clearSelectedFields();
       } else {
         AppConstants.showToast(message: "Failed to book ride");
       }
@@ -227,6 +227,7 @@ class RideOptionsController extends GetxController implements GetxService {
       // AppConstants.showToast(message: "Oops, something went wrong");
       AppConstants.handleError(error, s: stackTrace);
     } finally {
+      homeController.showRetryButton.value = false;
       await Future.delayed(Duration(milliseconds: 200));
       isContinueButtonLoading.value = false;
     }
@@ -246,7 +247,6 @@ class RideOptionsController extends GetxController implements GetxService {
           "end_loc_lat": homeController.destinationLocation?.latitude.value.toStringAsFixed(6),
           "ride_type": selectedTripMode.value?.code,
           "driver_type": tripType.value,
-          // "driver_type": homeController.selectedTripTypes.value?.typeCode,
         });
         if (response.data != null && (response.data?.isNotEmpty ?? false)) {
           homeController.rideOptions.assignAll(response.data!.toList());
@@ -288,7 +288,7 @@ class RideOptionsController extends GetxController implements GetxService {
   }
 
   void clearSelectedFields() {
-    final HomeController homeController = Get.find();
+    final HomeController homeController = Get.find<HomeController>();
 
     homeController.selectedTripTypes.value = null;
     homeController.selectedRideOption.value = null;

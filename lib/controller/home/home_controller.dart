@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,6 +44,7 @@ class HomeController extends GetxController implements GetxService {
   RxBool choosingLcFromMap = false.obs;
   RxBool isPickupLoc = false.obs;
   RxBool locDetailsLoading = false.obs;
+  RxBool showRetryButton = false.obs;
   late TextEditingController reviewController;
   Rx<TripsLocations?> pickUpLocation = Rx<TripsLocations?>(null);
   DropLocations? destinationLocation;
@@ -641,15 +643,17 @@ class HomeController extends GetxController implements GetxService {
 
     final ui.Picture picture = recorder.endRecording();
     final ui.Image image = await picture.toImage(scaledSize, scaledSize);
+    // final ui.Image image = await pictureInfo.picture.toImage(size, size);
 
     final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     if (byteData == null) throw Exception("Failed to convert SVG to ByteData");
 
     final Uint8List imageBytes = byteData.buffer.asUint8List();
 
+    pictureInfo.picture.dispose();
     image.dispose();
 
-    return BitmapDescriptor.bytes(imageBytes);
+    return BitmapDescriptor.bytes(imageBytes, height: 40.0, width: 40.0);
   }
 
   void recenter() {
@@ -718,8 +722,8 @@ class HomeController extends GetxController implements GetxService {
       if (passengerState.value == PassengerState.goingToDestination) {
         saveLocationData(newLoc);
         currentLocation = newLoc;
-        // pickUpLocation?.longitude.value = currentLocation!.longitude;
-        // pickUpLocation?.latitude.value = currentLocation!.latitude;
+        pickUpLocation.value?.longitude.value = newLoc.longitude ?? 0.0;
+        pickUpLocation.value?.latitude.value = newLoc.latitude ?? 0.0;
         if (googleMapController != null) {
           googleMapController!.animateCamera(
             CameraUpdate.newCameraPosition(
@@ -782,8 +786,10 @@ class HomeController extends GetxController implements GetxService {
     timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (remainingTime.value == 0) {
         cancelTimer();
-        Get.back();
+        showRetryButton.value = true;
+        // Get.back();
       } else {
+        if (showRetryButton.value) showRetryButton.value = false;
         remainingTime.value--;
       }
     });

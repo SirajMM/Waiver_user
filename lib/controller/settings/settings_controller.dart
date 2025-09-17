@@ -23,8 +23,7 @@ class SettingController extends GetxController {
 
   SettingItemModel preferencesItem =
       SettingItemModel(header: "Preferences", text: "Manage preferences", icon: AppIcons.preferences);
-  SettingItemModel darkModeItem =
-      SettingItemModel(header: "Dark Mode", text: "Switch dark mode", icon: AppIcons.darkMode);
+
   SettingItemModel logoutItem =
       SettingItemModel(header: "Logout", text: "Logout your account", icon: AppIcons.logout);
   SettingItemModel deleteAccountItem =

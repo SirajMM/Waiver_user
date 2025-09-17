@@ -57,7 +57,7 @@ class NetworkController extends GetxService {
     bool isPoorConnection = await _isPoorConnection();
     if (isPoorConnection) {
       _showSnackbar(
-        message: 'POOR CONNECTION',
+        message: 'LOW NETWORK SPEED',
         backgroundColor: Colors.orange[400]!,
         icon: Icons.signal_cellular_connected_no_internet_4_bar,
       );
