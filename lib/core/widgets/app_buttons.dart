@@ -376,7 +376,7 @@ class YellowButton extends StatelessWidget {
 class SolidButton extends StatelessWidget {
   final String text;
   final double? height, width, fontSize, radius;
-  final Color? buttonColor, borderColor;
+  final Color? buttonColor, borderColor, foregroundColor;
   final TextStyle? style;
   final VoidCallback? onTap;
   final bool isLoading;
@@ -390,6 +390,7 @@ class SolidButton extends StatelessWidget {
     this.fontSize,
     this.radius,
     this.buttonColor,
+    this.foregroundColor,
     this.borderColor,
     this.style,
     this.onTap,
@@ -433,7 +434,9 @@ class SolidButton extends StatelessWidget {
                             child: Text(
                               text,
                               style: style ??
-                                  TextStyle(fontSize: fontSize ?? 16.sp, color: AppColors.black),
+                                  TextStyle(
+                                      fontSize: fontSize ?? 16.sp,
+                                      color: foregroundColor ?? AppColors.black),
                             ),
                           ),
                           if (suffixIcon != null) suffixIcon!,

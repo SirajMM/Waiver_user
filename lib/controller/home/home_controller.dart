@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:developer';
-import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:in_app_update/in_app_update.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:smart_app_update_flutter/smart_app_update_flutter.dart' as sm;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
@@ -39,8 +39,10 @@ class HomeController extends GetxController implements GetxService {
   loc.LocationData? currentLocation;
   late Razorpay razorpay;
   RxInt remainingTime = 60.obs;
+  late DateTime endTime;
   Timer? timer;
   RxDouble postRating = 0.0.obs;
+  RxDouble mapBottomPadding = 0.0.obs;
   RxBool choosingLcFromMap = false.obs;
   RxBool isPickupLoc = false.obs;
   RxBool locDetailsLoading = false.obs;
@@ -52,20 +54,17 @@ class HomeController extends GetxController implements GetxService {
   void onInit() async {
     super.onInit();
     try {
-      // isLoading.value = true;
       currentLocation = AppConstants.locationData;
       pickUpLocation.value = TripsLocations(
           latitude: currentLocation?.latitude ?? 9.9816,
           longitude: currentLocation?.longitude ?? 76.2999,
           name: '');
       List<Future> apis = [
-        // latestActiveRide(),
         svgToBitmapDescriptor(AppIcons.mapMarker),
         svgToBitmapDescriptor(AppIcons.destinationMapMarker),
         svgToBitmapDescriptor(AppIcons.mapLocationPicker),
         svgToBitmapDescriptor(AppIcons.driverMarker),
       ];
-      // if (currentLocation == null) apis.add(loc.Location().getLocation());
 
       final results = await Future.wait(apis);
 
@@ -74,14 +73,10 @@ class HomeController extends GetxController implements GetxService {
       chooseLocIcon = results[2] as BitmapDescriptor;
       vehicleIcon = results[3] as BitmapDescriptor;
 
-      // isLoading.value = false;
       recenter();
     } catch (error, s) {
       isError.value = false;
-      log(error.toString(), error: error, stackTrace: s);
-      AppConstants.showToast(message: 'Failed to get current location');
-    } finally {
-      isLoading.value = false;
+      AppConstants.handleError(error, s: s);
     }
   }
 
@@ -296,20 +291,20 @@ class HomeController extends GetxController implements GetxService {
   RxBool isLoading = false.obs;
   RxBool isError = false.obs;
 
-  GoogleMapController? googleMapController;
-
-  Future<void> onMapCreate() async {
+  final Completer<GoogleMapController> googleMapController = Completer<GoogleMapController>();
+  Future<void> onMapCreate(GoogleMapController mapController) async {
     try {
-      // isLoading.value = true;
+      if (!googleMapController.isCompleted) googleMapController.complete(mapController);
+
       loadMapStyle();
-      await googleMapController!.animateCamera(
+      final GoogleMapController controller = await googleMapController.future;
+
+      await controller.animateCamera(
         CameraUpdate.newLatLng(LatLng(
             pickUpLocation.value?.latitude.value ?? 0.0, pickUpLocation.value?.longitude.value ?? 0.0)),
       );
     } catch (error) {
       isError.value = false;
-    } finally {
-      isLoading.value = false;
     }
   }
 
@@ -617,13 +612,15 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
-  void loadMapStyle() async {
+  Future<void> loadMapStyle() async {
     final isDarkMode = box.read(BoxKeys.darkMode) == "1";
-    if (isDarkMode) {
-      googleMapController!.setMapStyle(await rootBundle.loadString('assets/map_theme/dark_theme.json'));
-    } else {
-      googleMapController!.setMapStyle(await rootBundle.loadString('assets/map_theme/light_theme.json'));
-    }
+    final controller = await googleMapController.future;
+
+    final stylePath =
+        isDarkMode ? 'assets/map_theme/dark_theme.json' : 'assets/map_theme/light_theme.json';
+
+    final style = await rootBundle.loadString(stylePath);
+    await controller.setMapStyle(style);
   }
 
   Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName, {int size = 40}) async {
@@ -672,7 +669,8 @@ class HomeController extends GetxController implements GetxService {
           );
 
           saveLocationData(newLoc);
-          googleMapController?.animateCamera(CameraUpdate.newCameraPosition(
+          final controller = await googleMapController.future;
+          controller.animateCamera(CameraUpdate.newCameraPosition(
             CameraPosition(
               zoom: cameraZoom.value,
               target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
@@ -718,34 +716,33 @@ class HomeController extends GetxController implements GetxService {
   }
 
   void currentLocationOnChange() {
-    loc.Location().onLocationChanged.listen((newLoc) {
+    loc.Location().onLocationChanged.listen((newLoc) async {
       if (passengerState.value == PassengerState.goingToDestination) {
         saveLocationData(newLoc);
         currentLocation = newLoc;
         pickUpLocation.value?.longitude.value = newLoc.longitude ?? 0.0;
         pickUpLocation.value?.latitude.value = newLoc.latitude ?? 0.0;
-        if (googleMapController != null) {
-          googleMapController!.animateCamera(
-            CameraUpdate.newCameraPosition(
-              CameraPosition(
-                zoom: cameraZoom.value,
-                target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
-              ),
+        final controller = await googleMapController.future;
+        controller.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(
+              zoom: cameraZoom.value,
+              target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
             ),
-          );
+          ),
+        );
 
-          polyline.value = Polyline(
-            polylineId: PolylineId("route"),
-            color: Get.isDarkMode ? Colors.white70 : Colors.black,
-            width: 4,
-            points: [
-              LatLng(pickUpLocation.value?.latitude.value ?? 0.0,
-                  pickUpLocation.value?.longitude.value ?? 0.0),
-              LatLng(destinationLocation?.latitude.value ?? 0.0,
-                  destinationLocation?.longitude.value ?? 0.0)
-            ],
-          );
-        }
+        polyline.value = Polyline(
+          polylineId: PolylineId("route"),
+          color: Get.isDarkMode ? Colors.white70 : Colors.black,
+          width: 4,
+          points: [
+            LatLng(pickUpLocation.value?.latitude.value ?? 0.0,
+                pickUpLocation.value?.longitude.value ?? 0.0),
+            LatLng(
+                destinationLocation?.latitude.value ?? 0.0, destinationLocation?.longitude.value ?? 0.0)
+          ],
+        );
       }
     });
   }
@@ -778,39 +775,75 @@ class HomeController extends GetxController implements GetxService {
       'speed': locationData.speed,
       'speedAccuracy': locationData.speedAccuracy,
       'heading': locationData.heading,
-      'time': locationData.time, // `time` is already an integer (milliseconds)
+      'time': locationData.time,
     });
   }
 
   void startTimer() {
+    remainingTime.value = 60;
+    endTime = DateTime.now().add(Duration(seconds: remainingTime.value));
+    cancelTimer();
+
     timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      final diff = endTime.difference(DateTime.now()).inSeconds;
+      remainingTime.value = diff > 0 ? diff : 0;
+
       if (remainingTime.value == 0) {
         cancelTimer();
         showRetryButton.value = true;
         // Get.back();
       } else {
         if (showRetryButton.value) showRetryButton.value = false;
-        remainingTime.value--;
       }
     });
   }
 
   void cancelTimer() {
     timer?.cancel();
-    remainingTime.value = 60;
   }
 
   Future<void> checkForUpdate() async {
-    if (Platform.isAndroid && kReleaseMode)
-      await InAppUpdate.checkForUpdate().then((info) async {
-        if (info.updateAvailability == UpdateAvailability.updateAvailable) {
-          await InAppUpdate.startFlexibleUpdate();
-          InAppUpdate.completeFlexibleUpdate().then((_) {}).catchError((e, s) {
-            log(e.toString(), error: e, stackTrace: s);
-          });
-        }
-      }).catchError((e, s) {
-        log(e.toString(), error: e, stackTrace: s);
-      });
+    // if (Platform.isAndroid && kReleaseMode)
+    //   await InAppUpdate.checkForUpdate().then((info) async {
+    //     if (info.updateAvailability == UpdateAvailability.updateAvailable) {
+    //       await InAppUpdate.startFlexibleUpdate();
+    //       InAppUpdate.completeFlexibleUpdate().then((_) {}).catchError((e, s) {
+    //         log(e.toString(), error: e, stackTrace: s);
+    //       });
+    //     }
+    //   }).catchError((e, s) {
+    //     log(e.toString(), error: e, stackTrace: s);
+    //   });
+
+    // await AppVersionUpdate.checkForUpdates(
+    //         appleId: 'com.waiver.client', playStoreId: 'com.waiver.client')
+    //     .then((data) async {
+    //   if (data.canUpdate!) {
+    //     //showDialog(... your custom widgets view)
+    //     //or use our widgets
+    //     // AppVersionUpdate.showAlertUpdate
+    //     // AppVersionUpdate.showBottomSheetUpdate
+    //     // AppVersionUpdate.showPageUpdate
+    //
+    //     AppVersionUpdate.showAlertUpdate(
+    //       mandatory: isForceUpdate,
+    //       appVersionResult: data,
+    //       context: Get.context!,
+    //     );
+    //   }
+    // });
+
+    final remoteConfig = FirebaseRemoteConfig.instance;
+    await remoteConfig.setConfigSettings(RemoteConfigSettings(
+      minimumFetchInterval: Duration.zero,
+      fetchTimeout: Duration(seconds: 10),
+    ));
+    await remoteConfig.fetchAndActivate();
+    bool isForceUpdate = false;
+    isForceUpdate = FirebaseRemoteConfig.instance.getBool("force_update");
+    await sm.AppUpdateManager.checkAndPrompt(
+      forceUpdate: isForceUpdate,
+      repeat_totalminutes: isForceUpdate ? 0 : 60,
+    );
   }
 }

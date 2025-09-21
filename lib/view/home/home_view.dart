@@ -26,6 +26,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final GlobalKey<State<StatefulWidget>> _bottomSheetKey = GlobalKey<State<StatefulWidget>>();
+
     return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {
@@ -67,25 +69,45 @@ class HomeScreen extends StatelessWidget {
           extendBody: false,
           appBar: HomePageAppBar(),
           bottomSheet: Obx(() {
-            final HomeController controller = Get.find<HomeController>();
+            HomeController controller = Get.find<HomeController>();
+
+            Widget sheet;
+
             switch (controller.passengerState.value) {
               case PassengerState.idle:
-                return controller.isLoading.value ? LoadingBottomSheet() : SearchDestination();
+                sheet = controller.isLoading.value ? LoadingBottomSheet() : SearchDestination();
+                break;
               case PassengerState.waitingForDriver:
-                return WaitingForDriverBottomSheet();
+                sheet = WaitingForDriverBottomSheet();
+                break;
               case PassengerState.driverArrived:
-                return DriverArrivedBottomSheet();
+                sheet = DriverArrivedBottomSheet();
+                break;
               case PassengerState.goingToDestination:
-                return GoingToDestinationBottomSheet();
+                sheet = GoingToDestinationBottomSheet();
+                break;
               case PassengerState.reachedDestination:
-                return ReachedDestinationBottomSheet();
+                sheet = ReachedDestinationBottomSheet();
+                break;
               case PassengerState.makingPayment:
-                return MakingPaymentBottomSheet();
+                sheet = MakingPaymentBottomSheet();
+                break;
               case PassengerState.review:
-                return ReviewBottomSheet();
+                sheet = ReviewBottomSheet();
+                break;
               case PassengerState.loading:
-                return LoadingBottomSheet();
+                sheet = LoadingBottomSheet();
+                break;
             }
+            return MeasureSize(
+              key: _bottomSheetKey,
+              onChange: (size) {
+                if (size != null && controller.mapBottomPadding.value != size.height) {
+                  controller.mapBottomPadding.value = size.height;
+                }
+              },
+              child: sheet,
+            );
           }),
           drawer: const LeftMenu(),
           body: GetX<HomeController>(builder: (controller) {
@@ -174,6 +196,14 @@ class HomeScreen extends StatelessWidget {
             }
 
             return GoogleMap(
+              padding: EdgeInsets.only(
+                bottom: controller.mapBottomPadding.value,
+                top: kToolbarHeight + MediaQuery.paddingOf(context).top,
+              ),
+              buildingsEnabled: true,
+              compassEnabled: false,
+              zoomControlsEnabled: false,
+              myLocationButtonEnabled: false,
               onCameraMove: controller.onCameraMove,
               onCameraIdle: controller.onCameraIdle,
               style: Get.isDarkMode ? AppConstants.darkMapStyle : AppConstants.lightMapStyle,
@@ -182,13 +212,36 @@ class HomeScreen extends StatelessWidget {
                 target: LatLng(9.9816, 76.2999),
                 zoom: 15,
               ),
-              onMapCreated: (GoogleMapController mapController) async {
-                controller.googleMapController = mapController;
-                await controller.onMapCreate();
-              },
+              onMapCreated: controller.onMapCreate,
               polylines: controller.polyline.value != null ? {controller.polyline.value!} : {},
             );
           }),
         ));
+  }
+}
+
+class MeasureSize extends StatefulWidget {
+  final Widget child;
+  final ValueChanged<Size?> onChange;
+
+  const MeasureSize({super.key, required this.onChange, required this.child});
+
+  @override
+  State<MeasureSize> createState() => _MeasureSizeState();
+}
+
+class _MeasureSizeState extends State<MeasureSize> {
+  Size? oldSize;
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final size = context.size;
+      if (size != oldSize) {
+        oldSize = size;
+        widget.onChange(size);
+      }
+    });
+    return widget.child;
   }
 }

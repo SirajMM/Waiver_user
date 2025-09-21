@@ -154,7 +154,7 @@ class PlanRideController extends GetxController {
     }
   }
 
-  void selectLocationFromMap() {
+  Future<void> selectLocationFromMap() async {
     Get.back();
     final controller = homeController;
     controller.choosingLcFromMap.value = true;
@@ -164,7 +164,7 @@ class PlanRideController extends GetxController {
 
     final currentLat = controller.currentLocation?.latitude ?? 0.0;
     final currentLng = controller.currentLocation?.longitude ?? 0.0;
-
+    final GoogleMapController mapController = await controller.googleMapController.future;
     if (isPickupFocused) {
       controller.pickUpLocation.value ??= TripsLocations(
         name: '',
@@ -175,9 +175,7 @@ class PlanRideController extends GetxController {
       final lat = controller.pickUpLocation.value!.latitude.value;
       final lng = controller.pickUpLocation.value!.longitude.value;
 
-      controller.googleMapController?.animateCamera(
-        CameraUpdate.newLatLng(LatLng(lat, lng)),
-      );
+      mapController.animateCamera(CameraUpdate.newLatLng(LatLng(lat, lng)));
     } else {
       controller.destinationLocation = DropLocations(
         name: controller.pickUpLocation.value!.name.value,
@@ -188,7 +186,7 @@ class PlanRideController extends GetxController {
       final lat = controller.destinationLocation!.latitude.value;
       final lng = controller.destinationLocation!.longitude.value;
 
-      controller.googleMapController?.animateCamera(
+      mapController.animateCamera(
         CameraUpdate.newLatLng(LatLng(lat, lng)),
       );
     }

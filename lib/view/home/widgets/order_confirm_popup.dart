@@ -60,7 +60,9 @@ class _OrderConfirmBodyState extends State<OrderConfirmBody> {
 
   @override
   Widget build(BuildContext context) {
-    final HomeController controller = Get.find<HomeController>();
+    HomeController controller = Get.find<HomeController>();
+    RideOptionsController rideOptionsController = Get.find<RideOptionsController>();
+
     return Obx(() {
       return ListView(
         padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 15.sp),
@@ -69,60 +71,112 @@ class _OrderConfirmBodyState extends State<OrderConfirmBody> {
         children: [
           Image.asset(AppImages.searchDriverBg),
           SizedBox(height: 16.sp),
-          if (!controller.showRetryButton.value)
-            LinearProgressIndicator(
-              borderRadius: BorderRadius.circular(5.sp),
-              minHeight: 10.sp,
-              color: AppColors.yellow230,
-              backgroundColor: AppColors.black,
-            ),
-          SizedBox(height: 20.sp),
-          Text(
-            controller.showRetryButton.value
-                ? "Try again ! No ${widget.isChauffeur ? 'Chauffeur' : 'Driver'} found nearby."
-                : "Please hold! We are searching for a nearby ${widget.isChauffeur ? 'Chauffeur' : 'Driver'} for you.",
-            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
-            textAlign: TextAlign.center,
+
+          /// Animate progress bar / empty state
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 400),
+            transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+            child: controller.showRetryButton.value
+                ? const SizedBox.shrink(key: ValueKey("empty"))
+                : LinearProgressIndicator(
+                    key: const ValueKey("progress"),
+                    borderRadius: BorderRadius.circular(5.sp),
+                    minHeight: 10.sp,
+                    color: AppColors.yellow230,
+                    backgroundColor: AppColors.black,
+                  ),
           ),
-          SizedBox(height: 16.sp),
-          if (!controller.showRetryButton.value)
-            GetX<HomeController>(
-              builder: (controller) {
-                int seconds = controller.remainingTime.value;
-                String minutes = (seconds ~/ 60).toString().padLeft(2, '0');
-                String sec = (seconds % 60).toString().padLeft(2, '0');
-                return Text(
-                  "This request will expire in : $minutes:$sec",
-                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500, color: AppColors.red),
-                  textAlign: TextAlign.center,
-                );
-              },
+
+          SizedBox(height: 20.sp),
+
+          /// Animate text messages
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 400),
+            transitionBuilder: (child, animation) => SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.0, 0.5),
+                end: Offset.zero,
+              ).animate(animation),
+              child: FadeTransition(opacity: animation, child: child),
             ),
+            child: Text(
+              controller.showRetryButton.value
+                  ? "Try again ! No ${widget.isChauffeur ? 'Chauffeur' : 'Driver'} found nearby."
+                  : "Please hold! We are searching for a nearby ${widget.isChauffeur ? 'Chauffeur' : 'Driver'} for you.",
+              key: ValueKey(controller.showRetryButton.value),
+              style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+              textAlign: TextAlign.center,
+            ),
+          ),
+
           SizedBox(height: 16.sp),
-          Row(
-            children: [
-              Expanded(
-                child: SolidButton(
-                  buttonColor: controller.showRetryButton.value ? AppColors.red : null,
-                  text: controller.showRetryButton.value ? "Cancel" : "Cancel Ride",
-                  onTap: () {
-                    controller.showRetryButton.value ? Get.back() : Get.toNamed(AppRoutes.getTripHelp());
-                  },
-                ),
-              ),
-              if (controller.showRetryButton.value) ...[
-                SizedBox(width: 15.w),
-                Expanded(
-                  child: SolidButton(
-                    text: "Retry",
-                    onTap: () {
-                      Get.back();
-                      Get.find<RideOptionsController>().bookRide();
+
+          /// Animate countdown visibility
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 400),
+            child: controller.showRetryButton.value
+                ? const SizedBox.shrink(key: ValueKey("noTimer"))
+                : GetX<HomeController>(
+                    key: const ValueKey("timer"),
+                    builder: (controller) {
+                      int seconds = controller.remainingTime.value;
+                      String minutes = (seconds ~/ 60).toString().padLeft(2, '0');
+                      String sec = (seconds % 60).toString().padLeft(2, '0');
+                      return Text(
+                        "This request will expire in : $minutes:$sec",
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.red,
+                        ),
+                        textAlign: TextAlign.center,
+                      );
                     },
                   ),
-                ),
-              ]
-            ],
+          ),
+
+          SizedBox(height: 16.sp),
+
+          GetX<HomeController>(
+            key: ValueKey(controller.showRetryButton.value),
+            builder: (ctx) {
+              return Row(
+                key: ValueKey("btn-${ctx.showRetryButton.value}"),
+                children: [
+                  Expanded(
+                    child: SolidButton(
+                      buttonColor:
+                          ctx.showRetryButton.value ? context.theme.textTheme.bodyLarge?.color : null,
+                      text: ctx.showRetryButton.value ? "Cancel" : "Cancel Ride",
+                      foregroundColor: ctx.showRetryButton.value
+                          ? context.theme.scaffoldBackgroundColor
+                          : Colors.black,
+                      onTap: rideOptionsController.retryLoading.value
+                          ? null
+                          : () {
+                              ctx.showRetryButton.value
+                                  ? Get.back()
+                                  : Get.toNamed(AppRoutes.getTripHelp());
+                            },
+                    ),
+                  ),
+                  if (ctx.showRetryButton.value) ...[
+                    SizedBox(width: 15.w),
+                    Expanded(
+                      child: SolidButton(
+                        isLoading: rideOptionsController.retryLoading.value,
+                        text: "Retry",
+                        buttonColor: AppColors.green19,
+                        foregroundColor: Colors.white,
+                        onTap: () {
+                          rideOptionsController.bookRide(isRetry: true);
+                        },
+                      ),
+                    ),
+                  ]
+                ],
+              );
+            },
           ),
         ],
       );

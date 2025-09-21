@@ -46,6 +46,7 @@ class RideOptionsController extends GetxController implements GetxService {
   RxList<RideOptionsData>? rideOptionData = <RideOptionsData>[].obs;
   String? paymentType;
   RxString tripType = ''.obs;
+  RxBool retryLoading = false.obs;
   Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
   List<PaymentMethodData> paymentOption = [
     PaymentMethodData(
@@ -147,7 +148,7 @@ class RideOptionsController extends GetxController implements GetxService {
 
   RxBool isContinueButtonLoading = false.obs;
 
-  Future<void> bookRide() async {
+  Future<void> bookRide({bool isRetry = false}) async {
     final HomeController homeController = Get.find<HomeController>();
 
     try {
@@ -161,7 +162,7 @@ class RideOptionsController extends GetxController implements GetxService {
         return;
       }
 
-      isContinueButtonLoading.value = true;
+      isRetry ? retryLoading.value = true : isContinueButtonLoading.value = true;
 
       final Map<String, dynamic> body = {
         "ride_type": selectedTripMode.value?.code,
@@ -194,9 +195,12 @@ class RideOptionsController extends GetxController implements GetxService {
         box.write(BoxKeys.rideId, response.data?.id);
         box.write(BoxKeys.driverId, response.data?.driver);
 
-        Get.until((route) => route.settings.name == AppRoutes.getHome());
-        Get.back();
-        if (selectedTripType?.typeCode == DriverTypes.chauffeur && !isSchedule) {
+        if (!isRetry) {
+          Get.until((route) => route.settings.name == AppRoutes.getHome());
+          Get.back();
+        }
+
+        if (tripType.value == DriverTypes.chauffeur && !isSchedule && !isRetry) {
           Get.bottomSheet(
             OrderConfirmPopUp(tripType: 'CHR'),
             backgroundColor: Colors.transparent,
@@ -204,7 +208,7 @@ class RideOptionsController extends GetxController implements GetxService {
             isDismissible: false,
             enableDrag: false,
           );
-        } else if (!isSchedule) {
+        } else if (!isSchedule && !isRetry) {
           Get.bottomSheet(
             OrderConfirmPopUp(tripType: 'DVR'),
             backgroundColor: Colors.transparent,
@@ -212,24 +216,21 @@ class RideOptionsController extends GetxController implements GetxService {
             isDismissible: false,
             enableDrag: false,
           );
-        } else {
+        } else if (isSchedule && !isRetry) {
           Get.dialog(RideScheduledDialog());
           AppConstants.showToast(message: "Trip has been scheduled");
         }
-
+        if (isRetry) homeController.startTimer();
         // clearSelectedFields();
       } else {
         AppConstants.showToast(message: "Failed to book ride");
       }
     } catch (error, stackTrace) {
-      // log('Error while booking ride: $error',
-      //     error: error, stackTrace: stackTrace);
-      // AppConstants.showToast(message: "Oops, something went wrong");
       AppConstants.handleError(error, s: stackTrace);
     } finally {
       homeController.showRetryButton.value = false;
       await Future.delayed(Duration(milliseconds: 200));
-      isContinueButtonLoading.value = false;
+      isRetry ? retryLoading.value = false : isContinueButtonLoading.value = false;
     }
   }
 

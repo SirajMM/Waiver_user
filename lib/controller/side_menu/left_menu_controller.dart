@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/side_menu/left_menu_model.dart';
@@ -51,26 +52,32 @@ class LeftMenuController extends GetxController implements GetxService {
     }
   }
 
-  void changeDarkMode() async {
+  Future<void> changeDarkMode() async {
     final HomeController homeController = Get.find<HomeController>();
 
     final isDarkMode = box.read(BoxKeys.darkMode) == "1";
     log("is_dark_mode : $isDarkMode");
+
+    final GoogleMapController controller = await homeController.googleMapController.future;
+
     if (isDarkMode) {
-      homeController.googleMapController!
-          .setMapStyle(await rootBundle.loadString(AppConstants.lightMapStyle));
+      final lightStyle = await rootBundle.loadString(AppConstants.lightMapStyle);
+      await controller.setMapStyle(lightStyle);
+
       Get.changeTheme(AppTheme.lightTheme);
       Get.changeThemeMode(ThemeMode.light);
+
+      box.write(BoxKeys.darkMode, "0");
     } else {
-      homeController.googleMapController!
-          .setMapStyle(await rootBundle.loadString(AppConstants.darkMapStyle));
+      final darkStyle = await rootBundle.loadString(AppConstants.darkMapStyle);
+      await controller.setMapStyle(darkStyle);
+
       Get.changeTheme(AppTheme.darkTheme);
       Get.changeThemeMode(ThemeMode.dark);
+
+      box.write(BoxKeys.darkMode, "1");
     }
 
-    box.write(BoxKeys.darkMode, isDarkMode ? "0" : "1");
-    //
     Get.forceAppUpdate();
-    // update();
   }
 }
