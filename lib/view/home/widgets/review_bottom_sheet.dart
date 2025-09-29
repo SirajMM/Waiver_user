@@ -27,109 +27,95 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
     super.dispose();
   }
 
-  // void _submitReview() {
-  //   if (_reviewController.text.isNotEmpty && _rating > 0) {
-  //     print('Review: ${_reviewController.text}, Rating: $_rating');
-  //     Navigator.pop(context); // Close bottom sheet
-  //   }
-  // }
-
   @override
   Widget build(BuildContext context) {
     final HomeController homeController = Get.find<HomeController>();
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Recenter(),
-        Container(
-          padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 20.sp),
-          decoration: BoxDecoration(
-            color: context.theme.primaryColor,
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: .1),
-                offset: Offset(3, 3),
-                blurRadius: 5,
-                spreadRadius: 5,
-              )
-            ],
-            borderRadius: BorderRadius.vertical(top: Radius.circular(10.sp)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Align(
-                  alignment: Alignment.topRight,
-                  child: InkWell(
-                      onTap: () => {
-                            homeController.passengerState.value = PassengerState.idle,
-                            homeController.recenter()
-                          },
-                      child: Icon(Icons.clear))),
-              Text(
-                "Post a Review",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 12),
-
-              RatingBar.builder(
-                initialRating: 0,
-                minRating: 1,
-                direction: Axis.horizontal,
-                allowHalfRating: true,
-                itemCount: 5,
-                itemPadding: EdgeInsets.symmetric(horizontal: 4.0),
-                itemBuilder: (context, _) => Icon(
-                  Icons.star,
-                  color: Colors.amber,
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Recenter(),
+          Container(
+            padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 20.sp),
+            decoration: BoxDecoration(
+              color: context.theme.primaryColor,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.black.withValues(alpha: .1),
+                  offset: Offset(3, 3),
+                  blurRadius: 5,
+                  spreadRadius: 5,
+                )
+              ],
+              borderRadius: BorderRadius.vertical(top: Radius.circular(10.sp)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Align(
+                    alignment: Alignment.topRight,
+                    child: InkWell(
+                        onTap: () {
+                          homeController.passengerState.value = PassengerState.idle;
+                          homeController.recenter();
+                        },
+                        child: Icon(Icons.clear))),
+                Text(
+                  "Post a Review",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-                onRatingUpdate: (rating) {
-                  homeController.postRating.value = rating;
-                },
-              ),
-
-              SizedBox(height: 12),
-
-              // Review TextField
-              TextField(
-                controller: homeController.reviewController,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  hintText: "Write your review...",
-                  border: OutlineInputBorder(),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: context.theme.dividerColor, width: 2), // Focused border color
+                SizedBox(height: 12),
+                RatingBar.builder(
+                  initialRating: 0,
+                  minRating: 1,
+                  direction: Axis.horizontal,
+                  allowHalfRating: true,
+                  itemCount: 5,
+                  itemPadding: EdgeInsets.symmetric(horizontal: 4.0),
+                  itemBuilder: (_, __) => Icon(
+                    Icons.star,
+                    color: Colors.amber,
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey), // Default border color
-                  ),
-                  focusedErrorBorder: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: AppColors.yellow230), // Error border color when focused
+                  onRatingUpdate: (rating) {
+                    homeController.postRating.value = rating;
+                  },
+                ),
+                SizedBox(height: 12),
+                TextField(
+                  controller: homeController.reviewController,
+                  maxLines: 3,
+                  keyboardType: TextInputType.multiline,
+                  decoration: InputDecoration(
+                    hintText: "Write your review...",
+                    border: OutlineInputBorder(),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: context.theme.dividerColor, width: 2),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.grey),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: AppColors.yellow230),
+                    ),
                   ),
                 ),
-              ),
-
-              SizedBox(height: 12),
-
-              // Submit Button
-              GetX<HomeController>(
-                builder: (controller) {
-                  return YellowButton(
-                    text: "Submit Review",
-                    isLoading: controller.reviewBtLoading.value,
-                    onTap: controller.postReview,
-                  );
-                },
-              ),
-
-              SizedBox(height: 12),
-            ],
+                SizedBox(height: 12),
+                GetX<HomeController>(
+                  builder: (controller) {
+                    return YellowButton(
+                      text: "Submit Review",
+                      isLoading: controller.reviewBtLoading.value,
+                      onTap: controller.postReview,
+                    );
+                  },
+                ),
+                SizedBox(height: 12),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

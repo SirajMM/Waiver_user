@@ -1,7 +1,7 @@
 name: waiver_user
 description: "Waiver client project"
 publish_to: 'none'
-version: 6.0.27+44
+version: 6.0.28+45
 
 environment:
   sdk: ^3.6.0
@@ -29,7 +29,7 @@ dependencies:
   web_socket_channel: ^3.0.3
 #  google_sign_in: ^6.2.2
   device_info_plus: ^11.5.0
-  flutter_polyline_points: ^3.0.1
+  flutter_polyline_points: ^3.1.0
   geocoding: ^4.0.0
   bottom_picker: ^4.1.1
   internet_connection_checker: ^3.0.1

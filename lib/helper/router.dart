@@ -12,7 +12,6 @@ import 'package:waiver_user/backend/binding/preference/preference_binding.dart';
 import 'package:waiver_user/backend/binding/profile/profile_binding.dart';
 import 'package:waiver_user/backend/binding/refer/refer_binding.dart';
 import 'package:waiver_user/backend/binding/ride_option/ride_option_binding.dart';
-import 'package:waiver_user/backend/binding/ride_start/ride_start_binding.dart';
 import 'package:waiver_user/backend/binding/settings/settings_binding.dart';
 import 'package:waiver_user/backend/binding/setup_account/setup_account_binding.dart';
 import 'package:waiver_user/backend/binding/sign_in/signin_binding.dart';
@@ -39,7 +38,6 @@ import 'package:waiver_user/view/preferences/preferences_view.dart';
 import 'package:waiver_user/view/profile/profile_view.dart';
 import 'package:waiver_user/view/refer/refer_view.dart';
 import 'package:waiver_user/view/ride_options/ride_options_view.dart';
-import 'package:waiver_user/view/ride_start/ride_start_view.dart';
 import 'package:waiver_user/view/settings/settings_view.dart';
 import 'package:waiver_user/view/setup_account/setup_account_view.dart';
 import 'package:waiver_user/view/sign_in/sign_in_view.dart';
@@ -85,7 +83,7 @@ class AppRoutes {
   static String preferences = "/preferences";
   static String subscription = "/subscription";
   static String coupons = "/coupons";
-  static String rideStart = "/rideStart";
+  // static String rideStart = "/rideStart";
 
   static String getInitialRoute() => splash;
   static String getLoginRoute() => login;
@@ -118,7 +116,7 @@ class AppRoutes {
   static String getPreferences() => preferences;
   static String getSubscription() => subscription;
   static String getCoupons() => coupons;
-  static String getRideStart() => rideStart;
+  // static String getRideStart() => rideStart;
 
   static List<GetPage> appPages = <GetPage>[
     GetPage(
@@ -126,18 +124,9 @@ class AppRoutes {
       page: () => const SplashScreen(),
       binding: SplashBinding(),
     ),
-    GetPage(
-        name: AppRoutes.signIn,
-        page: () => const SignInScreen(),
-        binding: SignInBinding()),
-    GetPage(
-        name: AppRoutes.login,
-        page: () => const LoginScreen(),
-        binding: LoginBinding()),
-    GetPage(
-        name: AppRoutes.otp,
-        page: () => const OtpScreen(),
-        binding: OtpBinding()),
+    GetPage(name: AppRoutes.signIn, page: () => const SignInScreen(), binding: SignInBinding()),
+    GetPage(name: AppRoutes.login, page: () => const LoginScreen(), binding: LoginBinding()),
+    GetPage(name: AppRoutes.otp, page: () => const OtpScreen(), binding: OtpBinding()),
     GetPage(
         name: AppRoutes.setupAccount,
         page: () => const SetupAccountScreen(),
@@ -170,10 +159,7 @@ class AppRoutes {
     //     name: AppRoutes.vehicleDetails,
     //     page: () => const VehicleDetailsScreen(),
     //     binding: VehicleDetailsControllerBinding()),
-    GetPage(
-        name: AppRoutes.tripHelp,
-        page: () => const TripHelpScreen(),
-        binding: TripHelpBinding()),
+    GetPage(name: AppRoutes.tripHelp, page: () => const TripHelpScreen(), binding: TripHelpBinding()),
     GetPage(
         name: AppRoutes.tripStart,
         page: () => const TripStartScreen(),
@@ -186,22 +172,11 @@ class AppRoutes {
     //     name: AppRoutes.sideMenu,
     //     page: () => const SideMenuScreen(),
     //     binding: SideMenuBinding()),
+    GetPage(name: AppRoutes.profile, page: () => const ProfileScreen(), binding: ProfileBinding()),
     GetPage(
-        name: AppRoutes.profile,
-        page: () => const ProfileScreen(),
-        binding: ProfileBinding()),
-    GetPage(
-        name: AppRoutes.favourites,
-        page: () => const FavouritesScreen(),
-        binding: FavouritesBinding()),
-    GetPage(
-        name: AppRoutes.vehicles,
-        page: () => const VehiclesScreen(),
-        binding: VehiclesBinding()),
-    GetPage(
-        name: AppRoutes.myRides,
-        page: () => const MyRidesScreen(),
-        binding: MyRidesBinding()),
+        name: AppRoutes.favourites, page: () => const FavouritesScreen(), binding: FavouritesBinding()),
+    GetPage(name: AppRoutes.vehicles, page: () => const VehiclesScreen(), binding: VehiclesBinding()),
+    GetPage(name: AppRoutes.myRides, page: () => const MyRidesScreen(), binding: MyRidesBinding()),
     GetPage(
         name: AppRoutes.tripDetails,
         page: () => const TripDetailsScreen(),
@@ -215,14 +190,8 @@ class AppRoutes {
         name: AppRoutes.notification,
         page: () => const NotificationScreen(),
         binding: NotificationBinding()),
-    GetPage(
-        name: AppRoutes.userHelp,
-        page: () => const UserHelpScreen(),
-        binding: UserHelBinding()),
-    GetPage(
-        name: AppRoutes.faq,
-        page: () => const FaqScreen(),
-        binding: FaqBinding()),
+    GetPage(name: AppRoutes.userHelp, page: () => const UserHelpScreen(), binding: UserHelBinding()),
+    GetPage(name: AppRoutes.faq, page: () => const FaqScreen(), binding: FaqBinding()),
     GetPage(
         name: AppRoutes.faqDetails,
         page: () => const FaqDetailsScreen(),
@@ -231,10 +200,7 @@ class AppRoutes {
         name: AppRoutes.faqListing,
         page: () => const FaqListingScreen(),
         binding: FaqListingControllerBinding()),
-    GetPage(
-        name: AppRoutes.settings,
-        page: () => const SettingScreen(),
-        binding: SettingBinding()),
+    GetPage(name: AppRoutes.settings, page: () => const SettingScreen(), binding: SettingBinding()),
     GetPage(
         name: AppRoutes.preferences,
         page: () => const PreferencesScreen(),
@@ -243,13 +209,6 @@ class AppRoutes {
         name: AppRoutes.subscription,
         page: () => const SubscriptionScreen(),
         binding: SubscriptionBinding()),
-    GetPage(
-        name: AppRoutes.coupons,
-        page: () => const CouponsScreen(),
-        binding: CouponsBinding()),
-    GetPage(
-        name: AppRoutes.rideStart,
-        page: () => const RideStartScreen(),
-        binding: RideStartBinding()),
+    GetPage(name: AppRoutes.coupons, page: () => const CouponsScreen(), binding: CouponsBinding()),
   ];
 }

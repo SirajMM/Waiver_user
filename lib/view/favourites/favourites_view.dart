@@ -29,20 +29,16 @@ class FavouritesScreen extends StatelessWidget {
             } else if (controller.isError.value) {
               return const ErrorPage();
             } else if (controller.driverData.isEmpty) {
-              return EmptyPage(
-                text: "No Favorite Drivers found for this user",
-              );
+              return EmptyPage(text: "No Favorite Drivers found for this user");
             } else {
               return Column(
                 children: [
                   Expanded(
-                    child: ListView(
+                    child: ListView.builder(
                       shrinkWrap: true,
-                      children: controller.driverData
-                          .map((element) => FavoriteDriverWidget(
-                                item: element,
-                              ))
-                          .toList(),
+                      itemCount: controller.driverData.length,
+                      itemBuilder: (_, index) =>
+                          FavoriteDriverWidget(item: controller.driverData[index]),
                     ),
                   ),
                   SizedBox(height: 8.sp),
@@ -73,8 +69,7 @@ class FavouritesScreen extends StatelessWidget {
                           ),
                           Text(
                             "Add Favourite Drivers",
-                            style: TextStyle(
-                                fontWeight: FontWeight.w500, fontSize: 16.sp),
+                            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
                           )
                         ],
                       ),
@@ -98,48 +93,40 @@ class FavoriteDriverWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final FavouritesController controller = Get.find();
+    final FavouritesController controller = Get.find<FavouritesController>();
 
     return Container(
       padding: EdgeInsets.all(10.sp),
-      margin: EdgeInsets.symmetric(vertical: 12.sp, horizontal: 22.sp),
+      margin: EdgeInsets.symmetric(vertical: 5.h, horizontal: 22.w),
       decoration: BoxDecoration(
         color: context.theme.cardColor,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Driver Image
               AppNetworkImage(
                 imageUrl: item.driverProfileImage ?? "",
                 width: 45.sp,
                 fit: BoxFit.fitWidth,
                 radius: 20,
               ),
-
               SizedBox(width: 12.sp),
-
-              // Driver Name & Status
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       item.driverName ?? "Not Available",
-                      style: TextStyle(
-                          fontSize: 16.sp, fontWeight: FontWeight.w500),
+                      style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
                     ),
                     Text(
-                      item.driverType == DriverTypes.chauffeur
-                          ? 'Chauffeur'
-                          : 'Driver',
+                      item.driverType == DriverTypes.chauffeur ? 'Chauffeur' : 'Driver',
                       style: TextStyle(
-                          fontSize: 12.sp,
-                          color: AppColors.grey122,
-                          fontWeight: FontWeight.w400),
+                          fontSize: 12.sp, color: AppColors.grey122, fontWeight: FontWeight.w400),
                     ),
                     SizedBox(height: 4.sp),
                     Row(
@@ -149,9 +136,7 @@ class FavoriteDriverWidget extends StatelessWidget {
                           width: 8.sp,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: (item.isOnline ?? false)
-                                ? AppColors.green19
-                                : AppColors.red,
+                            color: (item.isOnline ?? false) ? AppColors.green19 : AppColors.red,
                           ),
                         ),
                         SizedBox(width: 4.sp),
@@ -159,9 +144,7 @@ class FavoriteDriverWidget extends StatelessWidget {
                           (item.isOnline ?? false) ? "Online" : "Offline",
                           style: TextStyle(
                             fontSize: 12.sp,
-                            color: (item.isOnline ?? false)
-                                ? AppColors.green19
-                                : AppColors.red,
+                            color: (item.isOnline ?? false) ? AppColors.green19 : AppColors.red,
                           ),
                         ),
                       ],
@@ -169,22 +152,17 @@ class FavoriteDriverWidget extends StatelessWidget {
                   ],
                 ),
               ),
-
-              // Rating
               Row(
                 children: [
-                  Icon(Icons.star_rate_rounded,
-                      size: 20.sp, color: AppColors.yellow),
+                  Icon(Icons.star_rate_rounded, size: 20.sp, color: AppColors.yellow),
                   SizedBox(width: 4.sp),
                   Text(
                     (item.rating ?? 0.0).toString(),
-                    style:
-                        TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
               SizedBox(width: 20.sp),
-
               GestureDetector(
                 onTap: () => controller.removeFavorite(item),
                 child: Container(

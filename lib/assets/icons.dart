@@ -40,11 +40,9 @@ class AppIcons {
   static String pinLocationIcon = "assets/icons/pinLocationIcon.svg";
   static String cashYellowIcon = "assets/icons/cashYellowIcon.png";
   static String startAndStop = "assets/icons/start_and_stop.png";
-
-  static String mapMarker = "assets/icons/map_icon_driver.svg";
-  static String driverMarker = "assets/icons/taxi.svg";
-
-  static String destinationMapMarker = "assets/icons/destination.svg";
-  static String mapLocationPicker = "assets/icons/location_picker.svg";
+  static String mapMarker = "assets/icons/curr_loc_marker.png";
+  static String driverMarker = "assets/icons/driver_loc_marker.png";
+  static String destinationMapMarker = "assets/icons/dest_loc_marker.png";
+  static String mapLocationPicker = "assets/icons/location_picker.png";
   static String android = "assets/icons/android.png";
 }

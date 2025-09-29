@@ -29,11 +29,7 @@ class HistoryView extends StatelessWidget {
         controller: controller.scrollController,
         shrinkWrap: true,
         children: [
-          ...controller.ridesData
-              .map((element) => MyRideWidget(
-                    item: element,
-                  ))
-              .toList(),
+          ...controller.ridesData.map((element) => MyRideWidget(item: element)).toList(),
           AnimatedSwitcher(
             duration: Duration(milliseconds: 300),
             child: controller.total == controller.ridesData.length

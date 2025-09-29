@@ -58,7 +58,7 @@ class MyRideWidget extends StatelessWidget {
                               child: Text(
                                 (item.driver?.isEmpty ?? false)
                                     ? "Driver Name Not Available"
-                                    : "${item.driver} (${item.driverType == DriverTypes.driver ? 'Driver' : 'Chauffeur'})",
+                                    : "${item.driver}",
                                 style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w500),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -98,7 +98,27 @@ class MyRideWidget extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              item.rideType ?? "",
+                              item.driverType == DriverTypes.chauffeur ? 'Chauffeur' : 'Driver',
+                              style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: AppColors.grey122,
+                                  fontWeight: FontWeight.w400),
+                            ),
+                            Spacer(),
+                            Text(
+                              getStatus(item.rideStatus),
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w500,
+                                color: getStatusColor(item.rideStatus),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              item.rideType == "ONE" ? "One way trip" : "Round trip",
                               style: TextStyle(fontSize: 12.sp),
                             ),
                             SizedBox(width: 10.w),
@@ -111,14 +131,6 @@ class MyRideWidget extends StatelessWidget {
                               style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
                             ),
                             Spacer(),
-                            Text(
-                              getStatus(item.rideStatus),
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w500,
-                                color: getStatusColor(item.rideStatus),
-                              ),
-                            ),
                           ],
                         ),
                       ],

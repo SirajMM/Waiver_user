@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:developer';
 import 'dart:ui' as ui;
+import 'dart:math' show cos, sqrt, asin, sin, pi;
 
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
@@ -26,6 +27,7 @@ import '../../backend/model/home/home_model.dart';
 import '../../backend/model/ride_option/ride_options_model.dart';
 import '../../backend/model/ride_start/ride_start_model.dart';
 import '../../backend/model/trip_start/trip_start_model.dart';
+import '../../core/constrains/google_map_api_keys.dart';
 import '../../core/widgets/confirm_payment_with_driver_dialog.dart';
 import '../../core/widgets/payment_method_changed_dialog.dart';
 import '../../core/widgets/ride_cancelled_dialog.dart';
@@ -47,9 +49,12 @@ class HomeController extends GetxController implements GetxService {
   RxBool isPickupLoc = false.obs;
   RxBool locDetailsLoading = false.obs;
   RxBool showRetryButton = false.obs;
+  RxList<LatLng> polyLines = <LatLng>[].obs;
   late TextEditingController reviewController;
   Rx<TripsLocations?> pickUpLocation = Rx<TripsLocations?>(null);
   DropLocations? destinationLocation;
+  DateTime _lastUpdate = DateTime.now();
+
   @override
   void onInit() async {
     super.onInit();
@@ -60,10 +65,10 @@ class HomeController extends GetxController implements GetxService {
           longitude: currentLocation?.longitude ?? 76.2999,
           name: '');
       List<Future> apis = [
-        svgToBitmapDescriptor(AppIcons.mapMarker),
-        svgToBitmapDescriptor(AppIcons.destinationMapMarker),
+        svgToBitmapDescriptor(AppIcons.mapMarker, size: 30),
+        svgToBitmapDescriptor(AppIcons.destinationMapMarker, size: 35),
         svgToBitmapDescriptor(AppIcons.mapLocationPicker),
-        svgToBitmapDescriptor(AppIcons.driverMarker),
+        svgToBitmapDescriptor(AppIcons.driverMarker, size: 35),
       ];
 
       final results = await Future.wait(apis);
@@ -148,23 +153,8 @@ class HomeController extends GetxController implements GetxService {
         (value) {
           GetDriverPostionResponseModel response = getDriverPostionResponseModelFromJson(value);
           driverPostion.value = LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
-          log("driver location ${driverPostion.value}");
-          // if (passengerState.value == PassengerState.goingToDestination &&
-          //     destinationLocation!.latitude.value != null) {
-          //   polyline.value = Polyline(
-          //     polylineId: PolylineId("route"),
-          //     color: Colors.black,
-          //     width: 4,
-          //     points: [
-          //       // driverPostion.value!,
-          //       LatLng(pickUpLocation!.latitude.value!,
-          //           pickUpLocation!.longitude.value!),
-          //       LatLng(destinationLocation!.latitude.value!,
-          //           destinationLocation!.longitude.value!)
-          //     ],
-          //   );
-          // } else
-          if (driverPostion.value != null &&
+
+          if (driverPostion.value?.latitude != null &&
               passengerState.value == PassengerState.waitingForDriver &&
               pickUpLocation.value?.latitude.value != null) {
             polyline.value = Polyline(
@@ -623,35 +613,42 @@ class HomeController extends GetxController implements GetxService {
     await controller.setMapStyle(style);
   }
 
-  Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName, {int size = 40}) async {
-    String svgString = await rootBundle.loadString(assetName);
-
-    final PictureInfo pictureInfo = await vg.loadPicture(SvgStringLoader(svgString), null);
-
-    final double scaleFactor = .9;
-    final int scaledSize = (size * scaleFactor).toInt();
-
-    final ui.PictureRecorder recorder = ui.PictureRecorder();
-    final Canvas canvas = Canvas(recorder);
-
-    // Scale up before rendering
-    canvas.scale(scaleFactor, scaleFactor);
-    canvas.drawPicture(pictureInfo.picture);
-
-    final ui.Picture picture = recorder.endRecording();
-    final ui.Image image = await picture.toImage(scaledSize, scaledSize);
-    // final ui.Image image = await pictureInfo.picture.toImage(size, size);
-
-    final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    if (byteData == null) throw Exception("Failed to convert SVG to ByteData");
-
-    final Uint8List imageBytes = byteData.buffer.asUint8List();
-
-    pictureInfo.picture.dispose();
-    image.dispose();
-
-    return BitmapDescriptor.bytes(imageBytes, height: 40.0, width: 40.0);
+  Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName, {double size = 40}) {
+    return BitmapDescriptor.asset(
+      ImageConfiguration(size: Size(size, size)),
+      assetName,
+    );
   }
+
+  // Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName, {int size = 40}) async {
+  //   String svgString = await rootBundle.loadString(assetName);
+  //
+  //   final PictureInfo pictureInfo = await vg.loadPicture(SvgStringLoader(svgString), null);
+  //
+  //   final double scaleFactor = .9;
+  //   final int scaledSize = (size * scaleFactor).toInt();
+  //
+  //   final ui.PictureRecorder recorder = ui.PictureRecorder();
+  //   final Canvas canvas = Canvas(recorder);
+  //
+  //   // Scale up before rendering
+  //   canvas.scale(scaleFactor, scaleFactor);
+  //   canvas.drawPicture(pictureInfo.picture);
+  //
+  //   final ui.Picture picture = recorder.endRecording();
+  //   final ui.Image image = await picture.toImage(scaledSize, scaledSize);
+  //   // final ui.Image image = await pictureInfo.picture.toImage(size, size);
+  //
+  //   final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+  //   if (byteData == null) throw Exception("Failed to convert SVG to ByteData");
+  //
+  //   final Uint8List imageBytes = byteData.buffer.asUint8List();
+  //
+  //   pictureInfo.picture.dispose();
+  //   image.dispose();
+  //
+  //   return BitmapDescriptor.bytes(imageBytes, height: 40.0, width: 40.0);
+  // }
 
   void recenter() {
     if (!recenterLoading.value) {
@@ -717,32 +714,24 @@ class HomeController extends GetxController implements GetxService {
 
   void currentLocationOnChange() {
     loc.Location().onLocationChanged.listen((newLoc) async {
+      if (DateTime.now().difference(_lastUpdate).inSeconds < 2) return;
+      _lastUpdate = DateTime.now();
+
       if (passengerState.value == PassengerState.goingToDestination) {
         saveLocationData(newLoc);
         currentLocation = newLoc;
+        final currentLatLng = LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0);
+        trimPolyline(currentLatLng);
+
         pickUpLocation.value?.longitude.value = newLoc.longitude ?? 0.0;
         pickUpLocation.value?.latitude.value = newLoc.latitude ?? 0.0;
         final controller = await googleMapController.future;
-        controller.animateCamera(
-          CameraUpdate.newCameraPosition(
-            CameraPosition(
-              zoom: cameraZoom.value,
-              target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
-            ),
-          ),
-        );
+        controller.animateCamera(CameraUpdate.newLatLng(currentLatLng));
 
-        polyline.value = Polyline(
-          polylineId: PolylineId("route"),
-          color: Get.isDarkMode ? Colors.white70 : Colors.black,
-          width: 4,
-          points: [
-            LatLng(pickUpLocation.value?.latitude.value ?? 0.0,
-                pickUpLocation.value?.longitude.value ?? 0.0),
-            LatLng(
-                destinationLocation?.latitude.value ?? 0.0, destinationLocation?.longitude.value ?? 0.0)
-          ],
-        );
+        if (hasDeviated(currentLatLng, polyLines, thresholdMeters: 50)) {
+          log("User deviated from route → Recalculating...");
+          await calculateRoute();
+        }
       }
     });
   }
@@ -845,5 +834,95 @@ class HomeController extends GetxController implements GetxService {
       forceUpdate: isForceUpdate,
       repeat_totalminutes: isForceUpdate ? 0 : 60,
     );
+  }
+
+  Future<void> setPolylines() async {
+    PolylinePoints? polylinePoints = PolylinePoints(apiKey: GoogleMapApiKeys.apiKey);
+    PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
+      request: PolylineRequest(
+        origin: PointLatLng(
+            pickUpLocation.value?.latitude.value ?? 0.0, pickUpLocation.value?.longitude.value ?? 0.0),
+        destination: PointLatLng(
+            destinationLocation?.latitude.value ?? 0.0, destinationLocation?.longitude.value ?? 0.0),
+        mode: TravelMode.driving,
+      ),
+    );
+
+    if (result.points.isNotEmpty) {
+      polyLines.value = result.points.map((point) => LatLng(point.latitude, point.longitude)).toList();
+    } else {
+      polyLines.value = [
+        LatLng(
+            pickUpLocation.value?.latitude.value ?? 0.0, pickUpLocation.value?.longitude.value ?? 0.0),
+        LatLng(destinationLocation?.latitude.value ?? 0.0, destinationLocation?.longitude.value ?? 0.0),
+      ];
+    }
+  }
+
+  bool hasDeviated(LatLng current, List<LatLng> route, {double thresholdMeters = 50}) {
+    double minDistance = double.infinity;
+
+    for (final point in route) {
+      final distance = calculateDistanceMeters(
+        current.latitude,
+        current.longitude,
+        point.latitude,
+        point.longitude,
+      );
+      if (distance < minDistance) {
+        minDistance = distance;
+      }
+    }
+
+    return minDistance > thresholdMeters;
+  }
+
+  double calculateDistanceMeters(double lat1, double lon1, double lat2, double lon2) {
+    const earthRadius = 6371000;
+    final dLat = _degToRad(lat2 - lat1);
+    final dLon = _degToRad(lon2 - lon1);
+
+    final a = (sin(dLat / 2) * sin(dLat / 2)) +
+        cos(_degToRad(lat1)) * cos(_degToRad(lat2)) * (sin(dLon / 2) * sin(dLon / 2));
+
+    final c = 2 * asin(sqrt(a));
+    return earthRadius * c;
+  }
+
+  double _degToRad(double deg) => deg * (pi / 180.0);
+
+  Future<void> calculateRoute() async {
+    if (pickUpLocation.value != null && destinationLocation != null) {
+      await setPolylines();
+      polyline.value = Polyline(
+        polylineId: PolylineId("route"),
+        color: Get.isDarkMode ? Colors.white70 : Colors.black,
+        width: 4,
+        points: polyLines,
+      );
+    }
+  }
+
+  void trimPolyline(LatLng current) {
+    if (polyLines.isEmpty) return;
+
+    // Find nearest route point to current location
+    int nearestIndex = 0;
+    double minDistance = double.infinity;
+
+    for (int i = 0; i < polyLines.length; i++) {
+      final distance = calculateDistanceMeters(
+        current.latitude,
+        current.longitude,
+        polyLines[i].latitude,
+        polyLines[i].longitude,
+      );
+      if (distance < minDistance) {
+        minDistance = distance;
+        nearestIndex = i;
+      }
+    }
+
+    polyLines.value = polyLines.sublist(nearestIndex);
   }
 }

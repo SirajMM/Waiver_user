@@ -25,8 +25,7 @@ class AppNetworkImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isFullUrl = imageUrl.contains(AppUrls.baseUrlForImage);
-    final String fullImageUrl =
-        isFullUrl ? imageUrl : "${AppUrls.baseUrlForImage}/$imageUrl";
+    final String fullImageUrl = isFullUrl ? imageUrl : "${AppUrls.baseUrlForImage}/$imageUrl";
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius ?? 0),
@@ -44,15 +43,16 @@ class AppNetworkImage extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: SvgPicture.asset(
-                    "assets/icons/user.svg", // Ensure this path is correct
+                    "assets/icons/user.svg",
                     color: AppColors.white,
                     height: (height ?? 50.sp) - 14,
                     width: (width ?? 50.sp) - 14,
                   ),
                 )
               : SizedBox(
-                  child:
-                      Icon(Icons.broken_image_rounded, color: AppColors.black),
+                  height: height,
+                  width: width ?? 50.sp,
+                  child: Icon(Icons.broken_image_rounded, color: AppColors.black),
                 );
         },
         loadingBuilder: (context, child, loadingProgress) {
@@ -63,8 +63,7 @@ class AppNetworkImage extends StatelessWidget {
             child: Center(
               child: CircularProgressIndicator.adaptive(
                 value: loadingProgress.expectedTotalBytes != null
-                    ? loadingProgress.cumulativeBytesLoaded /
-                        loadingProgress.expectedTotalBytes!
+                    ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
                     : null,
                 backgroundColor: Colors.grey.shade200,
                 valueColor: AlwaysStoppedAnimation(AppColors.white),

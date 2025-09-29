@@ -5,6 +5,7 @@ import 'package:waiver_user/backend/model/my_rides/my_rides_model.dart';
 import 'package:waiver_user/backend/parser/favourite/favourite_parser.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
 
+import '../../core/constrains/get_storage_constants.dart';
 import '../../helper/router.dart';
 import '../home/home_controller.dart';
 
@@ -25,8 +26,7 @@ class FavouritesController extends GetxController {
   Future<void> getFavoriteDriver() async {
     try {
       isLoading.value = true;
-      GetFavoriteDriversResponseModel response =
-          await ApiServices.getFavoriteDrivers();
+      GetFavoriteDriversResponseModel response = await ApiServices.getFavoriteDrivers();
       driverData.value = response.data ?? <FavoriteDriverData>[].obs;
     } catch (e, s) {
       AppConstants.handleError(e, s: s);
@@ -41,13 +41,11 @@ class FavouritesController extends GetxController {
       isError.value = false;
       item.isDeleteButtonLoading!.value = true;
       AddFavoriteDriverResponseModel response =
-          await ApiServices.removeFavoriteDriver(
-              body: {"driver": item.driver ?? ''});
+          await ApiServices.removeFavoriteDriver(body: {"driver": item.driver ?? ''});
 
       if (response.status == 200) {
         driverData.remove(item);
-        AppConstants.showToast(
-            message: '${item.driverName} removed from favourites');
+        AppConstants.showToast(message: '${item.driverName} removed from favourites');
       } else {
         isError.value = true;
       }
@@ -60,14 +58,18 @@ class FavouritesController extends GetxController {
   }
 
   void bookFromFav(FavoriteDriverData item) {
-    final homeController = Get.find<HomeController>();
-    homeController.isFromFav.value = true;
-    homeController.driverId.value = item.driver ?? "";
-    homeController.driverType.value = item.driverType ?? '';
+    final HomeController homeController = Get.find<HomeController>();
+    if (homeController.passengerState.value == PassengerState.idle) {
+      homeController.isFromFav.value = true;
+      homeController.driverId.value = item.driver ?? "";
+      homeController.driverType.value = item.driverType ?? '';
 
-    Get.toNamed(
-      AppRoutes.getSelectLocations(),
-      arguments: {'fromFav': true},
-    );
+      Get.toNamed(
+        AppRoutes.getSelectLocations(),
+        arguments: {'fromFav': true},
+      );
+    } else {
+      AppConstants.showToast(message: 'Complete ongoing ride first.');
+    }
   }
 }

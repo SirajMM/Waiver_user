@@ -14,7 +14,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace "com.waiver.client"
-    compileSdk flutter.compileSdkVersion
+    compileSdk 36
     ndkVersion "28.0.12433566"
 
     compileOptions {
@@ -29,7 +29,7 @@ android {
     defaultConfig {
         applicationId "com.waiver.client"
         minSdkVersion flutter.minSdkVersion
-        targetSdk flutter.targetSdkVersion
+        targetSdk 36
         versionCode flutter.versionCode
         versionName flutter.versionName
     }

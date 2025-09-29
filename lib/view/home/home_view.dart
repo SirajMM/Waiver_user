@@ -99,15 +99,17 @@ class HomeScreen extends StatelessWidget {
                 sheet = LoadingBottomSheet();
                 break;
             }
-            return MeasureSize(
-              key: _bottomSheetKey,
-              onChange: (size) {
-                if (size != null && controller.mapBottomPadding.value != size.height) {
-                  controller.mapBottomPadding.value = size.height;
-                }
-              },
-              child: sheet,
-            );
+            return controller.passengerState.value == PassengerState.review
+                ? ReviewBottomSheet()
+                : MeasureSize(
+                    key: _bottomSheetKey,
+                    onChange: (size) {
+                      if (size != null && controller.mapBottomPadding.value != size.height) {
+                        controller.mapBottomPadding.value = size.height;
+                      }
+                    },
+                    child: sheet,
+                  );
           }),
           drawer: const LeftMenu(),
           body: GetX<HomeController>(builder: (controller) {
@@ -141,23 +143,21 @@ class HomeScreen extends StatelessWidget {
                 case PassengerState.goingToDestination:
                   markers.addAll([
                     Marker(
-                      markerId: const MarkerId("destination"),
-                      icon: controller.destinationPositionIcon ?? BitmapDescriptor.defaultMarker,
-                      position: LatLng(
-                        controller.destinationLocation?.latitude.value ?? 0,
-                        controller.destinationLocation?.longitude.value ?? 0,
-                      ),
-                      anchor: const Offset(0.5, 0.5),
-                    ),
+                        markerId: const MarkerId("destination"),
+                        icon: controller.destinationPositionIcon ?? BitmapDescriptor.defaultMarker,
+                        position: LatLng(
+                          controller.destinationLocation?.latitude.value ?? 0,
+                          controller.destinationLocation?.longitude.value ?? 0,
+                        ),
+                        anchor: Offset(0.5, 0.72)),
                     Marker(
-                      markerId: const MarkerId("Driver"),
-                      icon: controller.vehicleIcon ?? BitmapDescriptor.defaultMarker,
-                      position: LatLng(
-                        controller.pickUpLocation.value?.latitude.value ?? 0,
-                        controller.pickUpLocation.value?.longitude.value ?? 0,
-                      ),
-                      anchor: const Offset(0.5, 0.5),
-                    ),
+                        markerId: const MarkerId("Driver"),
+                        icon: controller.vehicleIcon ?? BitmapDescriptor.defaultMarker,
+                        position: LatLng(
+                          controller.pickUpLocation.value?.latitude.value ?? 0,
+                          controller.pickUpLocation.value?.longitude.value ?? 0,
+                        ),
+                        anchor: Offset(0.5, 0.9)),
                   ]);
                   break;
 
@@ -183,6 +183,7 @@ class HomeScreen extends StatelessWidget {
                       Marker(
                         markerId: const MarkerId("current"),
                         icon: controller.customIcon ?? BitmapDescriptor.defaultMarker,
+                        anchor: const Offset(0.5, 0.5),
                         position: LatLng(
                           controller.pickUpLocation.value!.latitude.value,
                           controller.pickUpLocation.value!.longitude.value,
