@@ -23,6 +23,12 @@ class ScheduledRideWidget extends StatelessWidget {
           'color': Colors.red.shade100,
           'textColor': Colors.red.shade700,
         };
+      case 'ERSD':
+        return {
+          'text': 'Expired',
+          'color': Colors.red.shade100,
+          'textColor': Colors.red.shade700,
+        };
 
       case 'ARSD':
         return {

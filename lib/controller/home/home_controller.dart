@@ -53,6 +53,7 @@ class HomeController extends GetxController implements GetxService {
   late TextEditingController reviewController;
   Rx<TripsLocations?> pickUpLocation = Rx<TripsLocations?>(null);
   DropLocations? destinationLocation;
+  late WebSocketChannel socketChannel;
   DateTime _lastUpdate = DateTime.now();
 
   @override
@@ -100,6 +101,7 @@ class HomeController extends GetxController implements GetxService {
 
   @override
   void dispose() {
+    socketChannel.sink.close();
     razorpay.clear();
     super.dispose();
   }
@@ -147,9 +149,9 @@ class HomeController extends GetxController implements GetxService {
     try {
       Uri url =
           Uri.parse("${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
-      WebSocketChannel channel = WebSocketChannel.connect(url);
+      socketChannel = WebSocketChannel.connect(url);
 
-      channel.stream.listen(
+      socketChannel.stream.listen(
         (value) {
           GetDriverPostionResponseModel response = getDriverPostionResponseModelFromJson(value);
           driverPostion.value = LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);

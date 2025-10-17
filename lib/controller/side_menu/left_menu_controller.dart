@@ -32,8 +32,11 @@ class LeftMenuController extends GetxController implements GetxService {
   LeftMenuItemModel help = LeftMenuItemModel(icon: AppIcons.help, text: 'Help');
   LeftMenuItemModel logOut = LeftMenuItemModel(icon: AppIcons.logout, text: 'Logout');
 
-  logoutUser() {
-    Get.showOverlay(loadingWidget: LoadingBarsAnimation(), asyncFunction: () async => logout());
+  void logoutUser() {
+    Get.showOverlay(
+      loadingWidget: LoadingBarsAnimation(),
+      asyncFunction: () => logout(),
+    );
   }
 
   Future<void> logout() async {
@@ -42,13 +45,14 @@ class LeftMenuController extends GetxController implements GetxService {
 
       if (response.status == 200) {
         await box.erase();
-        Get.deleteAll(force: true);
-        Get.offAllNamed(AppRoutes.getLoginRoute());
-      } else {
-        AppConstants.showToast(message: response.message ?? "Try Again");
+        Get.changeTheme(AppTheme.lightTheme);
+        Get.changeThemeMode(ThemeMode.light);
+        await Get.deleteAll(force: true);
       }
     } catch (error) {
       AppConstants.handleError(error);
+    } finally {
+      Get.offAllNamed(AppRoutes.getLoginRoute());
     }
   }
 

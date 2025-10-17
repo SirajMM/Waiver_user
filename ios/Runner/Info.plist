@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>waiver_user_app</string>
+	<string>Waiver</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -38,13 +38,15 @@
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>This app needs access to the local network for debugging and communication.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>This app needs access to location when in usage.</string>
+	<string>We use your location to provide nearby waiver services even when the app is not open.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs access to location when in open.</string>
+	<string>We use your location to show nearby waiver centers while you use the app.</string>
 	<key>NSUserNotificationUsageDescription</key>
 	<string>This app needs to send notifications.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIRequiresFullScreen</key>
+     <true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
@@ -60,16 +62,7 @@
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
 	<key>com.apple.security.network.server</key>
-	<true/>
-	<key>io.flutter.embedded_views_preview</key>
 	<true/>
 </dict>
 </plist>

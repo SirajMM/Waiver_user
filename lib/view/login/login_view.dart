@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:waiver_user/assets/icons.dart';
 import 'package:waiver_user/controller/log_in/login_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_bar.dart';
@@ -133,7 +131,10 @@ class CountrySelection extends StatelessWidget {
           validator: (value) =>
               Validators.isEmpty(value: value?.mobileCode ?? "", errorText: "This field is required"),
           initialValue: loginController.selectedCountry,
-          icon: SvgPicture.asset(AppIcons.downArrow, width: 10, fit: BoxFit.fitWidth),
+          icon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 30,
+          ),
           items: loginController.countryList
               .map((country) => DropdownMenuItem(
                     value: country,
