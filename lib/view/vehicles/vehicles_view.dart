@@ -74,20 +74,24 @@ class VehicleWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name ?? "",
-                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  item.registrationNumber ?? "" + " - " + item.vehicleType.toString(),
-                  style: TextStyle(
-                    fontSize: 12.sp,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.name ?? "",
+                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+                    softWrap: true,
                   ),
-                ),
-              ],
+                  Text(
+                    item.registrationNumber ?? "" + " - " + item.vehicleType.toString(),
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                    ),
+                    softWrap: true,
+                  ),
+                ],
+              ),
             ),
             GestureDetector(
               onTap: () => vehiclesController.removeVehicle(item),

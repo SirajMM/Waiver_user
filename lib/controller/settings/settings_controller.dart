@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:waiver_user/assets/icons.dart';
@@ -9,6 +10,7 @@ import 'package:waiver_user/helper/router.dart';
 import 'package:waiver_user/main.dart';
 
 import '../../backend/parser/settings/settings_parser.dart';
+import '../../core/theme/app_theme.dart';
 
 class SettingController extends GetxController {
   final SettingsParser parser;
@@ -33,9 +35,11 @@ class SettingController extends GetxController {
     try {
       var response = await ApiServices.deleteAccount(body: {});
       if (response.status == 200) {
-        await box.erase();
-
         AppConstants.showToast(message: "Your Account deleted.", isSuccess: true);
+        await box.erase();
+        Get.changeTheme(AppTheme.lightTheme);
+        Get.changeThemeMode(ThemeMode.light);
+        await Get.deleteAll(force: true);
         Get.offAllNamed(AppRoutes.login);
       } else {
         AppConstants.showToast(message: response.message ?? "Oops something went wrong");

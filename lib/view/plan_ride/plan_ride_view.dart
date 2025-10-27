@@ -42,14 +42,15 @@ class PlanRideScreen extends StatelessWidget {
                   children: [
                     const SelectedLocation(),
                     SizedBox(height: 10.sp),
-                    SolidButton(
-                        width: 255.w,
-                        height: 35.h,
-                        buttonColor: AppColors.white,
-                        borderColor: AppColors.grey93,
-                        onTap: pController.selectLocationFromMap,
-                        prefixIcon: Icon(Icons.location_searching, color: AppColors.black),
-                        text: "Choose Location From Map"),
+                    if (!homeController.isFromFav.value)
+                      SolidButton(
+                          width: 255.w,
+                          height: 35.h,
+                          buttonColor: AppColors.white,
+                          borderColor: AppColors.grey93,
+                          onTap: pController.selectLocationFromMap,
+                          prefixIcon: Icon(Icons.location_searching, color: AppColors.black),
+                          text: "Choose Location From Map"),
                     SizedBox(height: 10.sp),
                     if (pController.placesList.isNotEmpty || pController.isSuggestionLoading.value)
                       PlacesList(),

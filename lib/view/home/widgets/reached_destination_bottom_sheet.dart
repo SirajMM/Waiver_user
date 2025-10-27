@@ -99,9 +99,11 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
       builder: (controller) {
         return Row(
           children: [
-            Text(
-              "${controller.driverName}  ",
-              style: TextStyle(fontSize: 20.sp),
+            Expanded(
+              child: Text(
+                "${controller.driverName}  ",
+                style: TextStyle(fontSize: 20.sp),
+              ),
             ),
             Icon(Icons.star, color: AppColors.yellow230),
             Text(

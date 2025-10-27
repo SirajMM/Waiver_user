@@ -565,18 +565,22 @@ class VehicleListing extends StatelessWidget {
             SizedBox(
               width: 15.sp,
             ),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  vehicle.name ?? "",
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
-                ),
-                Text(
-                  vehicle.registrationNumber.toString(),
-                )
-              ],
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    vehicle.name ?? "",
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                    softWrap: true,
+                  ),
+                  Text(
+                    vehicle.registrationNumber.toString(),
+                    softWrap: true,
+                  )
+                ],
+              ),
             )
           ],
         ),

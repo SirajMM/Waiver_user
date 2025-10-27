@@ -155,36 +155,39 @@ class PlanRideController extends GetxController {
   }
 
   Future<void> selectLocationFromMap() async {
-    Get.back();
-    final controller = homeController;
-    controller.choosingLcFromMap.value = true;
+    if (homeController.isFromFav.value) {
+      Get.toNamed(AppRoutes.getHome());
+    } else {
+      Get.back();
+    }
+    homeController.choosingLcFromMap.value = true;
 
     final isPickupFocused = pickupLocFocusNode.hasFocus;
-    controller.isPickupLoc.value = isPickupFocused;
+    homeController.isPickupLoc.value = isPickupFocused;
 
-    final currentLat = controller.currentLocation?.latitude ?? 0.0;
-    final currentLng = controller.currentLocation?.longitude ?? 0.0;
-    final GoogleMapController mapController = await controller.googleMapController.future;
+    final currentLat = homeController.currentLocation?.latitude ?? 0.0;
+    final currentLng = homeController.currentLocation?.longitude ?? 0.0;
+    final GoogleMapController mapController = await homeController.googleMapController.future;
     if (isPickupFocused) {
-      controller.pickUpLocation.value ??= TripsLocations(
+      homeController.pickUpLocation.value ??= TripsLocations(
         name: '',
         latitude: currentLat,
         longitude: currentLng,
       );
 
-      final lat = controller.pickUpLocation.value!.latitude.value;
-      final lng = controller.pickUpLocation.value!.longitude.value;
+      final lat = homeController.pickUpLocation.value!.latitude.value;
+      final lng = homeController.pickUpLocation.value!.longitude.value;
 
       mapController.animateCamera(CameraUpdate.newLatLng(LatLng(lat, lng)));
     } else {
-      controller.destinationLocation = DropLocations(
-        name: controller.pickUpLocation.value!.name.value,
-        latitude: controller.pickUpLocation.value!.latitude.value,
-        longitude: controller.pickUpLocation.value!.longitude.value,
+      homeController.destinationLocation = DropLocations(
+        name: homeController.pickUpLocation.value!.name.value,
+        latitude: homeController.pickUpLocation.value!.latitude.value,
+        longitude: homeController.pickUpLocation.value!.longitude.value,
       );
 
-      final lat = controller.destinationLocation!.latitude.value;
-      final lng = controller.destinationLocation!.longitude.value;
+      final lat = homeController.destinationLocation!.latitude.value;
+      final lng = homeController.destinationLocation!.longitude.value;
 
       mapController.animateCamera(
         CameraUpdate.newLatLng(LatLng(lat, lng)),

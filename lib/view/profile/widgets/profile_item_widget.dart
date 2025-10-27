@@ -28,57 +28,58 @@ class ProfileItemWidget extends StatelessWidget {
       onTap: isEditable ? onTap : null,
       child: Container(
         margin: EdgeInsets.only(bottom: 20.sp, left: 15.sp, right: 15.sp),
-        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 6.sp),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
         decoration: BoxDecoration(
           border: Border.all(color: context.theme.dividerColor, width: 1.5.sp),
           borderRadius: BorderRadius.circular(8.sp),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                CircleWithIcon(
-                  height: 43.sp,
-                  color: AppColors.grey249,
-                  child: Image.asset(
-                    icon,
-                    height: 25,
-                    width: 25,
+            CircleWithIcon(
+              height: 43.sp,
+              color: AppColors.grey249,
+              child: Image.asset(
+                icon,
+                height: 25,
+                width: 25,
+              ),
+            ),
+            SizedBox(width: 12.sp),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.grey93,
+                    ),
+                  ),
+                  SizedBox(height: 4.sp),
+                  Text(
+                    data,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: context.theme.textTheme.bodyMedium?.color,
+                    ),
+                    softWrap: true,
+                  ),
+                ],
+              ),
+            ),
+            if (isEditable)
+              Align(
+                alignment: AlignmentGeometry.center,
+                child: Padding(
+                  padding: EdgeInsets.only(left: 8.sp, top: 10.sp),
+                  child: SvgPicture.asset(
+                    AppIcons.arrowRight,
+                    color: context.theme.tabBarTheme.indicatorColor,
                   ),
                 ),
-                SizedBox(width: 12.sp),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.grey93,
-                      ),
-                    ),
-                    SizedBox(height: 2.sp),
-                    Text(
-                      data,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                      ),
-                    ),
-                  ],
-                )
-              ],
-            ),
-            isEditable
-                ? Container(
-                    padding: EdgeInsets.only(right: 8.sp),
-                    child: SvgPicture.asset(
-                      AppIcons.arrowRight,
-                      color: context.theme.tabBarTheme.indicatorColor,
-                    ),
-                  )
-                : SizedBox.shrink(),
+              ),
           ],
         ),
       ),

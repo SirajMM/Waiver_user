@@ -13,6 +13,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:toastification/toastification.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
+import 'backend/facebook_sdk_services/facebook_analytics_services.dart';
 import 'backend/notification_service/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
@@ -66,6 +67,8 @@ Future<void> main() async {
 
   startReceivePort();
   await NotificationService.onInit();
+  await FacebookAnalyticsService.initialize();
+  await FacebookAnalyticsService.logAppLaunch();
   FirebaseMessaging.onMessage.listen((message) async {
     RemoteMessage remoteMessage = RemoteMessage(data: message.data);
 

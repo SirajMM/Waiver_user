@@ -31,10 +31,6 @@ target 'Runner' do
   use_frameworks! :linkage => :static
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
-  pod 'FBSDKCoreKit', '~> 17.0.0'
-  pod 'FBSDKLoginKit', '~> 17.0.0'
-  pod 'FBSDKShareKit', '~> 17.0.0'
-  pod 'FBSDKGamingServicesKit', '~> 17.0.0'
   target 'RunnerTests' do
     inherit! :search_paths
   end

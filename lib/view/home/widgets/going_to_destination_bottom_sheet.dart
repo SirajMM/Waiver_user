@@ -61,10 +61,12 @@ class GoingToDestinationBottomSheet extends StatelessWidget {
                         Flexible(
                           child: Row(
                             children: [
-                              Text(
-                                "${controller.driverName} ",
-                                style: TextStyle(
-                                  fontSize: 20.sp,
+                              Flexible(
+                                child: Text(
+                                  "${controller.driverName} ",
+                                  style: TextStyle(
+                                    fontSize: 20.sp,
+                                  ),
                                 ),
                               ),
                               Icon(

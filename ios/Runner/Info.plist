@@ -24,6 +24,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FacebookAppID</key>
+	<string>1980268039415980</string>
+	<key>FacebookClientToken</key>
+	<string>cbe0c97b40737ed7063bbe4bc6dfe1cc</string>
+	<key>FacebookDisplayName</key>
+	<string>Waiver</string>
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<string>0</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
@@ -43,10 +49,10 @@
 	<string>We use your location to show nearby waiver centers while you use the app.</string>
 	<key>NSUserNotificationUsageDescription</key>
 	<string>This app needs to send notifications.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Allowing access helps us provide a more personalized and useful ad experience.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
-	<key>UIRequiresFullScreen</key>
-     <true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
@@ -57,6 +63,8 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>UIRequiresFullScreen</key>
+	<true/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

@@ -54,9 +54,12 @@ class WaitingForDriverBottomSheet extends StatelessWidget {
                       /// Driver Info
                       Row(
                         children: [
-                          Text(
-                            controller.driverName.value,
-                            style: TextStyle(fontSize: 20.sp),
+                          Expanded(
+                            child: Text(
+                              controller.driverName.value,
+                              style: TextStyle(fontSize: 20.sp),
+                              softWrap: true,
+                            ),
                           ),
                           Padding(
                             padding: EdgeInsets.only(left: 5.sp),
