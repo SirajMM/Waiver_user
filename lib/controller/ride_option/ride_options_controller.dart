@@ -155,7 +155,7 @@ class RideOptionsController extends GetxController implements GetxService {
       final selectedRideOption = homeController.selectedRideOption.value;
       final selectedTripType = homeController.selectedTripTypes.value;
       final pickUp = homeController.pickUpLocation;
-      final destination = homeController.destinationLocation;
+      final destination = homeController.destinationLocation.value;
       final bool isFromFav = homeController.isFromFav.value;
       if (selectedRideOption == null && !homeController.isFromFav.value) {
         AppConstants.showToast(message: "Select ride option to continue");
@@ -244,8 +244,8 @@ class RideOptionsController extends GetxController implements GetxService {
         RideOptionsResponse response = await ApiServices.getRideOptions(body: {
           "start_loc_long": homeController.pickUpLocation.value?.longitude.value.toStringAsFixed(6),
           "start_loc_lat": homeController.pickUpLocation.value?.latitude.value.toStringAsFixed(6),
-          "end_loc_long": homeController.destinationLocation?.longitude.value.toStringAsFixed(6),
-          "end_loc_lat": homeController.destinationLocation?.latitude.value.toStringAsFixed(6),
+          "end_loc_long": homeController.destinationLocation.value?.longitude.value.toStringAsFixed(6),
+          "end_loc_lat": homeController.destinationLocation.value?.latitude.value.toStringAsFixed(6),
           "ride_type": selectedTripMode.value?.code,
           "driver_type": tripType.value,
         });

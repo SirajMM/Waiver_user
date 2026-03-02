@@ -115,7 +115,7 @@ class NotificationService {
 
       case "CAD":
         homeController.passengerState.value = PassengerState.idle;
-        homeController.destinationLocation = null;
+        homeController.destinationLocation.value = null;
         homeController.driverPostion.value = null;
         homeController.polyline.value = null;
         Get.dialog(RideCancelledDialog(isCancelledUser: false));
@@ -125,7 +125,7 @@ class NotificationService {
         if (Get.isDialogOpen ?? false) Get.back();
         homeController.passengerState.value = PassengerState.idle;
         homeController.driverPostion.value = null;
-        homeController.destinationLocation = null;
+        homeController.destinationLocation.value = null;
         homeController.polyline.value = null;
         break;
 

@@ -172,7 +172,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                       onChange: (location) {
                         _debouncer.run(
                           () {
-                            homeController.destinationLocation = null;
+                            homeController.destinationLocation.value = null;
                             planRideController.isDestinationSelected = true;
                             planRideController.getSuggestion(location: location);
                           },

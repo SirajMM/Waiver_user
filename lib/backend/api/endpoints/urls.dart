@@ -1,19 +1,52 @@
 class WebSocketUrl {
   // static String base = "wss://api.waiverapp.in";
-  static String base = "wss://api.waiverapp.in";
+  static String base = "wss://${AppUrls.base}";
   static String liveLocation = "/ws/live-location/?";
 }
 
+enum Environment { uat, production }
+
 class AppUrls {
-  /// Base
-  static String base = "api.waiverapp.in";
-  // static String base = "165.22.221.172:8000";
+  static Environment currentEnvironment = Environment.uat;
+
+  static String get base {
+    switch (currentEnvironment) {
+      case Environment.uat:
+        return "testwaiverapp.xyz";
+      case Environment.production:
+        return "api.waiverapp.in";
+    }
+  }
+
+  static String get scheme {
+    switch (currentEnvironment) {
+      case Environment.uat:
+        return 'https';
+      case Environment.production:
+        return 'https';
+    }
+  }
+
+  static Uri getUri(String unencodedPath, [Map<String, dynamic>? queryParameters]) {
+    if (scheme == 'http') {
+      return Uri.http(base, unencodedPath, queryParameters);
+    } else {
+      return Uri.https(base, unencodedPath, queryParameters);
+    }
+  }
 
   static String mapGoogleapisBase = "maps.googleapis.com";
 
   /// Image Base
-  // static String baseUrlForImage = "https://waiver-api.ajmalk.com";
-  static String baseUrlForImage = "https://api.waiverapp.in";
+  static String get baseUrlForImage {
+    switch (currentEnvironment) {
+      case Environment.uat:
+        return "http://139.59.59.246";
+      case Environment.production:
+        return "https://api.waiverapp.in";
+    }
+  }
+
   static String googleLocationUrl = "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
   static String googleApiKeyUrl = "&key=AIzaSyCLEfEp-SLiapNoQ9waRFFDFun4g-HawU8";
   static String googleMapAutocomplete = "/maps/api/place/autocomplete/json";

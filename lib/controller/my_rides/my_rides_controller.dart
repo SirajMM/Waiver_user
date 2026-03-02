@@ -8,7 +8,8 @@ import 'package:waiver_user/core/constrains/app_constants.dart';
 import '../../backend/api/endpoints/urls.dart';
 import '../../backend/model/scheduled_rides/scheduled_ride_model.dart';
 
-class MyRidesController extends GetxController with GetSingleTickerProviderStateMixin {
+class MyRidesController extends GetxController
+    with GetSingleTickerProviderStateMixin {
   final MyRidesParser parser;
   MyRidesController({required this.parser});
   late TabController tabController;
@@ -46,7 +47,8 @@ class MyRidesController extends GetxController with GetSingleTickerProviderState
     // });
 
     scrollController.addListener(() {
-      if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 200 &&
+      if (scrollController.position.pixels >=
+              scrollController.position.maxScrollExtent - 200 &&
           !isLoading.value) {
         getRides(disableLoader: true);
       }
@@ -61,7 +63,7 @@ class MyRidesController extends GetxController with GetSingleTickerProviderState
   }
 
   int total = 0;
-  String? _nextUrl = "https://${AppUrls.base + AppUrls.rides}";
+  String? _nextUrl = AppUrls.getUri(AppUrls.rides).toString();
   Future<void> getRides({bool disableLoader = false}) async {
     if (_nextUrl == null || isLoading.value) return;
 
@@ -70,7 +72,8 @@ class MyRidesController extends GetxController with GetSingleTickerProviderState
         ridesData.clear();
       }
       isLoading.value = true;
-      GetRidesResponseModel response = await ApiServices.getRides(url: _nextUrl ?? '');
+      GetRidesResponseModel response =
+          await ApiServices.getRides(url: _nextUrl ?? '');
       if (response.status == 200) {
         ridesData.addAll(response.data?.results ?? []);
         _nextUrl = response.data?.next;
@@ -128,8 +131,10 @@ class MyRidesController extends GetxController with GetSingleTickerProviderState
 
     try {
       final apiCall = isFavDriver
-          ? ApiServices.removeFavoriteDriver(body: {"driver": item.driverId ?? ''})
-          : ApiServices.addFavoriteDriver(body: {"driver": item.driverId ?? ''});
+          ? ApiServices.removeFavoriteDriver(
+              body: {"driver": item.driverId ?? ''})
+          : ApiServices.addFavoriteDriver(
+              body: {"driver": item.driverId ?? ''});
 
       final response = await apiCall;
 

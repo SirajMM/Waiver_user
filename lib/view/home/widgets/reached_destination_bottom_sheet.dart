@@ -20,7 +20,12 @@ class ReachedDestinationBottomSheet extends StatelessWidget {
         children: [
           Recenter(),
           Container(
-            padding: EdgeInsets.all(20.sp),
+            padding: EdgeInsets.only(
+              left: 20.sp,
+              right: 20.sp,
+              top: 20.sp,
+              bottom: MediaQuery.paddingOf(context).bottom + 20.sp,
+            ),
             decoration: BoxDecoration(
               color: context.theme.primaryColor,
               boxShadow: [

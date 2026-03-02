@@ -27,7 +27,12 @@ class SearchDestination extends StatelessWidget {
           },
         ),
         Container(
-          padding: EdgeInsets.symmetric(vertical: 24.sp, horizontal: 20.sp),
+          padding: EdgeInsets.only(
+            left: 20.sp,
+            right: 20.sp,
+            top: 24.sp,
+            bottom: MediaQuery.paddingOf(context).bottom + 24.sp,
+          ),
           decoration: BoxDecoration(
               color: AppColors.yellow230,
               boxShadow: [
@@ -75,19 +80,34 @@ class SearchDestination extends StatelessWidget {
                           text: controller.choosingLcFromMap.value
                               ? controller.isPickupLoc.value
                                   ? controller.pickUpLocation.value?.name.value
-                                  : controller.destinationLocation?.name.value
+                                  : controller.destinationLocation.value?.name.value
                               : ''),
                       header: ""),
                   SizedBox(height: 10.sp),
-                  if (controller.choosingLcFromMap.value)
+                  if (controller.choosingLcFromMap.value) ...[
+                    controller.locDetailsLoading.value
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 6.0),
+                            child: LinearProgressIndicator(
+                              backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.grey122,
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                    SizedBox(height: 10.sp),
                     BlackButton(
                       text: controller.isPickupLoc.value
                           ? 'Confirm Pickup Location'
                           : 'Confirm Destination',
-                      onTap: () {
-                        Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
-                      },
-                    )
+                      onTap: controller.locDetailsLoading.value
+                          ? null
+                          : () {
+                              Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
+                            },
+                    ),
+                  ]
                 ],
               );
             },

@@ -26,35 +26,38 @@ class RideOptionsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: CustomAppBar(title: "Ride Options"),
-        body: GetX<RideOptionsController>(builder: (controller) {
-          return controller.isLoading.value
-              ? LoadingBarsAnimation()
-              : ListView(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.symmetric(horizontal: 24.sp),
-                  children: [
-                    Column(
-                      children: controller.tripModes
-                          .map((tripMode) => TripModeListingOptions(tripMode: tripMode))
-                          .toList(),
-                    ),
-                    GetX<RideOptionsController>(builder: (controller) {
-                      return GreenButton(
-                        text: "Confirm",
-                        isLoading: controller.isRideOptionsLoading.value,
-                        onTap: () {
-                          controller.selectedPaymentMethod.value = null;
-                          if (controller.selectedTripMode.value != null) {
-                            Get.bottomSheet(PaymentMethodBottomSheet(), isScrollControlled: true);
-                          } else {
-                            AppConstants.showToast(message: 'Select one ride option');
-                          }
-                        },
-                      );
-                    })
-                  ],
-                );
-        }));
+        body: SafeArea(
+          bottom: true,
+          child: GetX<RideOptionsController>(builder: (controller) {
+            return controller.isLoading.value
+                ? LoadingBarsAnimation()
+                : ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.symmetric(horizontal: 24.sp),
+                    children: [
+                      Column(
+                        children: controller.tripModes
+                            .map((tripMode) => TripModeListingOptions(tripMode: tripMode))
+                            .toList(),
+                      ),
+                      GetX<RideOptionsController>(builder: (controller) {
+                        return GreenButton(
+                          text: "Confirm",
+                          isLoading: controller.isRideOptionsLoading.value,
+                          onTap: () {
+                            controller.selectedPaymentMethod.value = null;
+                            if (controller.selectedTripMode.value != null) {
+                              Get.bottomSheet(PaymentMethodBottomSheet(), isScrollControlled: true);
+                            } else {
+                              AppConstants.showToast(message: 'Select one ride option');
+                            }
+                          },
+                        );
+                      })
+                    ],
+                  );
+          }),
+        ));
   }
 }
 
@@ -82,76 +85,79 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
           final rideOptions = controller.rideOptions;
           final selectedRideOption = controller.selectedRideOption.value;
 
-          return ListView(
-            padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
-            shrinkWrap: true,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          return SafeArea(
+              bottom: true,
+              top: false,
+              child: ListView(
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                shrinkWrap: true,
                 children: [
-                  BackArrow(onTap: Get.back),
-                  Text(
-                    'Estimated Pricing',
-                    style: context.theme.textTheme.titleLarge,
-                    textAlign: TextAlign.center,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      BackArrow(onTap: Get.back),
+                      Text(
+                        'Estimated Pricing',
+                        style: context.theme.textTheme.titleLarge,
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(width: 30.w),
+                    ],
                   ),
-                  SizedBox(width: 30.w),
-                ],
-              ),
-              SizedBox(height: 20.sp),
-              if (rideOptions.isEmpty)
-                Center(
-                  child: Text(
-                    "Pricing not available",
-                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
-                  ),
-                )
-              else
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: rideOptions
-                      .map((rideOption) => RideOptionsListingContainer(rideOption: rideOption))
-                      .toList(),
-                ),
-              SizedBox(height: 20.sp),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  YellowButton(
-                    text: "Book Now",
-                    width: 160.sp,
-                    onTap: () {
-                      final rideOptionsController = Get.find<RideOptionsController>();
-                      rideOptionsController.isSchedule = false;
+                  SizedBox(height: 20.sp),
+                  if (rideOptions.isEmpty)
+                    Center(
+                      child: Text(
+                        "Pricing not available",
+                        style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+                      ),
+                    )
+                  else
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: rideOptions
+                          .map((rideOption) => RideOptionsListingContainer(rideOption: rideOption))
+                          .toList(),
+                    ),
+                  SizedBox(height: 20.sp),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      YellowButton(
+                        text: "Book Now",
+                        width: 160.sp,
+                        onTap: () {
+                          final rideOptionsController = Get.find<RideOptionsController>();
+                          rideOptionsController.isSchedule = false;
 
-                      if (selectedRideOption?.type == DriverTypes.chauffeur) {
-                        rideOptionsController.getVehicles();
+                          if (selectedRideOption?.type == DriverTypes.chauffeur) {
+                            rideOptionsController.getVehicles();
 
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          useSafeArea: true,
-                          builder: (BuildContext context) {
-                            return SelectVehicleBottomSheett();
-                          },
-                        );
-                      } else {
-                        rideOptionsController.bookRide();
-                      }
-                    },
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              builder: (BuildContext context) {
+                                return SelectVehicleBottomSheett();
+                              },
+                            );
+                          } else {
+                            rideOptionsController.bookRide();
+                          }
+                        },
+                      ),
+                      SolidButton(
+                        text: "Schedule",
+                        buttonColor: AppColors.black,
+                        style: TextStyle(color: AppColors.white, fontSize: 16.sp),
+                        width: 160.sp,
+                        onTap: () => Get.bottomSheet(SchedulePopUp(), isScrollControlled: true),
+                      ),
+                    ],
                   ),
-                  SolidButton(
-                    text: "Schedule",
-                    buttonColor: AppColors.black,
-                    style: TextStyle(color: AppColors.white, fontSize: 16.sp),
-                    width: 160.sp,
-                    onTap: () => Get.bottomSheet(SchedulePopUp(), isScrollControlled: true),
-                  ),
+                  SizedBox(height: 10.sp),
                 ],
-              ),
-              SizedBox(height: 10.sp),
-            ],
-          );
+              ));
         },
       ),
     );
@@ -174,44 +180,47 @@ class PaymentMethodBottomSheet extends StatelessWidget {
       child: GetX<HomeController>(builder: (controller) {
         return controller.isRideOptionsLoading.value || rideOptionsController.isRideOptionsLoading.value
             ? LoadingBarsAnimation(height: 200)
-            : ListView(
-                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
-                shrinkWrap: true,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      BackArrow(
-                        onTap: () => Get.back(),
-                      ),
-                      Text(
-                        'Payment Methods',
-                        style: context.theme.textTheme.titleLarge,
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(width: 30.w),
-                    ],
-                  ),
-                  SizedBox(
-                    height: 20.sp,
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      ...rideOptionsController.paymentOption
-                          .map(
-                            (paymentOption) => PaymentOptionsListingContainer(
-                              paymentOption: paymentOption,
-                            ),
-                          )
-                          .toList(),
-                      SizedBox(
-                        height: 20.sp,
-                      ),
-                    ],
-                  ),
-                ],
-              );
+            : SafeArea(
+                bottom: true,
+                top: false,
+                child: ListView(
+                  padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                  shrinkWrap: true,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        BackArrow(
+                          onTap: () => Get.back(),
+                        ),
+                        Text(
+                          'Payment Methods',
+                          style: context.theme.textTheme.titleLarge,
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(width: 30.w),
+                      ],
+                    ),
+                    SizedBox(
+                      height: 20.sp,
+                    ),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        ...rideOptionsController.paymentOption
+                            .map(
+                              (paymentOption) => PaymentOptionsListingContainer(
+                                paymentOption: paymentOption,
+                              ),
+                            )
+                            .toList(),
+                        SizedBox(
+                          height: 20.sp,
+                        ),
+                      ],
+                    ),
+                  ],
+                ));
       }),
     );
   }
@@ -453,7 +462,12 @@ class SelectVehicleBottomSheett extends StatelessWidget {
         }
 
         return Container(
-          padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 15.sp),
+          padding: EdgeInsets.only(
+            left: 15.sp,
+            right: 15.sp,
+            top: 10.sp,
+            bottom: MediaQuery.paddingOf(context).bottom + 10.sp,
+          ),
           decoration: BoxDecoration(
             color: context.theme.primaryColor,
             borderRadius: BorderRadius.only(
@@ -597,7 +611,12 @@ class AddVehicleBottomSheet extends StatelessWidget {
     final RideOptionsController rideOptionsController = Get.find();
     return Container(
       width: Get.width,
-      padding: EdgeInsets.all(24.sp),
+      padding: EdgeInsets.only(
+        left: 24.sp,
+        right: 24.sp,
+        top: 24.sp,
+        bottom: MediaQuery.paddingOf(context).bottom + 24.sp,
+      ),
       decoration:
           BoxDecoration(color: context.theme.primaryColor, borderRadius: BorderRadius.circular(10)),
       child: Form(
@@ -696,13 +715,22 @@ class SchedulePopUp extends StatelessWidget {
   Widget build(BuildContext context) {
     final RideOptionsController rideOptionsController = Get.find();
     final HomeController homeController = Get.find();
+
+    final DateTime now = DateTime.now();
+    final DateTime minAllowedTime = now.add(const Duration(hours: 3));
+
     return BottomPicker.dateTime(
       backgroundColor: context.theme.scaffoldBackgroundColor,
-      closeIconColor: context.theme.iconTheme.color!,
-      pickerTitle: Text('Pick a Date and Time'),
-      // Provide the required pickerTitle parameter
-      pickerTextStyle: TextStyle(fontSize: 16.sp, color: context.theme.tabBarTheme.indicatorColor),
-      // Optional: Style for the title
+      headerBuilder: (context) => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text("Pick a Date and Time"),
+          IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: () => Get.back(),
+          ),
+        ],
+      ),
       buttonStyle: BoxDecoration(
         color: AppColors.yellow230,
         borderRadius: BorderRadius.circular(8),
@@ -720,9 +748,9 @@ class SchedulePopUp extends StatelessWidget {
         ),
       ),
       onSubmit: (date) async {
-        await Future.delayed(Duration(milliseconds: 500));
         rideOptionsController.isSchedule = true;
         rideOptionsController.bookingTime = date;
+
         if (homeController.selectedRideOption.value?.type == DriverTypes.chauffeur) {
           rideOptionsController.getVehicles();
           showModalBottomSheet(
@@ -737,11 +765,9 @@ class SchedulePopUp extends StatelessWidget {
           rideOptionsController.bookRide();
         }
       },
-      onCloseButtonPressed: Get.back,
-
-      minDateTime: DateTime.now(),
-      maxDateTime: DateTime.now().add(Duration(days: 2)),
-      initialDateTime: DateTime.now(),
+      minDateTime: minAllowedTime,
+      maxDateTime: now.add(const Duration(days: 2)),
+      initialDateTime: minAllowedTime,
     );
   }
 }

@@ -12,6 +12,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:toastification/toastification.dart';
+import 'package:waiver_user/backend/api/endpoints/urls.dart';
 import 'package:waiver_user/core/constrains/get_storage_constants.dart';
 import 'backend/facebook_sdk_services/facebook_analytics_services.dart';
 import 'backend/notification_service/notification_service.dart';
@@ -112,7 +113,7 @@ class MyApp extends StatelessWidget {
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,
               themeMode: _getSavedThemeMode(),
-              debugShowCheckedModeBanner: false,
+              debugShowCheckedModeBanner: AppUrls.currentEnvironment == Environment.uat,
               initialRoute: AppRoutes.splash,
               getPages: AppRoutes.appPages,
             ),

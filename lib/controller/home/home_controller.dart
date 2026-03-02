@@ -27,6 +27,7 @@ import '../../backend/model/home/home_model.dart';
 import '../../backend/model/ride_option/ride_options_model.dart';
 import '../../backend/model/ride_start/ride_start_model.dart';
 import '../../backend/model/trip_start/trip_start_model.dart';
+import '../../core/constrains/ride_status_constants.dart';
 import '../../core/constrains/google_map_api_keys.dart';
 import '../../core/widgets/confirm_payment_with_driver_dialog.dart';
 import '../../core/widgets/payment_method_changed_dialog.dart';
@@ -34,7 +35,9 @@ import '../../core/widgets/ride_cancelled_dialog.dart';
 
 import '../../core/widgets/payment_dialog.dart';
 
-class HomeController extends GetxController implements GetxService {
+class HomeController extends GetxController
+    with GetSingleTickerProviderStateMixin
+    implements GetxService {
   final HomeParser parser;
   HomeController({required this.parser});
 
@@ -52,7 +55,7 @@ class HomeController extends GetxController implements GetxService {
   RxList<LatLng> polyLines = <LatLng>[].obs;
   late TextEditingController reviewController;
   Rx<TripsLocations?> pickUpLocation = Rx<TripsLocations?>(null);
-  DropLocations? destinationLocation;
+  Rx<DropLocations?> destinationLocation = Rx<DropLocations?>(null);
   late WebSocketChannel socketChannel;
   DateTime _lastUpdate = DateTime.now();
 
@@ -65,25 +68,32 @@ class HomeController extends GetxController implements GetxService {
           latitude: currentLocation?.latitude ?? 9.9816,
           longitude: currentLocation?.longitude ?? 76.2999,
           name: '');
-      List<Future> apis = [
-        svgToBitmapDescriptor(AppIcons.mapMarker, size: 30),
-        svgToBitmapDescriptor(AppIcons.destinationMapMarker, size: 35),
-        svgToBitmapDescriptor(AppIcons.mapLocationPicker),
-        svgToBitmapDescriptor(AppIcons.driverMarker, size: 35),
-      ];
 
-      final results = await Future.wait(apis);
-
-      customIcon = results[0] as BitmapDescriptor;
-      destinationPositionIcon = results[1] as BitmapDescriptor;
-      chooseLocIcon = results[2] as BitmapDescriptor;
-      vehicleIcon = results[3] as BitmapDescriptor;
+      await _loadMapMarkers();
 
       recenter();
     } catch (error, s) {
       isError.value = false;
       AppConstants.handleError(error, s: s);
     }
+  }
+
+  Future<void> _loadMapMarkers() async {
+    if (customIcon != null) return; // Already loaded
+
+    List<Future> apis = [
+      svgToBitmapDescriptor(AppIcons.mapMarker, size: 30),
+      svgToBitmapDescriptor(AppIcons.destinationMapMarker, size: 35),
+      svgToBitmapDescriptor(AppIcons.mapLocationPicker),
+      svgToBitmapDescriptor(AppIcons.driverMarker, size: 35),
+    ];
+
+    final results = await Future.wait(apis);
+
+    customIcon = results[0] as BitmapDescriptor;
+    destinationPositionIcon = results[1] as BitmapDescriptor;
+    chooseLocIcon = results[2] as BitmapDescriptor;
+    vehicleIcon = results[3] as BitmapDescriptor;
   }
 
   @override
@@ -101,6 +111,8 @@ class HomeController extends GetxController implements GetxService {
 
   @override
   void dispose() {
+    _driverAnim?.dispose();
+    _pickupAnim?.dispose();
     socketChannel.sink.close();
     razorpay.clear();
     super.dispose();
@@ -145,6 +157,9 @@ class HomeController extends GetxController implements GetxService {
     }
   }
 
+  bool isRecalculatingRoute = false;
+  int consecutiveDeviations = 0;
+
   void getDriverPosition() {
     try {
       Uri url =
@@ -154,9 +169,11 @@ class HomeController extends GetxController implements GetxService {
       socketChannel.stream.listen(
         (value) {
           GetDriverPostionResponseModel response = getDriverPostionResponseModelFromJson(value);
-          driverPostion.value = LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
+          final newLatLng = LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
+          animateMarker(animatedDriverPosition, newLatLng, isDriver: true);
+          driverPostion.value = newLatLng;
 
-          if (driverPostion.value?.latitude != null &&
+          if (animatedDriverPosition.value?.latitude != null &&
               passengerState.value == PassengerState.waitingForDriver &&
               pickUpLocation.value?.latitude.value != null) {
             polyline.value = Polyline(
@@ -164,7 +181,7 @@ class HomeController extends GetxController implements GetxService {
               color: Get.isDarkMode ? Colors.white70 : Colors.black,
               width: 4,
               points: [
-                driverPostion.value!,
+                animatedDriverPosition.value!,
                 LatLng(pickUpLocation.value!.latitude.value, pickUpLocation.value!.longitude.value)
               ],
             );
@@ -172,12 +189,14 @@ class HomeController extends GetxController implements GetxService {
         },
         onError: (error, s) {
           log(error.toString(), error: error, stackTrace: s);
-          // AppConstants.handleError(error, s: s);
+          Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
         },
+        onDone: () => Future.delayed(const Duration(seconds: 5), () => getDriverPosition()),
       );
     } catch (e, s) {
       log(e.toString(), error: e, stackTrace: s);
       AppConstants.handleError(e, s: s);
+      Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
     }
   }
 
@@ -304,12 +323,14 @@ class HomeController extends GetxController implements GetxService {
     if (passengerState.value == PassengerState.idle) {
       final String? locName = await getLocationDetails();
       if (choosingLcFromMap.value && !isPickupLoc.value) {
-        destinationLocation?.name.value = locName ?? '';
+        destinationLocation.value?.name.value = locName ?? '';
+        destinationLocation.refresh();
       } else {
         pickUpLocation.value?.name.value = locName ?? '';
+        pickUpLocation.refresh();
       }
       log('pickup location name ${pickUpLocation.value?.name.value}');
-      log('drop off location name ${destinationLocation?.name.value}');
+      log('drop off location name ${destinationLocation.value?.name.value}');
     }
   }
 
@@ -318,11 +339,16 @@ class HomeController extends GetxController implements GetxService {
 
     if (passengerState.value == PassengerState.idle) {
       if (choosingLcFromMap.value && !isPickupLoc.value) {
-        destinationLocation?.longitude.value = position.target.longitude;
-        destinationLocation?.latitude.value = position.target.latitude;
+        if (destinationLocation.value == null) {
+          destinationLocation.value = DropLocations(name: '', latitude: 0.0, longitude: 0.0);
+        }
+        destinationLocation.value?.longitude.value = position.target.longitude;
+        destinationLocation.value?.latitude.value = position.target.latitude;
+        destinationLocation.refresh();
       } else {
         pickUpLocation.value?.longitude.value = position.target.longitude;
         pickUpLocation.value?.latitude.value = position.target.latitude;
+        pickUpLocation.refresh();
       }
     }
   }
@@ -334,8 +360,8 @@ class HomeController extends GetxController implements GetxService {
         final double? lat;
         final double? log;
         if (choosingLcFromMap.value && !isPickupLoc.value) {
-          lat = destinationLocation?.latitude.value;
-          log = destinationLocation?.longitude.value;
+          lat = destinationLocation.value?.latitude.value;
+          log = destinationLocation.value?.longitude.value;
         } else {
           lat = pickUpLocation.value?.latitude.value;
           log = pickUpLocation.value?.longitude.value;
@@ -452,6 +478,11 @@ class HomeController extends GetxController implements GetxService {
   RxString vehicle = ''.obs;
 
   Rx<LatLng?> driverPostion = Rx<LatLng?>(null);
+  Rx<LatLng?> animatedPickupPosition = Rx<LatLng?>(null);
+  Rx<LatLng?> animatedDriverPosition = Rx<LatLng?>(null);
+
+  AnimationController? _driverAnim;
+  AnimationController? _pickupAnim;
   Rx<RideDetailsResponseModel?> rideDetails = Rx<RideDetailsResponseModel?>(null);
 
   Future<void> getRideDetails({required String rideId}) async {
@@ -534,34 +565,35 @@ class HomeController extends GetxController implements GetxService {
       }
 
       switch (rideStatus) {
-        case "ACD":
+        case RideStatusConstants.accepted:
           Get.until((route) => route.settings.name == AppRoutes.home);
           passengerState.value = PassengerState.loading;
           await getRideDetails(rideId: rideId);
           passengerState.value = PassengerState.waitingForDriver;
           break;
 
-        case "RDP":
+        case RideStatusConstants.ridePlaced:
           passengerState.value = PassengerState.loading;
           await getRideDetails(rideId: rideId);
           await getOtp(type: "APO", rideId: rideId);
           passengerState.value = PassengerState.driverArrived;
           break;
 
-        case "ONG":
+        case RideStatusConstants.onGoing:
           passengerState.value = PassengerState.loading;
           final lat = double.tryParse(rideData.endLocationLat ?? "");
           final long = double.tryParse(rideData.endLocationLong ?? "");
           if (lat != null && long != null) {
-            destinationLocation =
+            destinationLocation.value =
                 DropLocations(name: rideData.endLocation ?? "", latitude: lat, longitude: long);
           }
 
           await getRideDetails(rideId: rideId);
+          await calculateRoute(); // Initial route calculation
           passengerState.value = PassengerState.goingToDestination;
           break;
 
-        case "RDF":
+        case RideStatusConstants.rideFinished:
           passengerState.value = PassengerState.loading;
           polyline.value = null;
           await getRideDetails(rideId: rideId);
@@ -569,7 +601,7 @@ class HomeController extends GetxController implements GetxService {
           passengerState.value = PassengerState.reachedDestination;
           break;
 
-        case "PID":
+        case RideStatusConstants.paymentInitiated:
           passengerState.value = PassengerState.loading;
           polyline.value = null;
           await getRideDetails(rideId: rideId);
@@ -578,7 +610,7 @@ class HomeController extends GetxController implements GetxService {
           passengerState.value = PassengerState.makingPayment;
           break;
 
-        case "CAD":
+        case RideStatusConstants.cancelled:
           passengerState.value = PassengerState.idle;
           polyline.value = null;
           await getRideDetails(rideId: rideId);
@@ -586,7 +618,7 @@ class HomeController extends GetxController implements GetxService {
 
           break;
 
-        case "COD":
+        case RideStatusConstants.completed:
           passengerState.value = PassengerState.idle;
           polyline.value = null;
           await getRideDetails(rideId: rideId);
@@ -716,13 +748,17 @@ class HomeController extends GetxController implements GetxService {
 
   void currentLocationOnChange() {
     loc.Location().onLocationChanged.listen((newLoc) async {
-      if (DateTime.now().difference(_lastUpdate).inSeconds < 2) return;
+      // Reduced throttle to allow smoother animation if updates are frequent
+      if (DateTime.now().difference(_lastUpdate).inMilliseconds < 500) return;
       _lastUpdate = DateTime.now();
 
       if (passengerState.value == PassengerState.goingToDestination) {
         saveLocationData(newLoc);
         currentLocation = newLoc;
         final currentLatLng = LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0);
+
+        animateMarker(animatedPickupPosition, currentLatLng, isDriver: false);
+
         trimPolyline(currentLatLng);
 
         pickUpLocation.value?.longitude.value = newLoc.longitude ?? 0.0;
@@ -731,10 +767,57 @@ class HomeController extends GetxController implements GetxService {
         controller.animateCamera(CameraUpdate.newLatLng(currentLatLng));
 
         if (hasDeviated(currentLatLng, polyLines, thresholdMeters: 50)) {
-          log("User deviated from route → Recalculating...");
-          await calculateRoute();
+          consecutiveDeviations++;
+          if (consecutiveDeviations > 2 && !isRecalculatingRoute) {
+            log("User deviated from route → Recalculating...");
+            await calculateRoute();
+            consecutiveDeviations = 0;
+          }
+        } else {
+          consecutiveDeviations = 0;
         }
       }
+    });
+  }
+
+  void animateMarker(Rx<LatLng?> position, LatLng newLatLng, {bool isDriver = false}) {
+    final oldLatLng = position.value ?? newLatLng;
+
+    if (isDriver) {
+      _driverAnim?.stop();
+      _driverAnim?.dispose();
+    } else {
+      _pickupAnim?.stop();
+      _pickupAnim?.dispose();
+    }
+
+    final controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    );
+
+    if (isDriver) {
+      _driverAnim = controller;
+    } else {
+      _pickupAnim = controller;
+    }
+
+    final latTween = Tween<double>(begin: oldLatLng.latitude, end: newLatLng.latitude);
+    final lngTween = Tween<double>(begin: oldLatLng.longitude, end: newLatLng.longitude);
+
+    Animation<double> animation = CurvedAnimation(parent: controller, curve: Curves.linear);
+
+    animation.addListener(() {
+      position.value = LatLng(latTween.evaluate(animation), lngTween.evaluate(animation));
+    });
+
+    controller.forward().then((value) {
+      if (isDriver) {
+        if (_driverAnim == controller) _driverAnim = null;
+      } else {
+        if (_pickupAnim == controller) _pickupAnim = null;
+      }
+      controller.dispose();
     });
   }
 
@@ -844,8 +927,8 @@ class HomeController extends GetxController implements GetxService {
       request: PolylineRequest(
         origin: PointLatLng(
             pickUpLocation.value?.latitude.value ?? 0.0, pickUpLocation.value?.longitude.value ?? 0.0),
-        destination: PointLatLng(
-            destinationLocation?.latitude.value ?? 0.0, destinationLocation?.longitude.value ?? 0.0),
+        destination: PointLatLng(destinationLocation.value?.latitude.value ?? 0.0,
+            destinationLocation.value?.longitude.value ?? 0.0),
         mode: TravelMode.driving,
       ),
     );
@@ -856,7 +939,8 @@ class HomeController extends GetxController implements GetxService {
       polyLines.value = [
         LatLng(
             pickUpLocation.value?.latitude.value ?? 0.0, pickUpLocation.value?.longitude.value ?? 0.0),
-        LatLng(destinationLocation?.latitude.value ?? 0.0, destinationLocation?.longitude.value ?? 0.0),
+        LatLng(destinationLocation.value?.latitude.value ?? 0.0,
+            destinationLocation.value?.longitude.value ?? 0.0),
       ];
     }
   }
@@ -894,25 +978,32 @@ class HomeController extends GetxController implements GetxService {
   double _degToRad(double deg) => deg * (pi / 180.0);
 
   Future<void> calculateRoute() async {
-    if (pickUpLocation.value != null && destinationLocation != null) {
-      await setPolylines();
-      polyline.value = Polyline(
-        polylineId: PolylineId("route"),
-        color: Get.isDarkMode ? Colors.white70 : Colors.black,
-        width: 4,
-        points: polyLines,
-      );
+    if (pickUpLocation.value != null && destinationLocation.value != null) {
+      isRecalculatingRoute = true;
+      try {
+        await setPolylines();
+        polyline.value = Polyline(
+          polylineId: PolylineId("route"),
+          color: Get.isDarkMode ? Colors.white70 : Colors.black,
+          width: 4,
+          points: polyLines,
+        );
+      } finally {
+        isRecalculatingRoute = false;
+      }
     }
   }
 
   void trimPolyline(LatLng current) {
     if (polyLines.isEmpty) return;
 
-    // Find nearest route point to current location
+    // Find nearest route point to current location within a lookahead window
     int nearestIndex = 0;
     double minDistance = double.infinity;
 
-    for (int i = 0; i < polyLines.length; i++) {
+    int searchLimit = polyLines.length > 20 ? 20 : polyLines.length;
+
+    for (int i = 0; i < searchLimit; i++) {
       final distance = calculateDistanceMeters(
         current.latitude,
         current.longitude,
@@ -925,6 +1016,18 @@ class HomeController extends GetxController implements GetxService {
       }
     }
 
-    polyLines.value = polyLines.sublist(nearestIndex);
+    if (minDistance < 50) {
+      polyLines.value = polyLines.sublist(nearestIndex);
+    }
+
+    // Recreate polyline object to trigger UI update
+    if (polyline.value != null) {
+      polyline.value = Polyline(
+        polylineId: polyline.value!.polylineId,
+        color: polyline.value!.color,
+        width: polyline.value!.width,
+        points: polyLines,
+      );
+    }
   }
 }

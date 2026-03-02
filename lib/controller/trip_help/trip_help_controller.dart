@@ -51,7 +51,7 @@ class TripHelpController extends GetxController implements GetxService {
           selectedId = null;
           homeController.passengerState.value = PassengerState.idle;
           homeController.cancelTimer();
-          homeController.destinationLocation = null;
+          homeController.destinationLocation.value = null;
           homeController.driverPostion.value = null;
           homeController.polyline.value = null;
 

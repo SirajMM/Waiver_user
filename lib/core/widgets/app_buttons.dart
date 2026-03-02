@@ -347,23 +347,29 @@ class YellowButton extends StatelessWidget {
                     color: forGroundColor ?? AppColors.black,
                   )
                 : Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      prefixIcon ??
-                          SizedBox(
-                            width: 0.sp,
+                      if (prefixIcon != null)
+                        Padding(
+                          padding: EdgeInsets.only(right: 8.w),
+                          child: prefixIcon!,
+                        ),
+                      Flexible(
+                        child: Text(
+                          text,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: fontSize ?? 16.sp,
+                            color: forGroundColor ?? AppColors.black,
                           ),
-                      Text(
-                        text,
-                        style: TextStyle(
-                          fontSize: fontSize ?? 16.sp,
-                          color: forGroundColor ?? AppColors.black,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      suffixIcon ??
-                          SizedBox(
-                            width: 0.sp,
-                          ),
+                      if (suffixIcon != null)
+                        Padding(
+                          padding: EdgeInsets.only(left: 8.w),
+                          child: suffixIcon!,
+                        ),
                     ],
                   ),
           ),

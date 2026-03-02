@@ -36,7 +36,12 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
         children: [
           Recenter(),
           Container(
-            padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 20.sp),
+            padding: EdgeInsets.only(
+              left: 20.sp,
+              right: 20.sp,
+              top: 10.sp,
+              bottom: MediaQuery.paddingOf(context).bottom + 10.sp,
+            ),
             decoration: BoxDecoration(
               color: context.theme.primaryColor,
               boxShadow: [

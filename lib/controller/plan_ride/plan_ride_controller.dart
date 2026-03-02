@@ -31,12 +31,14 @@ class PlanRideController extends GetxController {
     controllerDestination = TextEditingController();
     pickupLocFocusNode = FocusNode();
     dropLocFocusNode = FocusNode();
-    controllerDestination.text = homeController.destinationLocation?.name.value ?? '';
+    controllerDestination.text = homeController.destinationLocation.value?.name.value ?? '';
     controllerPickUp.text = homeController.pickUpLocation.value?.name.value ?? "";
     dropLocFocusNode.requestFocus();
     if (!homeController.choosingLcFromMap.value) {
-      controllerDestination.clear();
-      homeController.destinationLocation = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        controllerDestination.clear();
+        homeController.destinationLocation.value = null;
+      });
     }
     pickupLocFocusNode.addListener(() {
       update();
@@ -80,7 +82,7 @@ class PlanRideController extends GetxController {
         // homeController.destinationLocation?.latitude.value = selectedLocation.first.latitude;
         // homeController.destinationLocation?.longitude.value = selectedLocation.first.longitude;
         controllerDestination.text = location.description ?? "";
-        homeController.destinationLocation = DropLocations(
+        homeController.destinationLocation.value = DropLocations(
           latitude: selectedLocation.results.first.geometry.location.lat,
           longitude: selectedLocation.results.first.geometry.location.lng,
           name: location.description ?? '',
@@ -108,7 +110,7 @@ class PlanRideController extends GetxController {
   }
 
   void confirmLocation() {
-    if (homeController.destinationLocation != null) {
+    if (homeController.destinationLocation.value != null) {
       homeController.choosingLcFromMap.value = false;
       Get.toNamed(AppRoutes.getRideOptions(), arguments: {'fromFav': isFromFav});
     } else {
@@ -175,19 +177,23 @@ class PlanRideController extends GetxController {
         longitude: currentLng,
       );
 
-      final lat = homeController.pickUpLocation.value!.latitude.value;
-      final lng = homeController.pickUpLocation.value!.longitude.value;
+      final lat = homeController.pickUpLocation.value?.latitude.value ?? currentLat;
+      final lng = homeController.pickUpLocation.value?.longitude.value ?? currentLng;
 
       mapController.animateCamera(CameraUpdate.newLatLng(LatLng(lat, lng)));
     } else {
-      homeController.destinationLocation = DropLocations(
-        name: homeController.pickUpLocation.value!.name.value,
-        latitude: homeController.pickUpLocation.value!.latitude.value,
-        longitude: homeController.pickUpLocation.value!.longitude.value,
+      final pickupLat = homeController.pickUpLocation.value?.latitude.value ?? currentLat;
+      final pickupLng = homeController.pickUpLocation.value?.longitude.value ?? currentLng;
+      final pickupName = homeController.pickUpLocation.value?.name.value ?? '';
+
+      homeController.destinationLocation.value = DropLocations(
+        name: pickupName,
+        latitude: pickupLat,
+        longitude: pickupLng,
       );
 
-      final lat = homeController.destinationLocation!.latitude.value;
-      final lng = homeController.destinationLocation!.longitude.value;
+      final lat = homeController.destinationLocation.value?.latitude.value ?? pickupLat;
+      final lng = homeController.destinationLocation.value?.longitude.value ?? pickupLng;
 
       mapController.animateCamera(
         CameraUpdate.newLatLng(LatLng(lat, lng)),
