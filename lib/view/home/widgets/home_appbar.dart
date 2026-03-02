@@ -58,6 +58,7 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
                       Expanded(
                         child: Container(
                           clipBehavior: Clip.antiAlias,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
                               color: context.theme.primaryColor,
                               borderRadius: BorderRadius.circular(12.sp),
@@ -70,40 +71,38 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Padding(
-                                padding: EdgeInsets.fromLTRB(10.sp, 10.sp, 10.sp, 0),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Flexible(
-                                      child: Obx(() => SingleChildScrollView(
-                                            scrollDirection: Axis.horizontal,
-                                            child: Text(
-                                              controller.pickUpLocation.value?.name.value ?? '',
-                                              maxLines: 1,
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontSize: 18.sp,
-                                                fontWeight: FontWeight.w500,
-                                                color: context.theme.textTheme.bodyLarge?.color,
-                                              ),
-                                            ),
-                                          )),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              controller.locDetailsLoading.value
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(top: 6.0),
-                                      child: LinearProgressIndicator(
-                                        backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
-                                        valueColor: AlwaysStoppedAnimation<Color>(
-                                          AppColors.grey122,
+                              Expanded(
+                                child: Obx(() => Center(
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Text(
+                                          controller.pickUpLocation.value?.name.value ?? '',
+                                          maxLines: 1,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: 18.sp,
+                                            fontWeight: FontWeight.w500,
+                                            color: context.theme.textTheme.bodyLarge?.color,
+                                          ),
                                         ),
                                       ),
-                                    )
-                                  : SizedBox(height: 10.h),
+                                    )),
+                              ),
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 200),
+                                child: controller.locDetailsLoading.value
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: LinearProgressIndicator(
+                                          minHeight: 3,
+                                          backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+                                          valueColor: AlwaysStoppedAnimation<Color>(
+                                            AppColors.grey122,
+                                          ),
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
                             ],
                           ),
                         ),
