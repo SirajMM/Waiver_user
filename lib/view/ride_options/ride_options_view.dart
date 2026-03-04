@@ -753,14 +753,16 @@ class SchedulePopUp extends StatelessWidget {
 
         if (homeController.selectedRideOption.value?.type == DriverTypes.chauffeur) {
           rideOptionsController.getVehicles();
-          showModalBottomSheet(
-            context: Get.context ?? context,
-            isScrollControlled: true,
-            useSafeArea: true,
-            builder: (BuildContext context) {
-              return SelectVehicleBottomSheett();
-            },
-          );
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            await showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              builder: (BuildContext context) {
+                return SelectVehicleBottomSheett();
+              },
+            );
+          });
         } else {
           rideOptionsController.bookRide();
         }
