@@ -4,11 +4,9 @@
 
 import 'dart:convert';
 
-BookRideResponse bookRideResponseFromJson(String str) =>
-    BookRideResponse.fromJson(json.decode(str));
+BookRideResponse bookRideResponseFromJson(String str) => BookRideResponse.fromJson(json.decode(str));
 
-String bookRideResponseToJson(BookRideResponse data) =>
-    json.encode(data.toJson());
+String bookRideResponseToJson(BookRideResponse data) => json.encode(data.toJson());
 
 class BookRideResponse {
   int? status;
@@ -21,8 +19,7 @@ class BookRideResponse {
     this.data,
   });
 
-  factory BookRideResponse.fromJson(Map<String, dynamic> json) =>
-      BookRideResponse(
+  factory BookRideResponse.fromJson(Map<String, dynamic> json) => BookRideResponse(
         status: json["status"],
         message: json["message"],
         data: json["data"] == null ? null : BookRideData.fromJson(json["data"]),
@@ -94,11 +91,8 @@ class BookRideData {
         startLocationLong: json["start_location_long"],
         endLocationLat: json["end_location_lat"],
         endLocationLong: json["end_location_long"],
-        startTime: json["start_time"] == null
-            ? null
-            : DateTime.parse(json["start_time"]),
-        endTime:
-            json["end_time"] == null ? null : DateTime.parse(json["end_time"]),
+        startTime: json["start_time"] == null ? null : DateTime.parse(json["start_time"]),
+        endTime: json["end_time"] == null ? null : DateTime.parse(json["end_time"]),
         duration: json["duration"],
         distance: json["distance"],
         rideStatus: json["ride_status"],
@@ -107,12 +101,8 @@ class BookRideData {
         isPaid: json["is_paid"],
         paidTime: json["paid_time"],
         created: json["created"],
-        createdAt: json["created_at"] == null
-            ? null
-            : DateTime.parse(json["created_at"]),
-        updatedAt: json["updated_at"] == null
-            ? null
-            : DateTime.parse(json["updated_at"]),
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         driver: json["driver"],
         passenger: json["passenger"],
         userVehicle: json["user_vehicle"],
@@ -153,8 +143,7 @@ class BookRideData {
 DriverLocationModel driverLocationModelFromJson(String str) =>
     DriverLocationModel.fromJson(json.decode(str));
 
-String driverLocationModelToJson(DriverLocationModel data) =>
-    json.encode(data.toJson());
+String driverLocationModelToJson(DriverLocationModel data) => json.encode(data.toJson());
 
 class DriverLocationModel {
   String? msgType;
@@ -169,8 +158,7 @@ class DriverLocationModel {
     this.currentLocLat,
   });
 
-  factory DriverLocationModel.fromJson(Map<String, dynamic> json) =>
-      DriverLocationModel(
+  factory DriverLocationModel.fromJson(Map<String, dynamic> json) => DriverLocationModel(
         msgType: json["msg_type"],
         passengerId: json["passenger_id"],
         currentLocLong: json["current_loc_long"],
@@ -205,8 +193,7 @@ class RideDetailsResponseModel {
 
   String toRawJson() => json.encode(toJson());
 
-  factory RideDetailsResponseModel.fromJson(Map<String, dynamic> json) =>
-      RideDetailsResponseModel(
+  factory RideDetailsResponseModel.fromJson(Map<String, dynamic> json) => RideDetailsResponseModel(
         status: json["status"],
         message: json["message"],
         data: json["data"] == null ? null : RideData.fromJson(json["data"]),
@@ -250,6 +237,8 @@ class RideData {
   String? driver;
   String? passenger;
   String? userVehicle;
+  String? referralDiscount;
+  String? total;
 
   RideData({
     this.id,
@@ -282,10 +271,11 @@ class RideData {
     this.driver,
     this.passenger,
     this.userVehicle,
+    this.referralDiscount,
+    this.total,
   });
 
-  factory RideData.fromRawJson(String str) =>
-      RideData.fromJson(json.decode(str));
+  factory RideData.fromRawJson(String str) => RideData.fromJson(json.decode(str));
 
   String toRawJson() => json.encode(toJson());
 
@@ -296,9 +286,7 @@ class RideData {
         isFavourite: json["is_favourite"],
         vehicle: json["vehicle"],
         phone: json["phone"],
-        location: json["location"] == null
-            ? null
-            : Location.fromJson(json["location"]),
+        location: json["location"] == null ? null : Location.fromJson(json["location"]),
         profileImage: json["profile_image"],
         startLocation: json["start_location"],
         endLocation: json["end_location"],
@@ -306,11 +294,8 @@ class RideData {
         startLocationLong: json["start_location_long"],
         endLocationLat: json["end_location_lat"],
         endLocationLong: json["end_location_long"],
-        startTime: json["start_time"] == null
-            ? null
-            : DateTime.parse(json["start_time"]),
-        endTime:
-            json["end_time"] == null ? null : DateTime.parse(json["end_time"]),
+        startTime: json["start_time"] == null ? null : DateTime.parse(json["start_time"]),
+        endTime: json["end_time"] == null ? null : DateTime.parse(json["end_time"]),
         duration: json["duration"],
         distance: json["distance"],
         returnDistance: json["return_distance"],
@@ -320,15 +305,13 @@ class RideData {
         isPaid: json["is_paid"],
         paidTime: json["paid_time"],
         created: json["created"],
-        createdAt: json["created_at"] == null
-            ? null
-            : DateTime.parse(json["created_at"]),
-        updatedAt: json["updated_at"] == null
-            ? null
-            : DateTime.parse(json["updated_at"]),
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         driver: json["driver"],
         passenger: json["passenger"],
         userVehicle: json["user_vehicle"],
+        referralDiscount: json["referral_discount"],
+        total: json["total"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -362,6 +345,8 @@ class RideData {
         "driver": driver,
         "passenger": passenger,
         "user_vehicle": userVehicle,
+        "referral_discount": referralDiscount,
+        "total": total,
       };
 }
 
@@ -384,8 +369,7 @@ class Location {
     this.driver,
   });
 
-  factory Location.fromRawJson(String str) =>
-      Location.fromJson(json.decode(str));
+  factory Location.fromRawJson(String str) => Location.fromJson(json.decode(str));
 
   String toRawJson() => json.encode(toJson());
 
@@ -394,12 +378,8 @@ class Location {
         driverType: json["driver_type"],
         currentLocLat: json["current_loc_lat"],
         currentLocLong: json["current_loc_long"],
-        createdAt: json["created_at"] == null
-            ? null
-            : DateTime.parse(json["created_at"]),
-        updatedAt: json["updated_at"] == null
-            ? null
-            : DateTime.parse(json["updated_at"]),
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         driver: json["driver"],
       );
 
@@ -480,8 +460,7 @@ class RideDetailsData {
       this.userVehicle,
       this.profileImage});
 
-  factory RideDetailsData.fromJson(Map<String, dynamic> json) =>
-      RideDetailsData(
+  factory RideDetailsData.fromJson(Map<String, dynamic> json) => RideDetailsData(
         id: json["id"],
         driverName: json["driver_name"],
         rating: json["rating".toString()],
@@ -489,18 +468,14 @@ class RideDetailsData {
         vehicle: json["vehicle"],
         phone: json["phone"],
         profileImage: json["profile_image"],
-        location: json["location"] == null
-            ? null
-            : DriverLocation.fromJson(json["location"]),
+        location: json["location"] == null ? null : DriverLocation.fromJson(json["location"]),
         startLocation: json["start_location"],
         endLocation: json["end_location"],
         startLocationLat: json["start_location_lat"],
         startLocationLong: json["start_location_long"],
         endLocationLat: json["end_location_lat"],
         endLocationLong: json["end_location_long"],
-        startTime: json["start_time"] == null
-            ? null
-            : DateTime.parse(json["start_time"]),
+        startTime: json["start_time"] == null ? null : DateTime.parse(json["start_time"]),
         endTime: json["end_time"],
         duration: json["duration"],
         distance: json["distance"],
@@ -511,12 +486,8 @@ class RideDetailsData {
         paidTime: json["paid_time"],
         created: json["created"],
         driverType: json["driver_type"],
-        createdAt: json["created_at"] == null
-            ? null
-            : DateTime.parse(json["created_at"]),
-        updatedAt: json["updated_at"] == null
-            ? null
-            : DateTime.parse(json["updated_at"]),
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         driver: json["driver"],
         passenger: json["passenger"],
         userVehicle: json["user_vehicle"],
@@ -558,8 +529,7 @@ class RideDetailsData {
       };
 }
 
-RideOtpModel rideOtpModelFromJson(String str) =>
-    RideOtpModel.fromJson(json.decode(str));
+RideOtpModel rideOtpModelFromJson(String str) => RideOtpModel.fromJson(json.decode(str));
 
 String rideOtpModelToJson(RideOtpModel data) => json.encode(data.toJson());
 

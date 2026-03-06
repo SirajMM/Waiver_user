@@ -18,13 +18,7 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
   @override
   void initState() {
     super.initState();
-    Get.find<HomeController>().reviewController = TextEditingController();
-  }
-
-  @override
-  void dispose() {
-    Get.find<HomeController>().reviewController.dispose();
-    super.dispose();
+    Get.find<HomeController>().reviewController.clear();
   }
 
   @override
@@ -40,7 +34,7 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
               left: 20.sp,
               right: 20.sp,
               top: 10.sp,
-              bottom: MediaQuery.paddingOf(context).bottom + 10.sp,
+              bottom: 10.sp,
             ),
             decoration: BoxDecoration(
               color: context.theme.primaryColor,
@@ -62,6 +56,7 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
                     alignment: Alignment.topRight,
                     child: InkWell(
                         onTap: () {
+                          FocusManager.instance.primaryFocus?.unfocus();
                           homeController.passengerState.value = PassengerState.idle;
                           homeController.recenter();
                         },

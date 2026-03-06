@@ -11,6 +11,7 @@ import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/app_network_image.dart';
 import 'package:waiver_user/helper/router.dart';
+import '../home/widgets/price_breakdown_widget.dart';
 
 class TripStartScreen extends StatelessWidget {
   const TripStartScreen({Key? key}) : super(key: key);
@@ -295,28 +296,26 @@ class BottomSheetWidget extends StatelessWidget {
           SizedBox(
             height: 24.sp,
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
+              Obx(() {
+                return PriceBreakdownWidget(
+                  amount: tripStartController.rideData.value.amount ?? "N/A",
+                  discount: tripStartController.rideData.value.referralDiscount ?? "0",
+                  totalPayable: tripStartController.rideData.value.total ?? "N/A",
+                );
+              }),
+              SizedBox(height: 15.sp),
               GestureDetector(
                 onTap: () {
                   Get.toNamed(AppRoutes.tripHelp);
                 },
                 child: GreenButton(
                   text: "Help",
-                  width: 200.sp,
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Estimated price"),
-                  Text(
-                    tripStartController.rideData.value.amount ?? "₹ 500",
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  )
-                ],
-              )
             ],
           )
         ],

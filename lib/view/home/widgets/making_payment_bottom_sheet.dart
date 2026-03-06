@@ -38,7 +38,7 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                   left: 20.sp,
                   right: 20.sp,
                   top: 20.sp,
-                  bottom: MediaQuery.paddingOf(context).bottom + 20.sp,
+                  bottom: 20.sp,
                 ),
                 shrinkWrap: true,
                 children: [

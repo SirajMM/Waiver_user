@@ -31,7 +31,7 @@ class SearchDestination extends StatelessWidget {
             left: 20.sp,
             right: 20.sp,
             top: 24.sp,
-            bottom: MediaQuery.paddingOf(context).bottom + 24.sp,
+            bottom: 24.sp,
           ),
           decoration: BoxDecoration(
               color: AppColors.yellow230,

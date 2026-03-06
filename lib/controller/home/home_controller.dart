@@ -35,9 +35,7 @@ import '../../core/widgets/ride_cancelled_dialog.dart';
 
 import '../../core/widgets/payment_dialog.dart';
 
-class HomeController extends GetxController
-    with GetSingleTickerProviderStateMixin
-    implements GetxService {
+class HomeController extends GetxController with GetTickerProviderStateMixin implements GetxService {
   final HomeParser parser;
   HomeController({required this.parser});
 
@@ -59,9 +57,16 @@ class HomeController extends GetxController
   late WebSocketChannel socketChannel;
   DateTime _lastUpdate = DateTime.now();
 
+  RxBool isRideSheetMinimized = false.obs;
+
+  void toggleRideSheet() {
+    isRideSheetMinimized.toggle();
+  }
+
   @override
   void onInit() async {
     super.onInit();
+    reviewController = TextEditingController();
     try {
       currentLocation = AppConstants.locationData;
       pickUpLocation.value = TripsLocations(
@@ -161,6 +166,7 @@ class HomeController extends GetxController
   int consecutiveDeviations = 0;
 
   void getDriverPosition() {
+    if (isClosed) return;
     try {
       Uri url =
           Uri.parse("${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
@@ -189,14 +195,22 @@ class HomeController extends GetxController
         },
         onError: (error, s) {
           log(error.toString(), error: error, stackTrace: s);
-          Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
+          if (!isClosed) {
+            Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
+          }
         },
-        onDone: () => Future.delayed(const Duration(seconds: 5), () => getDriverPosition()),
+        onDone: () {
+          if (!isClosed) {
+            Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
+          }
+        },
       );
     } catch (e, s) {
       log(e.toString(), error: e, stackTrace: s);
       AppConstants.handleError(e, s: s);
-      Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
+      if (!isClosed) {
+        Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
+      }
     }
   }
 
@@ -211,6 +225,7 @@ class HomeController extends GetxController
     } catch (e) {
       AppConstants.handleError(e);
     } finally {
+      polyline.value = null;
       passengerState.value = PassengerState.idle;
     }
   }
@@ -287,6 +302,7 @@ class HomeController extends GetxController
     } catch (e) {
       AppConstants.handleError(e);
     } finally {
+      polyline.value = null;
       passengerState.value = PassengerState.idle;
     }
   }
@@ -474,6 +490,8 @@ class HomeController extends GetxController
   RxString profileImage = ''.obs;
   RxString startLocation = ''.obs;
   RxString amount = ''.obs;
+  RxString discountAmount = ''.obs;
+  RxString totalPayable = ''.obs;
   RxString rideID = ''.obs;
   RxString vehicle = ''.obs;
 
@@ -500,6 +518,8 @@ class HomeController extends GetxController
         }
         rideID.value = response.data?.id ?? "";
         amount.value = response.data?.amount ?? "N/A";
+        discountAmount.value = response.data?.referralDiscount ?? "0";
+        totalPayable.value = response.data?.total ?? "N/A";
         passenger.value = response.data?.passenger ?? "";
         profileImage.value = response.data?.profileImage ?? "";
         vehicle.value = response.data?.vehicle ?? "";
@@ -560,6 +580,7 @@ class HomeController extends GetxController
       log('status $rideStatus');
 
       if (rideData == null || rideStatus.isEmpty) {
+        polyline.value = null;
         passengerState.value = PassengerState.idle;
         return;
       }
@@ -715,6 +736,7 @@ class HomeController extends GetxController
   }
 
   Future<void> postReview() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     try {
       if (reviewController.text.isEmpty && postRating != 0) {
         AppConstants.showToast(message: 'Select a rating and write your review');
@@ -781,14 +803,18 @@ class HomeController extends GetxController
   }
 
   void animateMarker(Rx<LatLng?> position, LatLng newLatLng, {bool isDriver = false}) {
+    if (isClosed) return;
+
     final oldLatLng = position.value ?? newLatLng;
 
     if (isDriver) {
       _driverAnim?.stop();
       _driverAnim?.dispose();
+      _driverAnim = null;
     } else {
       _pickupAnim?.stop();
       _pickupAnim?.dispose();
+      _pickupAnim = null;
     }
 
     final controller = AnimationController(
@@ -835,7 +861,7 @@ class HomeController extends GetxController
   }
 
   Future<void> launchWhatsApp({String message = ''}) async {
-    final Uri whatsapp = Uri.parse('https://wa.me/message/MM6RHYVHYARKM1');
+    final Uri whatsapp = Uri.parse('https://wa.me/918599099085');
     await launchUrl(whatsapp);
   }
 

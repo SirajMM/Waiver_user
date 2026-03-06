@@ -13,3 +13,9 @@
 -keepclasseswithmembers class * {
   public void onPayment*(...);
 }
+
+# Fix for R8 missing classes (Guava/J2ObjC)
+-dontwarn com.google.j2objc.annotations.RetainedWith
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+-dontwarn org.checkerframework.**

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -13,13 +14,10 @@ import 'package:waiver_user/view/home/widgets/initial_loading_bottomsheet.dart';
 import 'package:waiver_user/view/home/widgets/review_bottom_sheet.dart';
 import 'package:waiver_user/view/left_menu/left_menu_view.dart';
 
-import 'widgets/driver_arrived_bottom_sheet.dart';
-import 'widgets/going_to_destination_bottom_sheet.dart';
 import 'widgets/home_appbar.dart';
 import 'widgets/making_payment_bottom_sheet.dart';
-import 'widgets/reached_destination_bottom_sheet.dart';
 import 'widgets/search_destination_bottom_sheet.dart';
-import 'widgets/waiting_for_driver_bottom_sheet.dart';
+import 'widgets/ride_bottom_sheet.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -67,6 +65,7 @@ class HomeScreen extends StatelessWidget {
         child: Scaffold(
           extendBodyBehindAppBar: true,
           extendBody: false,
+          backgroundColor: Colors.transparent,
           appBar: HomePageAppBar(),
           bottomSheet: Obx(() {
             HomeController controller = Get.find<HomeController>();
@@ -78,16 +77,10 @@ class HomeScreen extends StatelessWidget {
                 sheet = controller.isLoading.value ? LoadingBottomSheet() : SearchDestination();
                 break;
               case PassengerState.waitingForDriver:
-                sheet = WaitingForDriverBottomSheet();
-                break;
               case PassengerState.driverArrived:
-                sheet = DriverArrivedBottomSheet();
-                break;
               case PassengerState.goingToDestination:
-                sheet = GoingToDestinationBottomSheet();
-                break;
               case PassengerState.reachedDestination:
-                sheet = ReachedDestinationBottomSheet();
+                sheet = RideBottomSheet();
                 break;
               case PassengerState.makingPayment:
                 sheet = MakingPaymentBottomSheet();
@@ -99,26 +92,24 @@ class HomeScreen extends StatelessWidget {
                 sheet = LoadingBottomSheet();
                 break;
             }
-            return controller.passengerState.value == PassengerState.review
-                ? ReviewBottomSheet()
-                : MeasureSize(
-                    key: _bottomSheetKey,
-                    onChange: (size) {
-                      if (size != null && controller.mapBottomPadding.value != size.height) {
-                        controller.mapBottomPadding.value = size.height;
-                      }
-                    },
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      transitionBuilder: (Widget child, Animation<double> animation) {
-                        return FadeTransition(opacity: animation, child: child);
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-                        child: sheet,
-                      ),
-                    ),
-                  );
+            return MeasureSize(
+              key: _bottomSheetKey,
+              onChange: (size) {
+                if (size != null && controller.mapBottomPadding.value != size.height) {
+                  controller.mapBottomPadding.value = size.height;
+                }
+              },
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (Widget child, Animation<double> animation) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+                  child: sheet,
+                ),
+              ),
+            );
           }),
           drawer: const LeftMenu(),
           body: SafeArea(
@@ -238,28 +229,41 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class MeasureSize extends StatefulWidget {
-  final Widget child;
+class MeasureSize extends SingleChildRenderObjectWidget {
   final ValueChanged<Size?> onChange;
 
-  const MeasureSize({super.key, required this.onChange, required this.child});
+  const MeasureSize({
+    Key? key,
+    required this.onChange,
+    required Widget child,
+  }) : super(key: key, child: child);
 
   @override
-  State<MeasureSize> createState() => _MeasureSizeState();
+  RenderObject createRenderObject(BuildContext context) {
+    return _MeasureSizeRenderObject(onChange);
+  }
+
+  @override
+  void updateRenderObject(BuildContext context, covariant _MeasureSizeRenderObject renderObject) {
+    renderObject.onChange = onChange;
+  }
 }
 
-class _MeasureSizeState extends State<MeasureSize> {
+class _MeasureSizeRenderObject extends RenderProxyBox {
+  ValueChanged<Size?> onChange;
   Size? oldSize;
 
+  _MeasureSizeRenderObject(this.onChange);
+
   @override
-  Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final size = context.size;
-      if (size != oldSize) {
-        oldSize = size;
-        widget.onChange(size);
-      }
-    });
-    return widget.child;
+  void performLayout() {
+    super.performLayout();
+    Size newSize = child?.size ?? Size.zero;
+    if (oldSize != newSize) {
+      oldSize = newSize;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        onChange(newSize);
+      });
+    }
   }
 }

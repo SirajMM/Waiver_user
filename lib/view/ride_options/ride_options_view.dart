@@ -687,7 +687,7 @@ class AddVehicleBottomSheet extends StatelessWidget {
                   width: 10.sp,
                 ),
                 Text(
-                  'Why adding vehichle?" Waiver reminds of\n document expiry',
+                  'Why adding vehicle?" Waiver reminds of\n document expiry',
                   style: TextStyle(color: AppColors.grey93),
                 ),
               ],
