@@ -14,8 +14,7 @@ class Tip {
 RidePaymentresponseModel ridePaymentresponseModelFromJson(String str) =>
     RidePaymentresponseModel.fromJson(json.decode(str));
 
-String ridePaymentresponseModelToJson(RidePaymentresponseModel data) =>
-    json.encode(data.toJson());
+String ridePaymentresponseModelToJson(RidePaymentresponseModel data) => json.encode(data.toJson());
 
 class RidePaymentresponseModel {
   int? status;
@@ -28,13 +27,10 @@ class RidePaymentresponseModel {
     this.data,
   });
 
-  factory RidePaymentresponseModel.fromJson(Map<String, dynamic> json) =>
-      RidePaymentresponseModel(
+  factory RidePaymentresponseModel.fromJson(Map<String, dynamic> json) => RidePaymentresponseModel(
         status: json["status"],
         message: json["message"],
-        data: json["data"] == null
-            ? null
-            : RidePaymentData.fromJson(json["data"]),
+        data: json["data"] == null ? null : RidePaymentData.fromJson(json["data"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -50,6 +46,7 @@ class RidePaymentData {
   String? promo;
   String? tax;
   String? total;
+  String? referralDiscount;
   String? ride;
   String? razorpayOrderId;
   String? paymentType;
@@ -60,18 +57,19 @@ class RidePaymentData {
       this.promo,
       this.tax,
       this.total,
+      this.referralDiscount,
       this.ride,
       this.razorpayOrderId,
       this.paymentType});
 
-  factory RidePaymentData.fromJson(Map<String, dynamic> json) =>
-      RidePaymentData(
+  factory RidePaymentData.fromJson(Map<String, dynamic> json) => RidePaymentData(
         fare: json["fare"],
         tip: json["tip"],
         promo: json["promo"],
         tax: json["tax"],
         total: json["total"],
         ride: json["ride"],
+        referralDiscount: json["referral_discount"],
         razorpayOrderId: json["razorpay_order_id"],
         paymentType: json["payment_type"],
       );
@@ -83,6 +81,7 @@ class RidePaymentData {
         "tax": tax,
         "total": total,
         "ride": ride,
+        "referral_discount": referralDiscount,
         "razorpay_order_id": razorpayOrderId,
         "payment_type": paymentType
       };

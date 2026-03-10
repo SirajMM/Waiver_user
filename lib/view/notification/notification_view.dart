@@ -39,8 +39,7 @@ class NotificationScreen extends StatelessWidget {
                             Column(
                               children: controller.notification
                                   .map((notification) =>
-                                      NotificationListingItem(
-                                          notification: notification))
+                                      NotificationListingItem(notification: notification))
                                   .toList(),
                             ),
                             GetX<NotificationController>(builder: (controller) {
@@ -58,48 +57,62 @@ class NotificationScreen extends StatelessWidget {
 
 class NotificationListingItem extends StatelessWidget {
   final NotificationModel notification;
-  NotificationListingItem({required this.notification});
+
+  const NotificationListingItem({super.key, required this.notification});
+
   @override
   Widget build(BuildContext context) {
+    final icon = notification.notificationType == NotificationType.cashBack
+        ? AppIcons.offers
+        : notification.notificationType == NotificationType.payment
+            ? AppIcons.wallet
+            : AppIcons.notification;
+
     return Container(
       margin: EdgeInsets.only(bottom: 10.sp),
       padding: EdgeInsets.all(15.sp),
       decoration: BoxDecoration(
-          color: context.theme.cardColor,
-          borderRadius: BorderRadius.circular(8.sp)),
+        color: context.theme.cardColor,
+        borderRadius: BorderRadius.circular(8.sp),
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CircleWithIcon(
-              height: 43.sp,
-              color: AppColors.black,
-              child: Image.asset(
-                notification.notificationType == NotificationType.cashBack
-                    ? AppIcons.offers
-                    : notification.notificationType == NotificationType.payment
-                        ? AppIcons.wallet
-                        : AppIcons.calender,
-                color: AppColors.white,
-                height: 25.sp,
-              )),
-          SizedBox(
-            width: 12.sp,
+            height: 43.sp,
+            color: AppColors.black,
+            child: Image.asset(
+              icon,
+              color: AppColors.white,
+              height: 25.sp,
+            ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                notification.title ?? "",
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-              ),
-              SizedBox(
-                height: 2.sp,
-              ),
-              Text(
-                notification.content ?? "",
-                style: TextStyle(fontSize: 12.sp, color: AppColors.grey93),
-              ),
-            ],
-          )
+          SizedBox(width: 12.sp),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  notification.title?.trim().isNotEmpty == true ? notification.title! : "Notification",
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: 2.sp),
+                Text(
+                  notification.content?.trim().isNotEmpty == true ? notification.content! : "",
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColors.grey93,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

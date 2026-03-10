@@ -37,7 +37,7 @@ class RideBottomSheet extends StatelessWidget {
               },
               onTap: () {
                 if (isMinimized) {
-                  controller.toggleRideSheet(); // Tap pill to expand
+                  controller.toggleRideSheet();
                 }
               },
               child: AnimatedContainer(
@@ -317,30 +317,45 @@ class RideBottomSheet extends StatelessWidget {
       key: const ValueKey('minimized_pill'),
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            CircleWithIcon(
-              height: 40.sp,
-              padding: EdgeInsets.all(8.sp),
-              color: AppColors.yellow230,
-              child: Image.asset(AppIcons.startAndStop),
-            ),
-            SizedBox(width: 12.sp),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  controller.driverName.toString().isEmpty ? "Driver" : controller.driverName.toString(),
-                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+        Expanded(
+          // 👈 important
+          child: Row(
+            children: [
+              CircleWithIcon(
+                height: 40.sp,
+                padding: EdgeInsets.all(8.sp),
+                color: AppColors.yellow230,
+                child: Image.asset(AppIcons.startAndStop),
+              ),
+              SizedBox(width: 12.sp),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      (controller.driverName.isNotEmpty) ? controller.driverName.value : "Driver",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      statusText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  statusText,
-                  style: TextStyle(fontSize: 13.sp, color: Colors.grey.shade600),
-                ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
         if (controller.passengerState.value == PassengerState.driverArrived ||
             controller.passengerState.value == PassengerState.reachedDestination)
@@ -348,9 +363,14 @@ class RideBottomSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text("OTP",
-                  style: TextStyle(
-                      fontSize: 10.sp, color: Colors.grey.shade600, fontWeight: FontWeight.w600)),
+              Text(
+                "OTP",
+                style: TextStyle(
+                  fontSize: 10.sp,
+                  color: Colors.grey.shade600,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               SizedBox(height: 2.sp),
               Row(
                 children: controller.otp
@@ -365,11 +385,17 @@ class RideBottomSheet extends StatelessWidget {
                             color: AppColors.yellow230,
                             borderRadius: BorderRadius.circular(4.sp),
                             border: Border.all(
-                                color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
+                              color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5),
+                            ),
                           ),
-                          child: Text(e,
-                              style: TextStyle(
-                                  color: AppColors.black, fontSize: 12.sp, fontWeight: FontWeight.bold)),
+                          child: Text(
+                            e,
+                            style: TextStyle(
+                              color: AppColors.black,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ))
                     .toList(),
               ),

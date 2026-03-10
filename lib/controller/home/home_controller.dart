@@ -35,7 +35,9 @@ import '../../core/widgets/ride_cancelled_dialog.dart';
 
 import '../../core/widgets/payment_dialog.dart';
 
-class HomeController extends GetxController with GetTickerProviderStateMixin implements GetxService {
+class HomeController extends GetxController
+    with GetTickerProviderStateMixin, WidgetsBindingObserver
+    implements GetxService {
   final HomeParser parser;
   HomeController({required this.parser});
 
@@ -66,6 +68,7 @@ class HomeController extends GetxController with GetTickerProviderStateMixin imp
   @override
   void onInit() async {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     reviewController = TextEditingController();
     try {
       currentLocation = AppConstants.locationData;
@@ -84,7 +87,7 @@ class HomeController extends GetxController with GetTickerProviderStateMixin imp
   }
 
   Future<void> _loadMapMarkers() async {
-    if (customIcon != null) return; // Already loaded
+    if (customIcon != null) return;
 
     List<Future> apis = [
       svgToBitmapDescriptor(AppIcons.mapMarker, size: 30),
@@ -115,12 +118,21 @@ class HomeController extends GetxController with GetTickerProviderStateMixin imp
   }
 
   @override
-  void dispose() {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      log("App Resumed: Syncing ride state...");
+      latestActiveRide();
+    }
+  }
+
+  @override
+  void onClose() {
     _driverAnim?.dispose();
     _pickupAnim?.dispose();
     socketChannel.sink.close();
     razorpay.clear();
-    super.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    super.onClose();
   }
 
   RxString paymentType = "".obs;
@@ -558,6 +570,7 @@ class HomeController extends GetxController with GetTickerProviderStateMixin imp
         promo = response.data?.promo;
         tax = response.data?.tax;
         fare = response.data?.fare;
+        discountAmount.value = response.data?.referralDiscount ?? "0";
         razorpayOrderId = response.data?.razorpayOrderId;
         paymentType.value = response.data?.paymentType ?? "";
       }
@@ -610,7 +623,7 @@ class HomeController extends GetxController with GetTickerProviderStateMixin imp
           }
 
           await getRideDetails(rideId: rideId);
-          await calculateRoute(); // Initial route calculation
+          await calculateRoute();
           passengerState.value = PassengerState.goingToDestination;
           break;
 

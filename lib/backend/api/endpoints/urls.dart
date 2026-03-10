@@ -7,7 +7,7 @@ class WebSocketUrl {
 enum Environment { uat, production }
 
 class AppUrls {
-  static Environment currentEnvironment = Environment.uat;
+  static Environment currentEnvironment = Environment.production;
 
   static String get base {
     switch (currentEnvironment) {

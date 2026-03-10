@@ -73,11 +73,8 @@ class AppConstants {
           return AppConstants.showToast(
               message: 'User not found. Please Re-login with valid phone number', duration: 8);
         }
-        errorMessage = error['message'] ??
-            (error['messages'] is List && error['messages'].isNotEmpty
-                ? error['messages'][0]['message']
-                : null) ??
-            'Something went wrong';
+
+        errorMessage = extractErrorMessage(error);
       } catch (_) {
         errorMessage = 'Something went wrong';
       }
@@ -106,6 +103,20 @@ class AppConstants {
     }
 
     AppConstants.showToast(message: errorMessage);
+  }
+
+  static String extractErrorMessage(dynamic error) {
+    final msg = error['message'];
+
+    if (msg is List && msg.isNotEmpty) {
+      return msg.first.toString();
+    }
+
+    if (msg is String) {
+      return msg;
+    }
+
+    return 'Something went wrong';
   }
 
   static String formatSecondsToHrAndMin(int totalSeconds) {

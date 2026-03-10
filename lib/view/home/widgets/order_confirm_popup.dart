@@ -24,7 +24,8 @@ class OrderConfirmPopUp extends StatelessWidget {
       canPop: false,
       child: Container(
         width: MediaQuery.of(context).size.width,
-        padding: EdgeInsets.all(paddingSize),
+        padding: EdgeInsets.fromLTRB(
+            paddingSize, paddingSize, paddingSize, MediaQuery.paddingOf(context).bottom),
         margin: EdgeInsets.all(paddingSize),
         decoration: BoxDecoration(
           color: context.theme.primaryColor,

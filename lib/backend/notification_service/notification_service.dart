@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/backend/model/home/home_model.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/controller/ride_option/ride_options_controller.dart';
@@ -67,70 +68,93 @@ class NotificationService {
     box.write(BoxKeys.paymentType, data.paymentType);
     if (!doNotShow) _showNotification(title: data.title ?? "", body: data.body ?? "");
 
-    HomeController homeController = Get.find<HomeController>();
+    HomeController? homeController;
+    if (Get.isRegistered<HomeController>()) {
+      homeController = Get.find<HomeController>();
+    }
 
     Interceptor.logNotificationBody(notification);
 
     final String rideId = data.rideId ?? "";
-    homeController.rideID.value = rideId;
+    if (homeController != null) {
+      homeController.rideID.value = rideId;
+    }
+
     final String rideStatus = data.rideStatus ?? "";
     switch (rideStatus) {
       case "ACD":
-        Get.find<RideOptionsController>().clearSelectedFields();
+        if (Get.isRegistered<RideOptionsController>()) {
+          Get.find<RideOptionsController>().clearSelectedFields();
+        }
         Get.until((route) => route.settings.name == AppRoutes.home);
-        homeController.passengerState.value = PassengerState.loading;
-        await homeController.getRideDetails(rideId: rideId);
-        homeController.passengerState.value = PassengerState.waitingForDriver;
+        if (homeController != null) {
+          homeController.passengerState.value = PassengerState.loading;
+          await homeController.getRideDetails(rideId: rideId);
+          homeController.passengerState.value = PassengerState.waitingForDriver;
+        }
         break;
 
       case "RDP":
-        homeController.passengerState.value = PassengerState.loading;
-        await homeController.getRideDetails(rideId: rideId);
-        await homeController.getOtp(type: "APO", rideId: rideId);
-        homeController.passengerState.value = PassengerState.driverArrived;
-        // homeController.driverPostion.value = null;
+        if (homeController != null) {
+          homeController.passengerState.value = PassengerState.loading;
+          await homeController.getRideDetails(rideId: rideId);
+          await homeController.getOtp(type: "APO", rideId: rideId);
+          homeController.passengerState.value = PassengerState.driverArrived;
+        }
         break;
 
       case "ONG":
-        homeController.passengerState.value = PassengerState.loading;
-        await homeController.getRideDetails(rideId: rideId);
-        homeController.passengerState.value = PassengerState.goingToDestination;
+        if (homeController != null) {
+          homeController.passengerState.value = PassengerState.loading;
+          await homeController.getRideDetails(rideId: rideId);
+          homeController.passengerState.value = PassengerState.goingToDestination;
+        }
         break;
 
       case "RDF":
-        homeController.passengerState.value = PassengerState.loading;
-        await homeController.getRideDetails(rideId: rideId);
-        await homeController.getOtp(type: "ADO", rideId: rideId);
-        homeController.passengerState.value = PassengerState.reachedDestination;
-        homeController.polyline.value = null;
+        if (homeController != null) {
+          homeController.passengerState.value = PassengerState.loading;
+          await homeController.getRideDetails(rideId: rideId);
+          await homeController.getOtp(type: "ADO", rideId: rideId);
+          homeController.passengerState.value = PassengerState.reachedDestination;
+          homeController.polyline.value = null;
+        }
         break;
 
       case "PID":
-        homeController.polyline.value = null;
-        homeController.passengerState.value = PassengerState.loading;
-        await homeController.getRideDetails(rideId: rideId);
-        await homeController.getRidePayment(rideId);
-        homeController.passengerState.value = PassengerState.makingPayment;
+        if (homeController != null) {
+          homeController.polyline.value = null;
+          homeController.passengerState.value = PassengerState.loading;
+          await homeController.getRideDetails(rideId: rideId);
+          await homeController.getRidePayment(rideId);
+          homeController.passengerState.value = PassengerState.makingPayment;
+        }
         break;
 
       case "CAD":
-        homeController.passengerState.value = PassengerState.idle;
-        homeController.destinationLocation.value = null;
-        homeController.driverPostion.value = null;
-        homeController.polyline.value = null;
+        if (homeController != null) {
+          homeController.passengerState.value = PassengerState.idle;
+          homeController.destinationLocation.value = null;
+          homeController.driverPostion.value = null;
+          homeController.polyline.value = null;
+        }
         Get.dialog(RideCancelledDialog(isCancelledUser: false));
         break;
 
       case "COD":
         if (Get.isDialogOpen ?? false) Get.back();
-        homeController.passengerState.value = PassengerState.idle;
-        homeController.driverPostion.value = null;
-        homeController.destinationLocation.value = null;
-        homeController.polyline.value = null;
+        if (homeController != null) {
+          homeController.passengerState.value = PassengerState.idle;
+          homeController.driverPostion.value = null;
+          homeController.destinationLocation.value = null;
+          homeController.polyline.value = null;
+        }
         break;
 
       case "RID":
-        homeController.passengerState.value = PassengerState.review;
+        if (homeController != null) {
+          homeController.passengerState.value = PassengerState.review;
+        }
         if (Get.isDialogOpen ?? false) Get.back();
         break;
 
@@ -157,14 +181,32 @@ class NotificationService {
   }
 
   static Future<void> backgroundNotificationHandles({required RemoteMessage notification}) async {
+    // 1. Ensure GetStorage is ready (even though handled in main.dart handler)
+    await GetStorage.init();
+
+    // 2. Parse data
+    OrderDetailsModel data = OrderDetailsModel.fromJson(notification.data);
+
+    // 3. Persist immediately (This is the background sync)
+    if (data.rideId != null) box.write(BoxKeys.rideId, data.rideId);
+    if (data.paymentType != null) box.write(BoxKeys.paymentType, data.paymentType);
+
+    // 4. Try to communicate with foreground
     final SendPort? sendPort = IsolateNameServer.lookupPortByName('main_send_port');
     if (sendPort != null) {
       sendPort.send({
-        'title': notification.data['title'] ?? '',
-        'body': notification.data['body'] ?? '',
+        'title': data.title ?? notification.notification?.title ?? 'New Update',
+        'body': data.body ?? notification.notification?.body ?? '',
         'data': notification.data,
       });
-      print('notification data :${notification.data} ');
+      print('notification data sent to foreground isolate');
+    } else {
+      // 5. Fallback: Foreground is dead, show notification directly from background isolate
+      _showNotification(
+        title: data.title ?? notification.notification?.title ?? 'New Update',
+        body: data.body ?? notification.notification?.body ?? '',
+      );
+      print('Foreground isolate not found. Showing notification from background isolate.');
     }
   }
 

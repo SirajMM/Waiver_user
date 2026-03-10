@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/colors/app_colors.dart';
 import 'package:waiver_user/core/widgets/app_buttons.dart';
@@ -96,6 +97,13 @@ class MakingPaymentBottomSheet extends StatelessWidget {
                   InvoiceListingItem(
                     text: "Tax",
                     amount: controller.tax,
+                  ),
+                  SizedBox(
+                    height: 15.sp,
+                  ),
+                  InvoiceListingItem(
+                    text: "Discount",
+                    amount: controller.discountAmount.value,
                   ),
                   Container(
                     margin: EdgeInsets.symmetric(vertical: 10.sp),

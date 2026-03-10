@@ -51,6 +51,7 @@ void startReceivePort() {
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await GetStorage.init();
   NotificationService.backgroundNotificationHandles(notification: message);
   log("Handling a background message");
 }

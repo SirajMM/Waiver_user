@@ -20,123 +20,135 @@ class SetupAccountScreen extends StatelessWidget {
     return Scaffold(
         appBar: CustomAppBar(title: '', showBackButton: false),
         resizeToAvoidBottomInset: false,
-        bottomSheet: Container(
-            margin: EdgeInsets.fromLTRB(15.sp, 0, 15.sp, 30.sp),
-            height: 52.sp,
-            child: GetX<SetupAccountController>(
-              builder: (ctl) {
-                return GreenButton(
-                  isLoading: ctl.isLoading.value,
-                  text: "Register",
-                  onTap: () => setupAccountController.next(),
-                );
-              },
-            )),
-        body: Form(
-          key: setupAccountController.formKeyforSetupAccount,
-          child: ListView(
-            shrinkWrap: true,
-            padding: EdgeInsets.symmetric(horizontal: 15.sp),
-            children: [
-              SizedBox(
-                height: 25.sp,
-              ),
-              Text(
-                "Verified. Final step: Form filling",
-                style: context.theme.textTheme.headlineMedium,
-              ),
-              SizedBox(
-                height: 14.sp,
-              ),
-              Text(
-                "Your name helps drivers identify you.\r\nAn email address lets us share receipts.",
-                style: TextStyle(
-                    color: AppColors.grey93, fontSize: 16.sp, height: 1, fontWeight: FontWeight.w200),
-              ),
-              SizedBox(
-                height: 25.sp,
-              ),
-              const NameTextField(),
-              SizedBox(
-                height: 16.sp,
-              ),
-              const EmailTextField(),
-              SizedBox(
-                height: 16.sp,
-              ),
-              AppDropDownFormField(
-                header: 'Gender',
-                placeHolder: 'Gender',
-                itemList: setupAccountController.genderList,
-                onChange: (GenderModel? gender) {
-                  setupAccountController.selectedGender = gender;
-                },
-                value: setupAccountController.selectedGender,
-                label: (GenderModel gender) => gender.label,
-              ),
-              SizedBox(
-                height: 16.sp,
-              ),
-              AppTextFormField(
-                controller: setupAccountController.controllerReferral,
-                header: "",
-                // key: setupAccountController.formKeyforSetupAccount,
-                placeHolder: "Referral Code (Optional)",
-              ),
-              SizedBox(
-                height: 16.sp,
-              ),
-              Row(
-                children: [
-                  GetX<SetupAccountController>(builder: (controller) {
-                    return Checkbox(
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        value: controller.isAgreedToTermsAndConditions.value,
-                        onChanged: (isAgreed) {
-                          controller.isAgreedToTermsAndConditions.value =
-                              !controller.isAgreedToTermsAndConditions.value;
-                          controller.showTermsAndConditionsError.value = false;
-                        });
-                  }),
-                  SizedBox(
-                    width: 5.sp,
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      launchUrl(setupAccountController.url);
-                    },
-                    child: RichText(
-                        text: TextSpan(
-                            text: "I agree to the ",
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              color: AppColors.grey93,
-                            ),
-                            children: [
-                          TextSpan(
-                              text: "Terms and Condition",
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                color: AppColors.blue,
-                              ))
-                        ])),
-                  )
-                ],
-              ),
-              GetX<SetupAccountController>(builder: (controller) {
-                return controller.showTermsAndConditionsError.value
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+        body: SafeArea(
+          bottom: true,
+          child: Form(
+            key: setupAccountController.formKeyforSetupAccount,
+            child: Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.symmetric(horizontal: 15.sp),
+                    children: [
+                      SizedBox(
+                        height: 25.sp,
+                      ),
+                      Text(
+                        "All set! Please complete the final details.",
+                        style: context.theme.textTheme.headlineMedium,
+                      ),
+                      SizedBox(
+                        height: 14.sp,
+                      ),
+                      Text(
+                        "Your name helps drivers identify you.\r\nAn email address lets us share receipts.",
+                        style: TextStyle(
+                            color: AppColors.grey93,
+                            fontSize: 16.sp,
+                            height: 1,
+                            fontWeight: FontWeight.w200),
+                      ),
+                      SizedBox(
+                        height: 25.sp,
+                      ),
+                      const NameTextField(),
+                      SizedBox(
+                        height: 16.sp,
+                      ),
+                      const EmailTextField(),
+                      SizedBox(
+                        height: 16.sp,
+                      ),
+                      AppDropDownFormField(
+                        header: 'Gender',
+                        placeHolder: 'Gender',
+                        itemList: setupAccountController.genderList,
+                        onChange: (GenderModel? gender) {
+                          setupAccountController.selectedGender = gender;
+                        },
+                        value: setupAccountController.selectedGender,
+                        label: (GenderModel gender) => gender.label,
+                      ),
+                      SizedBox(
+                        height: 16.sp,
+                      ),
+                      AppTextFormField(
+                        controller: setupAccountController.controllerReferral,
+                        header: "",
+                        // key: setupAccountController.formKeyforSetupAccount,
+                        placeHolder: "Referral Code (Optional)",
+                      ),
+                      SizedBox(
+                        height: 16.sp,
+                      ),
+                      Row(
                         children: [
-                          Text(
-                            "Please agree to Terms and Conditions",
-                            style: TextStyle(fontSize: 14.sp, color: AppColors.red),
+                          GetX<SetupAccountController>(builder: (controller) {
+                            return Checkbox(
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                value: controller.isAgreedToTermsAndConditions.value,
+                                onChanged: (isAgreed) {
+                                  controller.isAgreedToTermsAndConditions.value =
+                                      !controller.isAgreedToTermsAndConditions.value;
+                                  controller.showTermsAndConditionsError.value = false;
+                                });
+                          }),
+                          SizedBox(
+                            width: 5.sp,
                           ),
+                          GestureDetector(
+                            onTap: () {
+                              launchUrl(setupAccountController.url);
+                            },
+                            child: RichText(
+                                text: TextSpan(
+                                    text: "I agree to the ",
+                                    style: TextStyle(
+                                      fontSize: 16.sp,
+                                      color: AppColors.grey93,
+                                    ),
+                                    children: [
+                                  TextSpan(
+                                      text: "Terms and Condition",
+                                      style: TextStyle(
+                                        fontSize: 16.sp,
+                                        color: AppColors.blue,
+                                      ))
+                                ])),
+                          )
                         ],
-                      )
-                    : SizedBox.shrink();
-              })
-            ],
+                      ),
+                      GetX<SetupAccountController>(builder: (controller) {
+                        return controller.showTermsAndConditionsError.value
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "Please agree to Terms and Conditions",
+                                    style: TextStyle(fontSize: 14.sp, color: AppColors.red),
+                                  ),
+                                ],
+                              )
+                            : SizedBox.shrink();
+                      })
+                    ],
+                  ),
+                ),
+                Container(
+                    margin: EdgeInsets.fromLTRB(15.sp, 0, 15.sp, 30.sp),
+                    height: 52.sp,
+                    child: GetX<SetupAccountController>(
+                      builder: (ctl) {
+                        return GreenButton(
+                          isLoading: ctl.isLoading.value,
+                          text: "Register",
+                          onTap: () => setupAccountController.next(),
+                        );
+                      },
+                    )),
+              ],
+            ),
           ),
         ));
   }
@@ -158,6 +170,11 @@ class NameTextField extends StatelessWidget {
       ],
       smartDashesType: SmartDashesType.enabled,
       maxLines: 1,
+      validator: (value) {
+        if (value == null || value.trim().isEmpty) return 'Full Name is required';
+        if (value.length < 3) return 'Full Name must be at least 3 characters long';
+        return null;
+      },
       decoration: InputDecoration(
         isDense: false,
         hintText: "Full Name",
