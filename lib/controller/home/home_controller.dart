@@ -120,8 +120,7 @@ class HomeController extends GetxController
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      log("App Resumed: Syncing ride state...");
-      latestActiveRide();
+      if (Get.currentRoute == AppRoutes.getHome()) latestActiveRide();
     }
   }
 
@@ -170,7 +169,6 @@ class HomeController extends GetxController
     } catch (e, stackTrace) {
       debugPrint('Error: $e');
       debugPrint('Stack Trace: $stackTrace');
-      print(options);
     }
   }
 
@@ -208,7 +206,7 @@ class HomeController extends GetxController
         onError: (error, s) {
           log(error.toString(), error: error, stackTrace: s);
           if (!isClosed) {
-            Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
+            // Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
           }
         },
         onDone: () {
@@ -219,16 +217,16 @@ class HomeController extends GetxController
       );
     } catch (e, s) {
       log(e.toString(), error: e, stackTrace: s);
-      AppConstants.handleError(e, s: s);
+      AppConstants.handleError('Error in getting driver location.', s: s);
       if (!isClosed) {
-        Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
+        // Future.delayed(const Duration(seconds: 5), () => getDriverPosition());
       }
     }
   }
 
   Future<void> checkoutCashPayment() async {
     try {
-      passengerState.value == PassengerState.loading;
+      passengerState.value = PassengerState.loading;
       PaymentSuccessModel response =
           await ApiServices.cashPayment(body: {"ride_id": box.read(BoxKeys.rideId)});
       if (response.status == 200) {
@@ -529,7 +527,7 @@ class HomeController extends GetxController
           tripType.value = "Cab";
         }
         rideID.value = response.data?.id ?? "";
-        amount.value = response.data?.amount ?? "N/A";
+        amount.value = response.data?.fare ?? "N/A";
         discountAmount.value = response.data?.referralDiscount ?? "0";
         totalPayable.value = response.data?.total ?? "N/A";
         passenger.value = response.data?.passenger ?? "";

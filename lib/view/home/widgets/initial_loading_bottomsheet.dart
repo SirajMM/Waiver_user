@@ -1,144 +1,118 @@
-import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:waiver_user/core/colors/app_colors.dart';
+import 'package:waiver_user/core/widgets/loading_animation.dart';
 
-import '../../../core/colors/app_colors.dart';
-
-class LoadingBottomSheet extends StatefulWidget {
-  const LoadingBottomSheet({Key? key}) : super(key: key);
-
-  @override
-  State<LoadingBottomSheet> createState() => _LoadingBottomSheetState();
-}
-
-class _LoadingBottomSheetState extends State<LoadingBottomSheet> {
-  String dots = "";
-  Timer? timer;
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(milliseconds: 500), (t) {
-      setState(() {
-        if (dots.length < 3) {
-          dots += ".";
-        } else {
-          dots = "";
-        }
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    super.dispose();
-  }
+class LoadingBottomSheet extends StatelessWidget {
+  final String? message;
+  const LoadingBottomSheet({Key? key, this.message}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 20.sp),
+          decoration: BoxDecoration(
+            color: AppColors.white.withOpacity(0.85),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            border: Border.all(color: AppColors.white.withOpacity(0.2)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.white.withOpacity(0.9),
+                AppColors.grey249.withOpacity(0.8),
+              ],
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Small drag handle
-              Center(
-                child: Container(
-                  width: 50,
-                  height: 5,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+              // Premium handle
+              Container(
+                width: 40.sp,
+                height: 4.sp,
+                decoration: BoxDecoration(
+                  color: AppColors.grey229,
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
+              SizedBox(height: 30.sp),
 
-              // Title shimmer
+              // Animated Loading Icon
+              Container(
+                padding: EdgeInsets.all(16.sp),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.blue.withOpacity(0.1),
+                ),
+                child: LoadingAnimationDots(
+                  width: 60.sp,
+                  height: 20.sp,
+                ),
+              ),
+              SizedBox(height: 24.sp),
+
+              // Title with Shimmer
               Shimmer.fromColors(
-                baseColor: Colors.grey.shade300,
-                highlightColor: Colors.grey.shade100,
-                child: Container(
-                  height: 20,
-                  width: 160,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(8),
+                baseColor: AppColors.black,
+                highlightColor: AppColors.blue,
+                child: Text(
+                  message ?? "Fetching Data",
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 12.sp),
 
-              // Fake search bar shimmer
+              // Subtitle
+              Text(
+                "Please wait while we process your request...",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  color: AppColors.grey93,
+                  height: 1.5,
+                ),
+              ),
+              SizedBox(height: 32.sp),
+
+              // Decorative shimmers for "eye-catching" effect
               Row(
                 children: [
-                  Expanded(
-                    child: Shimmer.fromColors(
-                      baseColor: Colors.grey.shade300,
-                      highlightColor: Colors.grey.shade100,
-                      child: Container(
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    flex: 5,
-                    child: Stack(
-                      alignment: AlignmentDirectional.center,
-                      children: [
-                        Shimmer.fromColors(
-                          baseColor: Colors.grey.shade300,
-                          highlightColor: Colors.grey.shade100,
-                          child: Container(
-                            height: 50,
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade300,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 119,
-                          child: Text(
-                            "Fetching Data$dots",
-                            style: TextStyle(
-                              color: AppColors.grey93,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: _buildDecorativeShimmer()),
+                  SizedBox(width: 12.sp),
+                  Expanded(child: _buildDecorativeShimmer()),
                 ],
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 10.sp),
             ],
           ),
         ),
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.black26,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-          ),
-        )
-      ],
+      ),
+    );
+  }
+
+  Widget _buildDecorativeShimmer() {
+    return Shimmer.fromColors(
+      baseColor: AppColors.grey229.withOpacity(0.5),
+      highlightColor: AppColors.white,
+      child: Container(
+        height: 8.sp,
+        decoration: BoxDecoration(
+          color: AppColors.grey229,
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
     );
   }
 }

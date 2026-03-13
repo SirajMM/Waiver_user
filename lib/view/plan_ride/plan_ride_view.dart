@@ -44,7 +44,7 @@ class PlanRideScreen extends StatelessWidget {
                     SizedBox(height: 10.sp),
                     if (!homeController.isFromFav.value)
                       SolidButton(
-                          width: 255.w,
+                          // width: 255.w,
                           height: 35.h,
                           buttonColor: AppColors.white,
                           borderColor: AppColors.grey93,

@@ -489,7 +489,7 @@ class ApiServices extends GetxService {
   }
 
   static Future<InviteFriendsResponse> getReferralCode() async {
-    final response = await http.get(
+    final response = await Interceptor().get(
       AppUrls.getUri(AppUrls.getReferralCode),
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',

@@ -70,7 +70,7 @@ class HomeScreen extends StatelessWidget {
           bottomSheet: Obx(() {
             HomeController controller = Get.find<HomeController>();
 
-            Widget sheet;
+            Widget sheet = SizedBox();
 
             switch (controller.passengerState.value) {
               case PassengerState.idle:
@@ -82,34 +82,35 @@ class HomeScreen extends StatelessWidget {
               case PassengerState.reachedDestination:
                 sheet = RideBottomSheet();
                 break;
+              case PassengerState.review:
+                break;
               case PassengerState.makingPayment:
                 sheet = MakingPaymentBottomSheet();
-                break;
-              case PassengerState.review:
-                sheet = ReviewBottomSheet();
                 break;
               case PassengerState.loading:
                 sheet = LoadingBottomSheet();
                 break;
             }
-            return MeasureSize(
-              key: _bottomSheetKey,
-              onChange: (size) {
-                if (size != null && controller.mapBottomPadding.value != size.height) {
-                  controller.mapBottomPadding.value = size.height;
-                }
-              },
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                transitionBuilder: (Widget child, Animation<double> animation) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-                  child: sheet,
-                ),
-              ),
-            );
+            return controller.passengerState.value == PassengerState.review
+                ? ReviewBottomSheet()
+                : MeasureSize(
+                    key: _bottomSheetKey,
+                    onChange: (size) {
+                      if (size != null && controller.mapBottomPadding.value != size.height) {
+                        controller.mapBottomPadding.value = size.height;
+                      }
+                    },
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      transitionBuilder: (Widget child, Animation<double> animation) {
+                        return FadeTransition(opacity: animation, child: child);
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+                        child: sheet,
+                      ),
+                    ),
+                  );
           }),
           drawer: const LeftMenu(),
           body: SafeArea(

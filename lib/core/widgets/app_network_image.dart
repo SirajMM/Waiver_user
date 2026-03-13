@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -35,6 +37,7 @@ class AppNetworkImage extends StatelessWidget {
         width: width ?? 50.sp,
         fit: fit ?? BoxFit.cover,
         errorBuilder: (context, error, stackTrace) {
+          log("image url :$fullImageUrl");
           return isProfile ?? false
               ? Container(
                   padding: EdgeInsets.all(7.sp),

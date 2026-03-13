@@ -73,6 +73,7 @@ class SearchDestination extends StatelessWidget {
                             ? Icon(CupertinoIcons.map_pin_ellipse)
                             : SvgPicture.asset(
                                 AppIcons.searchIcon,
+                                height: 15,
                                 color: AppColors.grey93,
                               ),
                       ),

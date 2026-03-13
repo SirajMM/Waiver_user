@@ -229,6 +229,7 @@ class RideData {
   String? rideStatus;
   String? rideType;
   String? amount;
+  String? fare;
   bool? isPaid;
   dynamic paidTime;
   dynamic created;
@@ -263,6 +264,7 @@ class RideData {
     this.rideStatus,
     this.rideType,
     this.amount,
+    this.fare,
     this.isPaid,
     this.paidTime,
     this.created,
@@ -302,6 +304,7 @@ class RideData {
         rideStatus: json["ride_status"],
         rideType: json["ride_type"],
         amount: json["amount"],
+        fare: json["fare"],
         isPaid: json["is_paid"],
         paidTime: json["paid_time"],
         created: json["created"],
@@ -337,6 +340,7 @@ class RideData {
         "ride_status": rideStatus,
         "ride_type": rideType,
         "amount": amount,
+        "fare": fare,
         "is_paid": isPaid,
         "paid_time": paidTime,
         "created": created,
@@ -418,6 +422,7 @@ class RideDetailsData {
   String? rideStatus;
   String? rideType;
   String? amount;
+  String? fare;
   String? profileImage;
   bool? isPaid;
   dynamic paidTime;
@@ -450,6 +455,7 @@ class RideDetailsData {
       this.rideStatus,
       this.rideType,
       this.amount,
+      this.fare,
       this.isPaid,
       this.paidTime,
       this.created,
@@ -482,6 +488,7 @@ class RideDetailsData {
         rideStatus: json["ride_status"],
         rideType: json["ride_type"],
         amount: json["amount"],
+        fare: json["fare"],
         isPaid: json["is_paid"],
         paidTime: json["paid_time"],
         created: json["created"],
@@ -516,6 +523,7 @@ class RideDetailsData {
         "ride_status": rideStatus,
         "ride_type": rideType,
         "amount": amount,
+        "fare": fare,
         "is_paid": isPaid,
         "paid_time": paidTime,
         "created": created,
