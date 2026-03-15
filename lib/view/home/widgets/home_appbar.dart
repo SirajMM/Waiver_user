@@ -20,7 +20,6 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       backgroundColor: Colors.transparent,
       titleSpacing: 0,
-      leading: const SizedBox.shrink(),
       leadingWidth: 0,
       automaticallyImplyLeading: false,
       title: Obx(() {
@@ -59,6 +58,7 @@ class HomePageAppBar extends StatelessWidget implements PreferredSizeWidget {
                         child: Container(
                           clipBehavior: Clip.antiAlias,
                           alignment: Alignment.center,
+                          padding: EdgeInsets.symmetric(horizontal: 6.w),
                           decoration: BoxDecoration(
                               color: context.theme.primaryColor,
                               borderRadius: BorderRadius.circular(12.sp),

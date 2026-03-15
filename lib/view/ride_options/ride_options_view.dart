@@ -1,5 +1,8 @@
 import 'package:bottom_picker/bottom_picker.dart';
+import 'package:bottom_picker/resources/arrays.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:waiver_user/backend/model/ride_option/ride_options_model.dart';
@@ -731,6 +734,13 @@ class SchedulePopUp extends StatelessWidget {
           ),
         ],
       ),
+      pickerThemeData: CupertinoTextThemeData(
+        dateTimePickerTextStyle: TextStyle(
+          color: context.theme.textTheme.bodyMedium?.color,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       buttonStyle: BoxDecoration(
         color: AppColors.yellow230,
         borderRadius: BorderRadius.circular(8),
@@ -747,6 +757,9 @@ class SchedulePopUp extends StatelessWidget {
           ),
         ),
       ),
+      onChange: (p0) {
+        HapticFeedback.selectionClick();
+      },
       onSubmit: (date) async {
         rideOptionsController.isSchedule = true;
         rideOptionsController.bookingTime = date;
@@ -766,6 +779,7 @@ class SchedulePopUp extends StatelessWidget {
         } else {
           rideOptionsController.bookRide();
         }
+        HapticFeedback.selectionClick();
       },
       minDateTime: minAllowedTime,
       maxDateTime: now.add(const Duration(days: 2)),

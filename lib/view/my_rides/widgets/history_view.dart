@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../controller/my_rides/my_rides_controller.dart';
@@ -25,16 +26,27 @@ class HistoryView extends StatelessWidget {
           text: "Empty rides",
         );
       }
-      return ListView(
+      return CustomScrollView(
         controller: controller.scrollController,
-        shrinkWrap: true,
-        children: [
-          ...controller.ridesData.map((element) => MyRideWidget(item: element)).toList(),
-          AnimatedSwitcher(
-            duration: Duration(milliseconds: 300),
-            child: controller.total == controller.ridesData.length
-                ? SizedBox.shrink()
-                : LoadingBarsAnimation(height: 200),
+        slivers: [
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                if (index < controller.ridesData.length) {
+                  return MyRideWidget(item: controller.ridesData[index]);
+                }
+                return null;
+              },
+              childCount: controller.ridesData.length,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Obx(() => AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  child: controller.total == controller.ridesData.length
+                      ? const SizedBox.shrink()
+                      : const LoadingBarsAnimation(height: 200),
+                )),
           ),
         ],
       );

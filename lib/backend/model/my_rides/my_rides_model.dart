@@ -7,8 +7,7 @@ import '../booking/booking_model.dart';
 GetRidesResponseModel getRidesResponseModelFromJson(String str) =>
     GetRidesResponseModel.fromJson(json.decode(str));
 
-String getRidesResponseModelToJson(GetRidesResponseModel data) =>
-    json.encode(data.toJson());
+String getRidesResponseModelToJson(GetRidesResponseModel data) => json.encode(data.toJson());
 
 class GetRidesResponseModel {
   int? status;
@@ -21,8 +20,7 @@ class GetRidesResponseModel {
     this.data,
   });
 
-  factory GetRidesResponseModel.fromJson(Map<String, dynamic> json) =>
-      GetRidesResponseModel(
+  factory GetRidesResponseModel.fromJson(Map<String, dynamic> json) => GetRidesResponseModel(
         status: json["status"],
         message: json["message"],
         data: json["data"] == null ? null : RideData.fromJson(json["data"]),
@@ -54,17 +52,14 @@ class RideData {
         previous: json["previous"],
         results: json["results"] == null
             ? []
-            : List<Result>.from(
-                json["results"]!.map((x) => Result.fromJson(x))),
+            : List<Result>.from(json["results"]!.map((x) => Result.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
         "count": count,
         "next": next,
         "previous": previous,
-        "results": results == null
-            ? []
-            : List<dynamic>.from(results!.map((x) => x.toJson())),
+        "results": results == null ? [] : List<dynamic>.from(results!.map((x) => x.toJson())),
       };
 }
 
@@ -83,7 +78,9 @@ class Result {
   String? distance;
   String? rideStatus;
   String? rideType;
-  String? amount;
+  String? fare;
+  String? referralDiscount;
+  String? total;
   String? driverProfileImage;
   bool? isPaid;
   RxBool? isFavDriver;
@@ -114,7 +111,9 @@ class Result {
     this.distance,
     this.rideStatus,
     this.rideType,
-    this.amount,
+    this.fare,
+    this.referralDiscount,
+    this.total,
     this.isPaid,
     this.isFavDriver,
     this.isFaveIconLoading,
@@ -138,28 +137,24 @@ class Result {
         startLocationLong: json["start_location_long"],
         endLocationLat: json["end_location_lat"],
         endLocationLong: json["end_location_long"],
-        startTime: json["start_time"] == null
-            ? null
-            : DateTime.parse(json["start_time"]),
+        startTime: json["start_time"] == null ? null : DateTime.parse(json["start_time"]),
         endTime: json["end_time"],
         duration: json["duration"],
         distance: json["distance"],
         rideStatus: json["ride_status"],
         rideType: json["ride_type"],
         driverProfileImage: json["driver_profile_image"],
-        amount: json["amount"].toString(),
+        fare: json["fare"].toString(),
+        referralDiscount: json["referral_discount"].toString(),
+        total: json["total"].toString(),
         isPaid: json["is_paid"],
         isFavDriver: RxBool(json["is_favourite_driver"]),
         isFaveIconLoading: RxBool(false),
         paidTime: json["paid_time"],
         rating: json["rating"].toString(),
         created: json["created"],
-        createdAt: json["created_at"] == null
-            ? null
-            : DateTime.parse(json["created_at"]),
-        updatedAt: json["updated_at"] == null
-            ? null
-            : DateTime.parse(json["updated_at"]),
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         driver: json["driver"],
         passenger: json["passenger"],
         userVehicle: json["user_vehicle"],
@@ -182,7 +177,9 @@ class Result {
         "distance": distance,
         "ride_status": rideStatus,
         "ride_type": rideType,
-        "amount": amount,
+        "fare": fare,
+        "referral_discount": referralDiscount,
+        "total": total,
         "is_paid": isPaid,
         "is_favourite_driver": isFavDriver!.value,
         "paid_time": paidTime,
@@ -197,15 +194,33 @@ class Result {
         "user_vehicle": userVehicle,
         "driver_type": driverType,
       };
+  String get statusLabel {
+    switch (rideStatus) {
+      case 'PDG':
+        return 'Pending';
+      case 'PCD':
+        return 'Paid';
+      case 'FLD':
+        return 'Failed';
+      default:
+        return rideStatus ?? '';
+    }
+  }
+  // String get paymentLabel {
+  //   switch (paymentType) {
+  //     case 'CSH': return 'Cash';
+  //     case 'ONL': return 'Online';
+  //     case 'WLT': return 'Wallet';
+  //     default:    return paymentType;
+  //   }
+  // }
 }
 
 // Function to parse JSON data for adding a favorite driver response
-AddFavoriteDriverResponseModel addFavoriteDriverResponseModelFromJson(
-        String str) =>
+AddFavoriteDriverResponseModel addFavoriteDriverResponseModelFromJson(String str) =>
     AddFavoriteDriverResponseModel.fromJson(json.decode(str));
 
-String addFavoriteDriverResponseModelToJson(
-        AddFavoriteDriverResponseModel data) =>
+String addFavoriteDriverResponseModelToJson(AddFavoriteDriverResponseModel data) =>
     json.encode(data.toJson());
 
 // Response model for adding a favorite driver

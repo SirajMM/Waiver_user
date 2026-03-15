@@ -72,5 +72,10 @@
 	</array>
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<key>LSApplicationQueriesSchemes</key>
+    <array>
+      <string>comgooglemaps</string>
+      <string>google.navigation</string>
+    </array>
 </dict>
 </plist>

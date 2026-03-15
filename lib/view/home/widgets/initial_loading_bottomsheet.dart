@@ -19,15 +19,15 @@ class LoadingBottomSheet extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 20.sp),
           decoration: BoxDecoration(
-            color: AppColors.white.withOpacity(0.85),
+            color: AppColors.white.withValues(alpha: 0.85),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-            border: Border.all(color: AppColors.white.withOpacity(0.2)),
+            border: Border.all(color: AppColors.white.withValues(alpha: (0.2))),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                AppColors.white.withOpacity(0.9),
-                AppColors.grey249.withOpacity(0.8),
+                AppColors.white.withValues(alpha: 0.9),
+                AppColors.grey249.withValues(alpha: 0.8),
               ],
             ),
           ),
@@ -50,7 +50,7 @@ class LoadingBottomSheet extends StatelessWidget {
                 padding: EdgeInsets.all(16.sp),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.blue.withOpacity(0.1),
+                  color: AppColors.blue.withValues(alpha: (0.1)),
                 ),
                 child: LoadingAnimationDots(
                   width: 60.sp,
@@ -104,7 +104,7 @@ class LoadingBottomSheet extends StatelessWidget {
 
   Widget _buildDecorativeShimmer() {
     return Shimmer.fromColors(
-      baseColor: AppColors.grey229.withOpacity(0.5),
+      baseColor: AppColors.grey229.withValues(alpha: (0.5)),
       highlightColor: AppColors.white,
       child: Container(
         height: 8.sp,
