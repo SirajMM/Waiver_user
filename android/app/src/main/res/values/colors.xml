@@ -1,4 +1,6 @@
 
 <resources>
 <color name="notification_color">#010101</color>
+<!-- Same as AppColors.yellow230 (Flutter splash), so launch -> splash has no flash. -->
+<color name="splash_background">#E9F54F</color>
 </resources>

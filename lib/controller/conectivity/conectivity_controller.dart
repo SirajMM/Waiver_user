@@ -7,12 +7,14 @@ import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:location/location.dart';
 
 class NetworkController extends GetxService {
-  final InternetConnectionChecker connectionChecker = InternetConnectionChecker.instance;
+  final InternetConnectionChecker connectionChecker =
+      InternetConnectionChecker.instance;
   late final StreamSubscription<InternetConnectionStatus> subscription;
   String? _currentMessage;
   bool _isFirstCheck = true;
 
-  final InternetConnectionChecker customChecker = InternetConnectionChecker.createInstance(
+  final InternetConnectionChecker customChecker =
+      InternetConnectionChecker.createInstance(
     slowConnectionConfig: SlowConnectionConfig(
       enableToCheckForSlowConnection: true,
       slowConnectionThreshold: const Duration(seconds: 4),
@@ -21,7 +23,8 @@ class NetworkController extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    subscription = connectionChecker.onStatusChange.listen(_updateConnectionStatus);
+    subscription =
+        connectionChecker.onStatusChange.listen(_updateConnectionStatus);
     Geolocator.getServiceStatusStream().listen(_requestPermission);
   }
 
@@ -102,10 +105,20 @@ class NetworkController extends GetxService {
     }
   }
 
+  bool _requestingService = false;
+
+  /// Asks once to turn GPS back on each time it is switched off. Previously this retried
+  /// recursively; where the system dialog can't be shown (some OEM ROMs) requestService()
+  /// returns false instantly, turning that into a tight endless loop of platform calls.
   Future<void> _requestPermission(ServiceStatus status) async {
-    if (status == ServiceStatus.disabled) {
-      bool isEnabled = await Location().requestService();
-      if (!isEnabled) _requestPermission(status);
+    if (status != ServiceStatus.disabled || _requestingService) return;
+    _requestingService = true;
+    try {
+      await Location().requestService();
+    } catch (_) {
+      // Ignore: the Location screen / home recenter handle GPS being off.
+    } finally {
+      _requestingService = false;
     }
   }
 }

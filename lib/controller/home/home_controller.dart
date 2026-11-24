@@ -29,6 +29,7 @@ import '../../backend/model/ride_start/ride_start_model.dart';
 import '../../backend/model/trip_start/trip_start_model.dart';
 import '../../core/constrains/ride_status_constants.dart';
 import '../../core/constrains/google_map_api_keys.dart';
+import '../../core/constrains/service_area.dart';
 import '../../core/widgets/confirm_payment_with_driver_dialog.dart';
 import '../../core/widgets/payment_method_changed_dialog.dart';
 import '../../core/widgets/ride_cancelled_dialog.dart';
@@ -451,6 +452,11 @@ class HomeController extends GetxController
         GoogleLocationResponse response =
             await ApiServices.getCurrentLocation(lat ?? 0.0, log ?? 0.0);
 
+        // Reuse this reverse geocode to cache the pickup's state (no extra API call).
+        if (!(choosingLcFromMap.value && !isPickupLoc.value)) {
+          setPickupState(_stateFrom(response.results), lat ?? 0.0, log ?? 0.0);
+        }
+
         // String? neighborhood = response.results?.firstOrNull?.addressComponents
         //     ?.firstWhereOrNull((address) => ((address.types ?? []).contains("neighborhood")))
         //     ?.longName;
@@ -500,6 +506,54 @@ class HomeController extends GetxController
       locDetailsLoading.value = false;
     }
     return null;
+  }
+
+  /// State of the pickup point, cached together with the coordinates it was resolved for,
+  /// so a stale or out-of-order result is never applied to a different pickup point.
+  String? _pickupState;
+  LatLng? _pickupStateFor;
+
+  void setPickupState(String? state, double lat, double lng) {
+    _pickupState = state;
+    _pickupStateFor = LatLng(lat, lng);
+  }
+
+  static String? _stateFrom(List<Result>? results) {
+    for (final result in results ?? const <Result>[]) {
+      for (final c in result.addressComponents ?? const <AddressComponent>[]) {
+        if (c.types?.contains('administrative_area_level_1') ?? false) {
+          return c.longName;
+        }
+      }
+    }
+    return null;
+  }
+
+  /// Returns true if the current pickup is inside [ServiceArea]; otherwise shows a toast
+  /// and returns false. Covers every pickup source (search, map pin, GPS default). Uses the
+  /// cached state when it matches the current coordinates, otherwise reverse geocodes once.
+  Future<bool> ensurePickupInServiceArea() async {
+    final pickup = pickUpLocation.value;
+    if (pickup == null) {
+      AppConstants.showToast(message: 'Please select Pickup location');
+      return false;
+    }
+    final lat = pickup.latitude.value;
+    final lng = pickup.longitude.value;
+    if (_pickupStateFor != LatLng(lat, lng)) {
+      try {
+        final response = await ApiServices.getCurrentLocation(lat, lng);
+        setPickupState(_stateFrom(response.results), lat, lng);
+      } catch (e, s) {
+        AppConstants.handleError(e, s: s);
+        return false;
+      }
+    }
+    if (ServiceArea.isStateAllowed(_pickupState)) return true;
+    AppConstants.showToast(
+        message:
+            'Pickup is available only in ${ServiceArea.allowedStatesLabel}');
+    return false;
   }
 
   Future<void> makePhoneCall() async {
@@ -792,34 +846,53 @@ class HomeController extends GetxController
   //   return BitmapDescriptor.bytes(imageBytes, height: 40.0, width: 40.0);
   // }
 
-  void recenter() {
-    if (!recenterLoading.value) {
-      recenterLoading.value = true;
-      pickUpLocation.value?.name.value = "Loading...";
-      if (passengerState.value != PassengerState.idle)
-        latestActiveRide(diableLoader: true);
-      loc.Location().getLocation().then(
-        (newLoc) async {
-          recenterLoading.value = false;
+  /// Moves the map to the user's current GPS position.
+  ///
+  /// - Normal mode: also resets the pickup to the current position and resolves its address.
+  /// - Choose-from-map mode: only moves the camera. [onCameraMove]/[onCameraIdle] then update
+  ///   whichever point is being picked (pickup or destination), so the other one is untouched.
+  Future<void> recenter() async {
+    if (recenterLoading.value) return;
+    recenterLoading.value = true;
 
-          pickUpLocation.value = TripsLocations(
-            name: "Loading...",
-            latitude: newLoc.latitude ?? 0.0,
-            longitude: newLoc.longitude ?? 0.0,
-          );
-
-          saveLocationData(newLoc);
-          final controller = await googleMapController.future;
-          controller.animateCamera(CameraUpdate.newCameraPosition(
-            CameraPosition(
-              zoom: cameraZoom.value,
-              target: LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0),
-            ),
-          ));
-          pickUpLocation.value?.name.value = await getLocationDetails() ?? '';
-        },
-      );
+    final pickingOnMap = choosingLcFromMap.value;
+    final previousPickupName = pickUpLocation.value?.name.value ?? '';
+    try {
+      if (!pickingOnMap) {
+        pickUpLocation.value?.name.value = "Loading...";
+        if (passengerState.value != PassengerState.idle) {
+          latestActiveRide(diableLoader: true);
+        }
+      }
       cameraZoom.value = 15.0;
+
+      final newLoc = await loc.Location().getLocation();
+      recenterLoading.value = false;
+      saveLocationData(newLoc);
+      final target = LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0);
+
+      if (!pickingOnMap) {
+        pickUpLocation.value = TripsLocations(
+          name: "Loading...",
+          latitude: target.latitude,
+          longitude: target.longitude,
+        );
+      }
+
+      final controller = await googleMapController.future;
+      await controller.animateCamera(CameraUpdate.newCameraPosition(
+        CameraPosition(zoom: cameraZoom.value, target: target),
+      ));
+
+      if (!pickingOnMap) {
+        pickUpLocation.value?.name.value = await getLocationDetails() ?? '';
+      }
+    } catch (e, s) {
+      // e.g. location permission denied or GPS off: don't leave "Loading..." behind.
+      if (!pickingOnMap) pickUpLocation.value?.name.value = previousPickupName;
+      AppConstants.handleError(e, s: s);
+    } finally {
+      recenterLoading.value = false;
     }
   }
 
@@ -1030,18 +1103,22 @@ class HomeController extends GetxController
     //   }
     // });
 
-    final remoteConfig = FirebaseRemoteConfig.instance;
-    await remoteConfig.setConfigSettings(RemoteConfigSettings(
-      minimumFetchInterval: Duration.zero,
-      fetchTimeout: Duration(seconds: 10),
-    ));
-    await remoteConfig.fetchAndActivate();
-    bool isForceUpdate = false;
-    isForceUpdate = FirebaseRemoteConfig.instance.getBool("force_update");
-    await sm.AppUpdateManager.checkAndPrompt(
-      forceUpdate: isForceUpdate,
-      repeat_totalminutes: isForceUpdate ? 0 : 60,
-    );
+    try {
+      final remoteConfig = FirebaseRemoteConfig.instance;
+      await remoteConfig.setConfigSettings(RemoteConfigSettings(
+        minimumFetchInterval: Duration.zero,
+        fetchTimeout: Duration(seconds: 10),
+      ));
+      await remoteConfig.fetchAndActivate();
+      final isForceUpdate = remoteConfig.getBool("force_update");
+      await sm.AppUpdateManager.checkAndPrompt(
+        forceUpdate: isForceUpdate,
+        repeat_totalminutes: isForceUpdate ? 0 : 60,
+      );
+    } catch (e, s) {
+      // Offline / fetch failure: skip the update check this launch instead of erroring.
+      log('Update check skipped', error: e, stackTrace: s);
+    }
   }
 
   Future<void> setPolylines() async {

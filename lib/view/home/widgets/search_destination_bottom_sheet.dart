@@ -21,11 +21,7 @@ class SearchDestination extends StatelessWidget {
     return ListView(
       shrinkWrap: true,
       children: [
-        GetX<HomeController>(
-          builder: (controller) {
-            return controller.choosingLcFromMap.value ? SizedBox.shrink() : Recenter();
-          },
-        ),
+        const Recenter(),
         Container(
           padding: EdgeInsets.only(
             left: 20.sp,
@@ -57,7 +53,8 @@ class SearchDestination extends StatelessWidget {
                       textColor: AppColors.grey122,
                       onTap: () {
                         if (!controller.choosingLcFromMap.value) {
-                          Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
+                          Get.toNamed(AppRoutes.getSelectLocations(),
+                              arguments: {'fromFav': false});
                           controller.isFromFav.value = false;
                           controller.driverType.value = "";
                           controller.driverId.value = "";
@@ -65,8 +62,11 @@ class SearchDestination extends StatelessWidget {
                       },
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(5.sp),
-                          borderSide: BorderSide(color: context.theme.dividerColor)),
-                      placeHolder: controller.choosingLcFromMap.value ? '' : "Search Destination",
+                          borderSide:
+                              BorderSide(color: context.theme.dividerColor)),
+                      placeHolder: controller.choosingLcFromMap.value
+                          ? ''
+                          : "Search Destination",
                       prefixIcon: Padding(
                         padding: EdgeInsets.only(left: 12),
                         child: controller.choosingLcFromMap.value
@@ -81,7 +81,8 @@ class SearchDestination extends StatelessWidget {
                           text: controller.choosingLcFromMap.value
                               ? controller.isPickupLoc.value
                                   ? controller.pickUpLocation.value?.name.value
-                                  : controller.destinationLocation.value?.name.value
+                                  : controller
+                                      .destinationLocation.value?.name.value
                               : ''),
                       header: ""),
                   SizedBox(height: 10.sp),
@@ -90,7 +91,8 @@ class SearchDestination extends StatelessWidget {
                         ? Padding(
                             padding: const EdgeInsets.only(top: 6.0),
                             child: LinearProgressIndicator(
-                              backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.surfaceVariant,
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 AppColors.grey122,
                               ),
@@ -104,8 +106,15 @@ class SearchDestination extends StatelessWidget {
                           : 'Confirm Destination',
                       onTap: controller.locDetailsLoading.value
                           ? null
-                          : () {
-                              Get.toNamed(AppRoutes.getSelectLocations(), arguments: {'fromFav': false});
+                          : () async {
+                              // Tell the user right away if the pin is outside the service area.
+                              if (controller.isPickupLoc.value &&
+                                  !await controller
+                                      .ensurePickupInServiceArea()) {
+                                return;
+                              }
+                              Get.toNamed(AppRoutes.getSelectLocations(),
+                                  arguments: {'fromFav': false});
                             },
                     ),
                   ]

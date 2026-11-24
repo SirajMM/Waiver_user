@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:facebook_app_events/facebook_app_events.dart';
+import 'package:flutter/widgets.dart';
 
 class FacebookAnalyticsService {
   static final FacebookAppEvents facebookAppEvents = FacebookAppEvents();
@@ -10,9 +12,31 @@ class FacebookAnalyticsService {
     if (Platform.isIOS) {
       final status = await AppTrackingTransparency.trackingAuthorizationStatus;
       if (status == TrackingStatus.notDetermined) {
+        // iOS only shows the ATT prompt while the app is fully active. Right after another
+        // system dialog (notifications/location at startup) the app is briefly inactive,
+        // and iOS then skips the prompt silently. Wait for active, then let it settle.
+        await _waitUntilAppActive();
+        await Future<void>.delayed(const Duration(milliseconds: 600));
         await AppTrackingTransparency.requestTrackingAuthorization();
       }
-      final idfa = await AppTrackingTransparency.getAdvertisingIdentifier();
+    }
+  }
+
+  static Future<void> _waitUntilAppActive(
+      {Duration timeout = const Duration(seconds: 30)}) async {
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      return;
+    }
+    final resumed = Completer<void>();
+    final listener = AppLifecycleListener(onResume: () {
+      if (!resumed.isCompleted) resumed.complete();
+    });
+    try {
+      await resumed.future.timeout(timeout);
+    } on TimeoutException {
+      // Still try; worst case iOS skips the prompt, exactly as before.
+    } finally {
+      listener.dispose();
     }
   }
 
@@ -21,7 +45,20 @@ class FacebookAnalyticsService {
     print('Logged app launch event');
   }
 
-  static Future<void> logCustomEvent(String eventName, {Map<String, dynamic>? parameters}) async {
+  /// Startup entry point. Must run after the first frame and after the other system
+  /// permission prompts: iOS silently ignores the tracking (ATT) prompt if another system
+  /// dialog is showing or the app has no UI yet. Never throws, so startup can't fail here.
+  static Future<void> initAndLogLaunch() async {
+    try {
+      await initialize();
+      await logAppLaunch();
+    } catch (e) {
+      print('Facebook analytics init failed: $e');
+    }
+  }
+
+  static Future<void> logCustomEvent(String eventName,
+      {Map<String, dynamic>? parameters}) async {
     await facebookAppEvents.logEvent(
       name: eventName,
       parameters: parameters,

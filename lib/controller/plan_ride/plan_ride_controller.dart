@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -7,6 +9,7 @@ import 'package:waiver_user/backend/parser/plan_ride/plan_ride_parser.dart';
 import 'package:waiver_user/controller/home/home_controller.dart';
 import 'package:waiver_user/core/constrains/app_constants.dart';
 import 'package:waiver_user/core/constrains/google_map_api_keys.dart';
+import 'package:waiver_user/core/constrains/service_area.dart';
 import 'package:waiver_user/helper/router.dart';
 
 import '../../backend/model/home/home_model.dart';
@@ -31,8 +34,10 @@ class PlanRideController extends GetxController {
     controllerDestination = TextEditingController();
     pickupLocFocusNode = FocusNode();
     dropLocFocusNode = FocusNode();
-    controllerDestination.text = homeController.destinationLocation.value?.name.value ?? '';
-    controllerPickUp.text = homeController.pickUpLocation.value?.name.value ?? "";
+    controllerDestination.text =
+        homeController.destinationLocation.value?.name.value ?? '';
+    controllerPickUp.text =
+        homeController.pickUpLocation.value?.name.value ?? "";
     dropLocFocusNode.requestFocus();
     if (!homeController.choosingLcFromMap.value) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -67,14 +72,50 @@ class PlanRideController extends GetxController {
   bool isDestinationSelected = false;
   RxBool isSuggestionLoading = false.obs;
 
+  /// Places Autocomplete session token. One token covers every keystroke of a search plus
+  /// the final selection, so Google bills it as one session. Reset after each selection.
+  String? _sessionToken;
+
+  /// Incremented per suggestion request so a slow, stale response can't overwrite a newer one.
+  int _suggestionRequestId = 0;
+
+  String _getSessionToken() => _sessionToken ??= _generateSessionToken();
+
+  static String _generateSessionToken() {
+    final random = Random.secure();
+    return List.generate(32, (_) => random.nextInt(16).toRadixString(16))
+        .join();
+  }
+
   Future<void> selectLocation({required Prediction location}) async {
+    var proceedToRideOptions = false;
     try {
       isLoading.value = true;
-      // var selectedLocation = await locationFromAddress(location.description ?? "");
-      var selectedLocation = await ApiServices.getLatAndLongFromAddress(queryParameters: {
-        "address": location.description ?? "",
-        "key": GoogleMapApiKeys.apiKey,
-      });
+      // Geocode by place_id: exact match, unlike geocoding the description text.
+      final placeId = location.placeId;
+      var selectedLocation = await ApiServices.getLatAndLongFromAddress(
+        queryParameters: placeId != null && placeId.isNotEmpty
+            ? {"place_id": placeId, "key": GoogleMapApiKeys.apiKey}
+            : {
+                "address": location.description ?? "",
+                "key": GoogleMapApiKeys.apiKey
+              },
+      );
+      _sessionToken = null;
+
+      final result = selectedLocation.results.firstOrNull;
+      if (result == null) {
+        AppConstants.showToast(
+            message: 'Could not find this location, please try another');
+        return;
+      }
+
+      if (!isDestinationSelected && !ServiceArea.isStateAllowed(result.state)) {
+        AppConstants.showToast(
+            message:
+                'Pickup is available only in ${ServiceArea.allowedStatesLabel}');
+        return;
+      }
 
       if (isDestinationSelected) {
         dropLocFocusNode.unfocus();
@@ -83,10 +124,12 @@ class PlanRideController extends GetxController {
         // homeController.destinationLocation?.longitude.value = selectedLocation.first.longitude;
         controllerDestination.text = location.description ?? "";
         homeController.destinationLocation.value = DropLocations(
-          latitude: selectedLocation.results.first.geometry.location.lat,
-          longitude: selectedLocation.results.first.geometry.location.lng,
+          latitude: result.geometry.location.lat,
+          longitude: result.geometry.location.lng,
           name: location.description ?? '',
         );
+        // Pickup already set: skip the extra "Confirm Location" tap.
+        proceedToRideOptions = homeController.pickUpLocation.value != null;
       } else {
         pickupLocFocusNode.unfocus();
 
@@ -96,10 +139,13 @@ class PlanRideController extends GetxController {
         // homeController.pickUpLocation?.longitude.value = selectedLocation.first.longitude;
 
         homeController.pickUpLocation.value = TripsLocations(
-          latitude: selectedLocation.results.first.geometry.location.lat,
-          longitude: selectedLocation.results.first.geometry.location.lng,
+          latitude: result.geometry.location.lat,
+          longitude: result.geometry.location.lng,
           name: location.description ?? '',
         );
+        // Already verified above; cache it so confirm doesn't geocode again.
+        homeController.setPickupState(result.state,
+            result.geometry.location.lat, result.geometry.location.lng);
       }
       placesList.clear();
     } catch (e) {
@@ -107,52 +153,69 @@ class PlanRideController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+    if (proceedToRideOptions) await confirmLocation();
   }
 
-  void confirmLocation() {
-    if (homeController.destinationLocation.value != null) {
-      homeController.choosingLcFromMap.value = false;
-      Get.toNamed(AppRoutes.getRideOptions(), arguments: {'fromFav': isFromFav});
-    } else {
+  Future<void> confirmLocation() async {
+    if (isLoading.value) return; // ignore repeat taps while a check is running
+    if (homeController.destinationLocation.value == null) {
       AppConstants.showToast(
           message: homeController.pickUpLocation.value == null
               ? 'Please select Pickup location'
               : 'Please select drop off location');
+      return;
     }
+    // Final gate for every pickup source (search, map pin, GPS default).
+    isLoading.value = true;
+    final pickupAllowed = await homeController.ensurePickupInServiceArea();
+    isLoading.value = false;
+    if (!pickupAllowed) return;
+
+    homeController.choosingLcFromMap.value = false;
+    Get.toNamed(AppRoutes.getRideOptions(), arguments: {'fromFav': isFromFav});
   }
 
-  Future<void> getSuggestion({required String location, bool isKeralaOnly = false}) async {
+  /// Fetches autocomplete suggestions. With [restrictToServiceArea], results are limited to
+  /// [ServiceArea.allowedStates]; the exact state check runs in
+  /// [selectLocation].
+  Future<void> getSuggestion(
+      {required String location, bool restrictToServiceArea = false}) async {
+    final requestId = ++_suggestionRequestId;
+    final query = location.trim();
+    if (query.isEmpty) {
+      placesList.clear();
+      isSuggestionLoading.value = false;
+      return;
+    }
     try {
-      if (location.isEmpty) {
-        placesList.clear();
-        return;
-      }
       isSuggestionLoading.value = true;
-      Map<String, String> queryParams = {
-        "input": location,
+      final queryParams = <String, String>{
+        "input": query,
         "key": GoogleMapApiKeys.apiKey,
-        "components": "country:IND",
-        "sessiontoken": DateTime.now().toIso8601String(),
+        "components": "country:in",
+        "sessiontoken": _getSessionToken(),
+        if (restrictToServiceArea)
+          "locationrestriction": ServiceArea.autocompleteRestriction,
       };
 
-      if (isKeralaOnly) {
-        queryParams.addAll({"location": "10.8505,76.2711", "radius": "200000", "strictbounds": "true"});
-      }
-
-      GetPredictionsResponseModel response =
+      final response =
           await ApiServices.getSuggestion(queryParameters: queryParams);
-      if (isKeralaOnly) {
-        placesList.value = response.predictions
-                ?.where((p) => p.description?.contains(", Kerala") ?? false) // Filter Kerala cities
-                .toList() ??
-            [];
-      } else {
-        placesList.value = response.predictions ?? [];
-      }
+      if (requestId != _suggestionRequestId)
+        return; // a newer search has started
+
+      final predictions = response.predictions ?? [];
+      placesList.value = restrictToServiceArea
+          ? predictions
+              .where((p) => ServiceArea.isPredictionAllowed(
+                  p.terms?.map((t) => t.value ?? '').toList() ?? const []))
+              .toList()
+          : predictions;
     } catch (e) {
-      AppConstants.showToast(message: "OOPS,Something went wrong");
+      if (requestId == _suggestionRequestId) {
+        AppConstants.showToast(message: "OOPS,Something went wrong");
+      }
     } finally {
-      isSuggestionLoading.value = false;
+      if (requestId == _suggestionRequestId) isSuggestionLoading.value = false;
     }
   }
 
@@ -169,7 +232,8 @@ class PlanRideController extends GetxController {
 
     final currentLat = homeController.currentLocation?.latitude ?? 0.0;
     final currentLng = homeController.currentLocation?.longitude ?? 0.0;
-    final GoogleMapController mapController = await homeController.googleMapController.future;
+    final GoogleMapController mapController =
+        await homeController.googleMapController.future;
     if (isPickupFocused) {
       homeController.pickUpLocation.value ??= TripsLocations(
         name: '',
@@ -177,13 +241,17 @@ class PlanRideController extends GetxController {
         longitude: currentLng,
       );
 
-      final lat = homeController.pickUpLocation.value?.latitude.value ?? currentLat;
-      final lng = homeController.pickUpLocation.value?.longitude.value ?? currentLng;
+      final lat =
+          homeController.pickUpLocation.value?.latitude.value ?? currentLat;
+      final lng =
+          homeController.pickUpLocation.value?.longitude.value ?? currentLng;
 
       mapController.animateCamera(CameraUpdate.newLatLng(LatLng(lat, lng)));
     } else {
-      final pickupLat = homeController.pickUpLocation.value?.latitude.value ?? currentLat;
-      final pickupLng = homeController.pickUpLocation.value?.longitude.value ?? currentLng;
+      final pickupLat =
+          homeController.pickUpLocation.value?.latitude.value ?? currentLat;
+      final pickupLng =
+          homeController.pickUpLocation.value?.longitude.value ?? currentLng;
       final pickupName = homeController.pickUpLocation.value?.name.value ?? '';
 
       homeController.destinationLocation.value = DropLocations(
@@ -192,8 +260,10 @@ class PlanRideController extends GetxController {
         longitude: pickupLng,
       );
 
-      final lat = homeController.destinationLocation.value?.latitude.value ?? pickupLat;
-      final lng = homeController.destinationLocation.value?.longitude.value ?? pickupLng;
+      final lat =
+          homeController.destinationLocation.value?.latitude.value ?? pickupLat;
+      final lng = homeController.destinationLocation.value?.longitude.value ??
+          pickupLng;
 
       mapController.animateCamera(
         CameraUpdate.newLatLng(LatLng(lat, lng)),

@@ -49,10 +49,12 @@ class PlanRideScreen extends StatelessWidget {
                           buttonColor: AppColors.white,
                           borderColor: AppColors.grey93,
                           onTap: pController.selectLocationFromMap,
-                          prefixIcon: Icon(Icons.location_searching, color: AppColors.black),
+                          prefixIcon: Icon(Icons.location_searching,
+                              color: AppColors.black),
                           text: "Choose Location From Map"),
                     SizedBox(height: 10.sp),
-                    if (pController.placesList.isNotEmpty || pController.isSuggestionLoading.value)
+                    if (pController.placesList.isNotEmpty ||
+                        pController.isSuggestionLoading.value)
                       PlacesList(),
                     SizedBox(
                       height: pController.placesList.isNotEmpty ? 10.sp : 0,
@@ -104,7 +106,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
     final PlanRideController planRideController = Get.find();
     return Container(
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.sp), border: Border.all(color: AppColors.grey155)),
+            borderRadius: BorderRadius.circular(10.sp),
+            border: Border.all(color: AppColors.grey155)),
         child: Row(
           children: [
             SizedBox(width: 10),
@@ -136,7 +139,7 @@ class _SelectedLocationState extends State<SelectedLocation> {
                           planRideController.isDestinationSelected = false;
                           planRideController.getSuggestion(
                             location: location,
-                            isKeralaOnly: true,
+                            restrictToServiceArea: true,
                           );
                         },
                       );
@@ -145,12 +148,15 @@ class _SelectedLocationState extends State<SelectedLocation> {
                     header: "",
                     suffixIcon: GetBuilder<PlanRideController>(builder: (ctx) {
                       return planRideController.pickupLocFocusNode.hasFocus &&
-                              planRideController.controllerPickUp.text.isNotEmpty
+                              planRideController
+                                  .controllerPickUp.text.isNotEmpty
                           ? InkWell(
-                              onTap: () => planRideController.controllerPickUp.clear(),
+                              onTap: () =>
+                                  planRideController.controllerPickUp.clear(),
                               child: CircleAvatar(
                                   radius: 13,
-                                  backgroundColor: context.theme.iconTheme.color?.withValues(alpha: .8),
+                                  backgroundColor: context.theme.iconTheme.color
+                                      ?.withValues(alpha: .8),
                                   child: Icon(
                                     Icons.clear,
                                     size: 16.0,
@@ -159,7 +165,8 @@ class _SelectedLocationState extends State<SelectedLocation> {
                           : SizedBox.shrink();
                     }),
                     border: OutlineInputBorder(
-                        borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
+                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10.sp)),
                   ),
                   Container(
                     color: AppColors.grey155,
@@ -174,22 +181,29 @@ class _SelectedLocationState extends State<SelectedLocation> {
                           () {
                             homeController.destinationLocation.value = null;
                             planRideController.isDestinationSelected = true;
-                            planRideController.getSuggestion(location: location);
+                            planRideController.getSuggestion(
+                                location: location);
                           },
                         );
                       },
                       controller: planRideController.controllerDestination,
                       header: "",
                       border: OutlineInputBorder(
-                          borderSide: BorderSide.none, borderRadius: BorderRadius.circular(10.sp)),
-                      suffixIcon: GetBuilder<PlanRideController>(builder: (ctx) {
+                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(10.sp)),
+                      suffixIcon:
+                          GetBuilder<PlanRideController>(builder: (ctx) {
                         return planRideController.dropLocFocusNode.hasFocus &&
-                                planRideController.controllerDestination.text.isNotEmpty
+                                planRideController
+                                    .controllerDestination.text.isNotEmpty
                             ? InkWell(
-                                onTap: () => planRideController.controllerDestination.clear(),
+                                onTap: () => planRideController
+                                    .controllerDestination
+                                    .clear(),
                                 child: CircleAvatar(
                                     radius: 13,
-                                    backgroundColor: context.theme.iconTheme.color,
+                                    backgroundColor:
+                                        context.theme.iconTheme.color,
                                     child: Icon(
                                       Icons.clear,
                                       size: 16.0,
@@ -215,10 +229,13 @@ class PlacesList extends StatelessWidget {
               shrinkWrap: true,
               children: controller.placesList
                   .map((location) => GestureDetector(
-                        onTap: () => controller.selectLocation(location: location),
+                        onTap: () =>
+                            controller.selectLocation(location: location),
                         child: Container(
                             decoration: BoxDecoration(
-                                border: Border(bottom: BorderSide(color: AppColors.grey155))),
+                                border: Border(
+                                    bottom:
+                                        BorderSide(color: AppColors.grey155))),
                             padding: EdgeInsets.symmetric(vertical: 10.sp),
                             child: Text(location.description ?? "")),
                       ))
