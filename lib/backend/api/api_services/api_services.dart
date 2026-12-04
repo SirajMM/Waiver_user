@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:waiver_user/backend/api/endpoints/urls.dart';
+import 'package:waiver_user/backend/model/app_banner/app_banner_model.dart';
 import 'package:waiver_user/backend/model/booking/booking_model.dart';
 import 'package:waiver_user/backend/model/coupons/coupons_model.dart';
 import 'package:waiver_user/backend/model/faq/faq_model.dart';
@@ -407,6 +408,22 @@ class ApiServices extends GetxService {
 
     if (response.statusCode == 200) {
       return addvehicleResponseModelFromJson(response.body);
+    } else {
+      throw HttpException(response.body);
+    }
+  }
+
+  /// Fetches location-wise promo banners. [queryParameters] may hold
+  /// `lat`, `long`, `location`, `location_id` and `section` (A/B), all strings.
+  static Future<AppBannersResponseModel> getAppBanners(
+      {required Map<String, String> queryParameters}) async {
+    http.Response response = await Interceptor().get(
+      AppUrls.getUri(AppUrls.appBanners, queryParameters),
+      headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
+    );
+
+    if (response.statusCode == 200) {
+      return appBannersResponseModelFromJson(response.body);
     } else {
       throw HttpException(response.body);
     }

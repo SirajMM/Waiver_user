@@ -27,8 +27,7 @@ class AppUrls {
     }
   }
 
-  static Uri getUri(String unencodedPath,
-      [Map<String, dynamic>? queryParameters]) {
+  static Uri getUri(String unencodedPath, [Map<String, dynamic>? queryParameters]) {
     if (scheme == 'http') {
       return Uri.http(base, unencodedPath, queryParameters);
     } else {
@@ -48,10 +47,8 @@ class AppUrls {
     }
   }
 
-  static String googleLocationUrl =
-      "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
-  static String googleApiKeyUrl =
-      "&key=AIzaSyCLEfEp-SLiapNoQ9waRFFDFun4g-HawU8";
+  static String googleLocationUrl = "https://maps.googleapis.com/maps/api/geocode/json?latlng=";
+  static String googleApiKeyUrl = "&key=AIzaSyCLEfEp-SLiapNoQ9waRFFDFun4g-HawU8";
   static String googleMapAutocomplete = "/maps/api/place/autocomplete/json";
   static String geoCodingApi = "maps/api/geocode/json";
   static String sendPhoneOtp = "/api/v1/core/send-phone-otp/";
@@ -99,20 +96,18 @@ class AppUrls {
   static String editProfile = "/api/v2/profile/";
   static String removeVehicle = "/api/v1/customer/remove-vehicle/";
   static String coupon = "/api/v1/customer/coupons/";
+  static String appBanners = "/api/v1/customer/app-banners/";
   static String cancelRide = "/api/v1/ride/cancel-ride-user/";
   static String paymentSuccess = "/api/v1/ride/ride-payment/success/";
   static String paymentType = "/api/v1/ride/payment-type/";
-  static String paymentTypePushNotification =
-      "/api/v1/ride/payment-type-push-notifcation/";
+  static String paymentTypePushNotification = "/api/v1/ride/payment-type-push-notifcation/";
   static String cashPayment = "/api/v1/ride/cash-payment/";
-  static String removeFavoriteDriver =
-      "/api/v1/customer/remove-favourite-driver/";
+  static String removeFavoriteDriver = "/api/v1/customer/remove-favourite-driver/";
   static String tripCancelReasons = "/api/v1/ride/user-ride-cancel-reasons/";
   static String getReferralCode = "/api/v1/home/referral/";
   static String reviewRide = "/api/v2/user/review-ride/";
   static String bookFavRide = "/api/v2/user/book-favourite-ride/";
   static String getScheduledRides = "/api/v2/scheduled-rides/list/";
   static String cancelScheduledRide = "/api/v2/scheduled-rides/cancel/";
-  static String changeScheduledRideStatus =
-      "/api/v2/change-scheduled-ride-status/";
+  static String changeScheduledRideStatus = "/api/v2/change-scheduled-ride-status/";
 }
