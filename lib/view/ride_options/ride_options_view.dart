@@ -800,7 +800,7 @@ class SchedulePopUp extends StatelessWidget {
         HapticFeedback.selectionClick();
       },
       minDateTime: minAllowedTime,
-      maxDateTime: now.add(const Duration(days: 2)),
+      maxDateTime: now.add(const Duration(days: 3)),
       initialDateTime: minAllowedTime,
     );
   }
