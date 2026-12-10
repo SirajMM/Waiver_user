@@ -142,7 +142,7 @@ class SetupAccountScreen extends StatelessWidget {
                       builder: (ctl) {
                         return GreenButton(
                           isLoading: ctl.isLoading.value,
-                          text: "Register",
+                          text: "Sign up",
                           onTap: () => setupAccountController.next(),
                         );
                       },
@@ -216,7 +216,7 @@ class EmailTextField extends StatelessWidget {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       controller: setupAccountController.controllerEmail,
       keyboardType: TextInputType.emailAddress,
-      validator: (value) => Validators.isEMail(
+      validator: (value) => Validators.isOptionalEmail(
         value: value,
       ),
 
@@ -225,7 +225,7 @@ class EmailTextField extends StatelessWidget {
       maxLength: 320,
       decoration: InputDecoration(
         isDense: false,
-        hintText: "Email",
+        hintText: "Email (Optional)",
         hintStyle: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
         counterText: "",
         contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),

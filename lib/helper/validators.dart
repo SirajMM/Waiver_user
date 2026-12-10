@@ -15,8 +15,7 @@ class Validators {
   static String? isEMail({required String? value}) {
     if ((value ?? "").isEmpty) {
       return "This field is required";
-    } else if (!RegExp(
-            r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+    } else if (!RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
         .hasMatch((value ?? ""))) {
       return "Please enter a valid email";
     } else {
@@ -24,8 +23,17 @@ class Validators {
     }
   }
 
-  static String? isMobile(
-      {required String? value, int? minLength, int? maxLength}) {
+  /// Validates an email field the user may leave blank.
+  ///
+  /// Returns `null` for an empty or whitespace-only value; otherwise applies
+  /// the same format check as [isEMail].
+  static String? isOptionalEmail({required String? value}) {
+    final trimmed = (value ?? "").trim();
+    if (trimmed.isEmpty) return null;
+    return isEMail(value: trimmed);
+  }
+
+  static String? isMobile({required String? value, int? minLength, int? maxLength}) {
     if ((value ?? "").isEmpty) {
       return "This field is required";
     } else if ((value ?? "").length > (maxLength ?? 10)) {
@@ -66,16 +74,13 @@ class MaskedTextInputFormatter extends TextInputFormatter {
     required this.separator,
   });
   @override
-  TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     if (newValue.text.isNotEmpty) {
       if (newValue.text.length > oldValue.text.length) {
         if (newValue.text.length > mask.length) return oldValue;
-        if (newValue.text.length < mask.length &&
-            mask[newValue.text.length - 1] == separator) {
+        if (newValue.text.length < mask.length && mask[newValue.text.length - 1] == separator) {
           return TextEditingValue(
-            text:
-                '${oldValue.text}$separator${newValue.text.substring(newValue.text.length - 1)}',
+            text: '${oldValue.text}$separator${newValue.text.substring(newValue.text.length - 1)}',
             selection: TextSelection.collapsed(
               offset: newValue.selection.end + 1,
             ),

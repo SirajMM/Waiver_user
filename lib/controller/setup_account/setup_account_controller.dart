@@ -36,7 +36,8 @@ class SetupAccountController extends GetxController {
         isLoading.value = true;
         Map<String, String> body = {
           "fullname": controllerName.text.trim().toUpperCase(),
-          "email": controllerEmail.text,
+          // Email is optional; an empty string is sent when left blank.
+          "email": controllerEmail.text.trim(),
           "referral_code": controllerReferral.text,
           "gender": selectedGender?.code ?? "",
         };

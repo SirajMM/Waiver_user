@@ -91,7 +91,7 @@ class MobileNumberTextField extends StatelessWidget {
       maxLength: 10,
       decoration: InputDecoration(
         isDense: false,
-        hintText: "Phone Number",
+        hintText: "Phone Number (WhatsApp preferred)",
         hintStyle: TextStyle(color: AppColors.grey93, fontSize: 14.sp),
         counterText: "",
         contentPadding: EdgeInsets.symmetric(horizontal: 15.sp, vertical: 13.sp),
