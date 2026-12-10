@@ -35,6 +35,7 @@ import '../../core/widgets/payment_method_changed_dialog.dart';
 import '../../core/widgets/ride_cancelled_dialog.dart';
 
 import '../../core/widgets/payment_dialog.dart';
+import 'home_offers_controller.dart';
 
 class HomeController extends GetxController
     with GetTickerProviderStateMixin, WidgetsBindingObserver
@@ -149,13 +150,8 @@ class HomeController extends GetxController
   Rx<PaymentMethodData?> selectedPaymentMethod = Rx<PaymentMethodData?>(null);
   List<PaymentMethodData> paymentOption = [
     PaymentMethodData(
-        name: "Pay Driver",
-        image: "currency_rupee",
-        subtext: "Pay Driver via UPI or Cash"),
-    PaymentMethodData(
-        name: "Online",
-        image: "credit_card",
-        subtext: "UPI,Visa or MasterCard"),
+        name: "Pay Driver", image: "currency_rupee", subtext: "Pay Driver via UPI or Cash"),
+    PaymentMethodData(name: "Online", image: "credit_card", subtext: "UPI,Visa or MasterCard"),
   ];
   RxDouble cameraZoom = 15.0.obs;
   RxBool recenterLoading = false.obs;
@@ -167,8 +163,7 @@ class HomeController extends GetxController
 
   void checkOut() {
     if (razorpayOrderId == null || (razorpayOrderId?.isEmpty ?? true)) {
-      return AppConstants.showToast(
-          message: 'Razorpay order id is not generated.Try with cash payment');
+      return AppConstants.showToast(message: 'Razorpay order id is not generated.Try with cash payment');
     }
     final double toPay = double.tryParse(this.total ?? '0') ?? 0;
     Map<String, dynamic> options = {
@@ -203,8 +198,8 @@ class HomeController extends GetxController
     socketChannel = null;
 
     try {
-      Uri url = Uri.parse(
-          "${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
+      Uri url =
+          Uri.parse("${WebSocketUrl.base}${WebSocketUrl.liveLocation}token=${box.read(BoxKeys.token)}");
       final channel = WebSocketChannel.connect(url);
       socketChannel = channel;
 
@@ -212,10 +207,8 @@ class HomeController extends GetxController
         (value) {
           _reconnectAttempts = 0;
 
-          GetDriverPostionResponseModel response =
-              getDriverPostionResponseModelFromJson(value);
-          final newLatLng =
-              LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
+          GetDriverPostionResponseModel response = getDriverPostionResponseModelFromJson(value);
+          final newLatLng = LatLng(response.currentLocLat ?? 0, response.currentLocLong ?? 0);
           animateMarker(animatedDriverPosition, newLatLng, isDriver: true);
           driverPostion.value = newLatLng;
 
@@ -228,8 +221,7 @@ class HomeController extends GetxController
               width: 4,
               points: [
                 animatedDriverPosition.value!,
-                LatLng(pickUpLocation.value!.latitude.value,
-                    pickUpLocation.value!.longitude.value)
+                LatLng(pickUpLocation.value!.latitude.value, pickUpLocation.value!.longitude.value)
               ],
             );
           }
@@ -276,8 +268,8 @@ class HomeController extends GetxController
   Future<void> checkoutCashPayment() async {
     try {
       passengerState.value = PassengerState.loading;
-      PaymentSuccessModel response = await ApiServices.cashPayment(
-          body: {"ride_id": box.read(BoxKeys.rideId)});
+      PaymentSuccessModel response =
+          await ApiServices.cashPayment(body: {"ride_id": box.read(BoxKeys.rideId)});
       if (response.status == 200) {
         Get.dialog(ConfirmPaymentWithDriverDialog());
       }
@@ -292,11 +284,8 @@ class HomeController extends GetxController
   Future<void> changePaymentMethod() async {
     try {
       passengerState.value = PassengerState.loading;
-      PaymentChangeModel paymentSetResponse =
-          await ApiServices.changePaymentType(body: {
-        "ride_id": rideID.value,
-        "payment_type": paymentType.value
-      });
+      PaymentChangeModel paymentSetResponse = await ApiServices.changePaymentType(
+          body: {"ride_id": rideID.value, "payment_type": paymentType.value});
       if (paymentSetResponse.status == 200) {
         Get.back();
         paymentType.value = paymentSetResponse.data?.paymentType ?? "";
@@ -380,20 +369,17 @@ class HomeController extends GetxController
   RxBool isLoading = false.obs;
   RxBool isError = false.obs;
 
-  final Completer<GoogleMapController> googleMapController =
-      Completer<GoogleMapController>();
+  final Completer<GoogleMapController> googleMapController = Completer<GoogleMapController>();
   Future<void> onMapCreate(GoogleMapController mapController) async {
     try {
-      if (!googleMapController.isCompleted)
-        googleMapController.complete(mapController);
+      if (!googleMapController.isCompleted) googleMapController.complete(mapController);
 
       loadMapStyle();
       final GoogleMapController controller = await googleMapController.future;
 
       await controller.animateCamera(
         CameraUpdate.newLatLng(LatLng(
-            pickUpLocation.value?.latitude.value ?? 0.0,
-            pickUpLocation.value?.longitude.value ?? 0.0)),
+            pickUpLocation.value?.latitude.value ?? 0.0, pickUpLocation.value?.longitude.value ?? 0.0)),
       );
     } catch (error) {
       isError.value = false;
@@ -421,8 +407,7 @@ class HomeController extends GetxController
     if (passengerState.value == PassengerState.idle) {
       if (choosingLcFromMap.value && !isPickupLoc.value) {
         if (destinationLocation.value == null) {
-          destinationLocation.value =
-              DropLocations(name: '', latitude: 0.0, longitude: 0.0);
+          destinationLocation.value = DropLocations(name: '', latitude: 0.0, longitude: 0.0);
         }
         destinationLocation.value?.longitude.value = position.target.longitude;
         destinationLocation.value?.latitude.value = position.target.latitude;
@@ -449,8 +434,7 @@ class HomeController extends GetxController
           log = pickUpLocation.value?.longitude.value;
         }
 
-        GoogleLocationResponse response =
-            await ApiServices.getCurrentLocation(lat ?? 0.0, log ?? 0.0);
+        GoogleLocationResponse response = await ApiServices.getCurrentLocation(lat ?? 0.0, log ?? 0.0);
 
         // Reuse this reverse geocode to cache the pickup's state (no extra API call).
         if (!(choosingLcFromMap.value && !isPickupLoc.value)) {
@@ -477,8 +461,7 @@ class HomeController extends GetxController
 
         if (response.results?.isNotEmpty ?? false) {
           final address = response.results![0].formattedAddress ?? '';
-          final regex =
-              RegExp(r'[!@#\$%\^&\*\(\)_\+\=\[\]{};:\' "\\|<>\/?\+\-]");
+          final regex = RegExp(r'[!@#\$%\^&\*\(\)_\+\=\[\]{};:\' "\\|<>\/?\+\-]");
           final hasSpecialChars = regex.hasMatch(address);
 
           String returnAddress = address;
@@ -550,9 +533,7 @@ class HomeController extends GetxController
       }
     }
     if (ServiceArea.isStateAllowed(_pickupState)) return true;
-    AppConstants.showToast(
-        message:
-            'Pickup is available only in ${ServiceArea.allowedStatesLabel}');
+    AppConstants.showToast(message: 'Pickup is available only in ${ServiceArea.allowedStatesLabel}');
     return false;
   }
 
@@ -572,10 +553,7 @@ class HomeController extends GetxController
 
   Rx<TripType?> selectedTripTypes = Rx<TripType?>(null);
   List<TripType> tripTypes = <TripType>[
-    TripType(
-        text: "Chauffeur",
-        image: AppIcons.chauffeurIcon,
-        typeCode: DriverTypes.chauffeur),
+    TripType(text: "Chauffeur", image: AppIcons.chauffeurIcon, typeCode: DriverTypes.chauffeur),
     TripType(text: "Cab", image: AppIcons.cabIcon, typeCode: DriverTypes.driver)
   ];
 
@@ -583,20 +561,17 @@ class HomeController extends GetxController
 
   Future<Uint8List> getBytesFromAsset(String path, int width) async {
     ByteData data = await rootBundle.load(path);
-    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
-        targetWidth: width);
+    ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: width);
     ui.FrameInfo fi = await codec.getNextFrame();
-    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!
-        .buffer
-        .asUint8List();
+    return (await fi.image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
   }
 
   int otp = 000000;
 
   Future<void> getOtp({required String type, required String rideId}) async {
     try {
-      RideOtpModel response = await ApiServices.getRideOtp(
-          queryParameter: {"ride_id": rideId, "type": type});
+      RideOtpModel response =
+          await ApiServices.getRideOtp(queryParameter: {"ride_id": rideId, "type": type});
       if (response.status == 200) {
         otp = response.data?.otp ?? 0;
       }
@@ -628,8 +603,7 @@ class HomeController extends GetxController
 
   AnimationController? _driverAnim;
   AnimationController? _pickupAnim;
-  Rx<RideDetailsResponseModel?> rideDetails =
-      Rx<RideDetailsResponseModel?>(null);
+  Rx<RideDetailsResponseModel?> rideDetails = Rx<RideDetailsResponseModel?>(null);
 
   Future<void> getRideDetails({required String rideId}) async {
     try {
@@ -652,22 +626,14 @@ class HomeController extends GetxController
         profileImage.value = response.data?.profileImage ?? "";
         vehicle.value = response.data?.vehicle ?? "";
         distance.value = response.data?.distance ?? "NA";
-        duration.value =
-            AppConstants.formatSecondsToHrAndMin(response.data?.duration ?? 0);
+        duration.value = AppConstants.formatSecondsToHrAndMin(response.data?.duration ?? 0);
 
         box.write(BoxKeys.rideId, response.data?.id);
         box.write(BoxKeys.driverId, response.data?.driver);
 
-        selectedTripTypes.value =
-            response.data?.rideType == DriverTypes.chauffeur
-                ? TripType(
-                    text: "Chauffeur",
-                    image: AppIcons.chauffeurIcon,
-                    typeCode: DriverTypes.chauffeur)
-                : TripType(
-                    text: "Cab",
-                    image: AppIcons.cabIcon,
-                    typeCode: DriverTypes.driver);
+        selectedTripTypes.value = response.data?.rideType == DriverTypes.chauffeur
+            ? TripType(text: "Chauffeur", image: AppIcons.chauffeurIcon, typeCode: DriverTypes.chauffeur)
+            : TripType(text: "Cab", image: AppIcons.cabIcon, typeCode: DriverTypes.driver);
         startLocation.value = response.data?.startLocation ?? '';
         endLocation.value = response.data?.endLocation ?? '';
       }
@@ -742,10 +708,8 @@ class HomeController extends GetxController
           final lat = double.tryParse(rideData.endLocationLat ?? "");
           final long = double.tryParse(rideData.endLocationLong ?? "");
           if (lat != null && long != null) {
-            destinationLocation.value = DropLocations(
-                name: rideData.endLocation ?? "",
-                latitude: lat,
-                longitude: long);
+            destinationLocation.value =
+                DropLocations(name: rideData.endLocation ?? "", latitude: lat, longitude: long);
           }
 
           await getRideDetails(rideId: rideId);
@@ -800,16 +764,14 @@ class HomeController extends GetxController
     final isDarkMode = box.read(BoxKeys.darkMode) == "1";
     final controller = await googleMapController.future;
 
-    final stylePath = isDarkMode
-        ? 'assets/map_theme/dark_theme.json'
-        : 'assets/map_theme/light_theme.json';
+    final stylePath =
+        isDarkMode ? 'assets/map_theme/dark_theme.json' : 'assets/map_theme/light_theme.json';
 
     final style = await rootBundle.loadString(stylePath);
     await controller.setMapStyle(style);
   }
 
-  Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName,
-      {double size = 40}) {
+  Future<BitmapDescriptor> svgToBitmapDescriptor(String assetName, {double size = 40}) {
     return BitmapDescriptor.asset(
       ImageConfiguration(size: Size(size, size)),
       assetName,
@@ -900,8 +862,7 @@ class HomeController extends GetxController
     FocusManager.instance.primaryFocus?.unfocus();
     try {
       if (reviewController.text.isEmpty && postRating != 0) {
-        AppConstants.showToast(
-            message: 'Select a rating and write your review');
+        AppConstants.showToast(message: 'Select a rating and write your review');
         return;
       }
       reviewBtLoading.value = true;
@@ -913,8 +874,7 @@ class HomeController extends GetxController
         "rating": postRating.value
       });
       if (res.statusCode == 200) {
-        AppConstants.showToast(
-            message: 'Review Posted Successfully.', isSuccess: true);
+        AppConstants.showToast(message: 'Review Posted Successfully.', isSuccess: true);
         passengerState.value = PassengerState.idle;
         Get.until((route) => route.settings.name == AppRoutes.getHome());
         postRating.value = 0.0;
@@ -940,8 +900,7 @@ class HomeController extends GetxController
       if (passengerState.value == PassengerState.goingToDestination) {
         saveLocationData(newLoc);
         currentLocation = newLoc;
-        final currentLatLng =
-            LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0);
+        final currentLatLng = LatLng(newLoc.latitude ?? 0.0, newLoc.longitude ?? 0.0);
 
         animateMarker(animatedPickupPosition, currentLatLng, isDriver: false);
 
@@ -966,8 +925,7 @@ class HomeController extends GetxController
     });
   }
 
-  void animateMarker(Rx<LatLng?> position, LatLng newLatLng,
-      {bool isDriver = false}) {
+  void animateMarker(Rx<LatLng?> position, LatLng newLatLng, {bool isDriver = false}) {
     if (isClosed) return;
 
     final oldLatLng = position.value ?? newLatLng;
@@ -993,17 +951,13 @@ class HomeController extends GetxController
       _pickupAnim = controller;
     }
 
-    final latTween =
-        Tween<double>(begin: oldLatLng.latitude, end: newLatLng.latitude);
-    final lngTween =
-        Tween<double>(begin: oldLatLng.longitude, end: newLatLng.longitude);
+    final latTween = Tween<double>(begin: oldLatLng.latitude, end: newLatLng.latitude);
+    final lngTween = Tween<double>(begin: oldLatLng.longitude, end: newLatLng.longitude);
 
-    Animation<double> animation =
-        CurvedAnimation(parent: controller, curve: Curves.linear);
+    Animation<double> animation = CurvedAnimation(parent: controller, curve: Curves.linear);
 
     animation.addListener(() {
-      position.value =
-          LatLng(latTween.evaluate(animation), lngTween.evaluate(animation));
+      position.value = LatLng(latTween.evaluate(animation), lngTween.evaluate(animation));
     });
 
     controller.forward().then((value) {
@@ -1018,8 +972,7 @@ class HomeController extends GetxController
 
   Future<void> acceptOrRejectScheduledRide(id, rideStatus) async {
     try {
-      final res = await ApiServices.changeScheduledRideStatus(
-          id: id, rideStatus: rideStatus);
+      final res = await ApiServices.changeScheduledRideStatus(id: id, rideStatus: rideStatus);
       if (res.statusCode == 200) {
         AppConstants.showToast(message: 'Success.', isSuccess: true);
       } else {
@@ -1037,6 +990,10 @@ class HomeController extends GetxController
 
   void saveLocationData(loc.LocationData locationData) {
     currentLocation = locationData;
+    // Shared fix for the rest of the app (banner requests read it). Before this
+    // it was only set from storage at startup, so it stayed null all session
+    // on a first launch.
+    AppConstants.locationData = locationData;
     box.write(BoxKeys.lastLocation, {
       'latitude': locationData.latitude,
       'longitude': locationData.longitude,
@@ -1047,6 +1004,9 @@ class HomeController extends GetxController
       'heading': locationData.heading,
       'time': locationData.time,
     });
+    if (Get.isRegistered<HomeOffersController>()) {
+      Get.find<HomeOffersController>().onLocationAvailable();
+    }
   }
 
   void startTimer() {
@@ -1122,35 +1082,30 @@ class HomeController extends GetxController
   }
 
   Future<void> setPolylines() async {
-    PolylinePoints? polylinePoints =
-        PolylinePoints(apiKey: GoogleMapApiKeys.apiKey);
+    PolylinePoints? polylinePoints = PolylinePoints(apiKey: GoogleMapApiKeys.apiKey);
     PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
       request: PolylineRequest(
-        origin: PointLatLng(pickUpLocation.value?.latitude.value ?? 0.0,
-            pickUpLocation.value?.longitude.value ?? 0.0),
-        destination: PointLatLng(
-            destinationLocation.value?.latitude.value ?? 0.0,
+        origin: PointLatLng(
+            pickUpLocation.value?.latitude.value ?? 0.0, pickUpLocation.value?.longitude.value ?? 0.0),
+        destination: PointLatLng(destinationLocation.value?.latitude.value ?? 0.0,
             destinationLocation.value?.longitude.value ?? 0.0),
         mode: TravelMode.driving,
       ),
     );
 
     if (result.points.isNotEmpty) {
-      polyLines.value = result.points
-          .map((point) => LatLng(point.latitude, point.longitude))
-          .toList();
+      polyLines.value = result.points.map((point) => LatLng(point.latitude, point.longitude)).toList();
     } else {
       polyLines.value = [
-        LatLng(pickUpLocation.value?.latitude.value ?? 0.0,
-            pickUpLocation.value?.longitude.value ?? 0.0),
+        LatLng(
+            pickUpLocation.value?.latitude.value ?? 0.0, pickUpLocation.value?.longitude.value ?? 0.0),
         LatLng(destinationLocation.value?.latitude.value ?? 0.0,
             destinationLocation.value?.longitude.value ?? 0.0),
       ];
     }
   }
 
-  bool hasDeviated(LatLng current, List<LatLng> route,
-      {double thresholdMeters = 50}) {
+  bool hasDeviated(LatLng current, List<LatLng> route, {double thresholdMeters = 50}) {
     double minDistance = double.infinity;
 
     for (final point in route) {
@@ -1168,16 +1123,13 @@ class HomeController extends GetxController
     return minDistance > thresholdMeters;
   }
 
-  double calculateDistanceMeters(
-      double lat1, double lon1, double lat2, double lon2) {
+  double calculateDistanceMeters(double lat1, double lon1, double lat2, double lon2) {
     const earthRadius = 6371000;
     final dLat = _degToRad(lat2 - lat1);
     final dLon = _degToRad(lon2 - lon1);
 
     final a = (sin(dLat / 2) * sin(dLat / 2)) +
-        cos(_degToRad(lat1)) *
-            cos(_degToRad(lat2)) *
-            (sin(dLon / 2) * sin(dLon / 2));
+        cos(_degToRad(lat1)) * cos(_degToRad(lat2)) * (sin(dLon / 2) * sin(dLon / 2));
 
     final c = 2 * asin(sqrt(a));
     return earthRadius * c;

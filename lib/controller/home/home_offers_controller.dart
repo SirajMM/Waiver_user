@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:location/location.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/app_banner/app_banner_model.dart';
@@ -18,6 +19,10 @@ import 'package:waiver_user/main.dart';
 /// Failures are silent by design: the banner row simply hides.
 class HomeOffersController extends GetxController {
   static const Duration _timeout = Duration(seconds: 15);
+
+  /// How long the home banners wait for a first location fix before loading
+  /// without one, so a slow or failed GPS fix never leaves the row empty.
+  static const Duration locationWaitLimit = Duration(seconds: 10);
 
   final RxList<AppBanner> banners = <AppBanner>[].obs;
   final RxBool isBannersLoading = false.obs;
@@ -36,13 +41,68 @@ class HomeOffersController extends GetxController {
   /// The ride the section B banners belong to (or are being fetched for).
   String? _rideBannersFor;
 
+  /// Fires the location-less fallback load when no fix arrives in time.
+  Timer? _locationWaitTimer;
+
+  /// Whether the home banners were requested with a location fix.
+  bool _homeBannersLocated = false;
+
+  /// A fix arrived while a location-less load was in flight: reload after it.
+  bool _reloadWithLocation = false;
+
   @override
   void onInit() {
     super.onInit();
     firstName.value = formatFirstName(box.read(BoxKeys.userName)?.toString());
     loadGreetingName();
-    loadBanners();
+    loadBannersWhenLocated();
   }
+
+  @override
+  void onClose() {
+    _locationWaitTimer?.cancel();
+    super.onClose();
+  }
+
+  /// Loads the home banners now if a location fix exists; otherwise waits for
+  /// [onLocationAvailable], or loads without a location after
+  /// [locationWaitLimit]. On a first launch there is no stored fix, and a
+  /// request without `lat`/`long` would return the wrong city's banners.
+  @visibleForTesting
+  void loadBannersWhenLocated() {
+    if (_hasFix(currentLocation())) {
+      onLocationAvailable();
+      return;
+    }
+    _locationWaitTimer?.cancel();
+    _locationWaitTimer = Timer(locationWaitLimit, () {
+      if (_homeBannersLocated) return;
+      log('No location fix in time; loading home banners without one');
+      loadBanners();
+    });
+  }
+
+  /// Called when a fresh location fix is saved (by HomeController). Loads the
+  /// home banners with it once; later fixes do nothing, so cards never change
+  /// while the user is looking at them. Cheap to call on every fix.
+  void onLocationAvailable() {
+    if (_homeBannersLocated || !_hasFix(currentLocation())) return;
+    _homeBannersLocated = true;
+    _locationWaitTimer?.cancel();
+    if (isBannersLoading.value) {
+      _reloadWithLocation = true; // the fallback load is in flight
+    } else {
+      loadBanners();
+    }
+  }
+
+  /// The last known location fix. Tests override this.
+  @protected
+  @visibleForTesting
+  LocationData? currentLocation() => AppConstants.locationData;
+
+  static bool _hasFix(LocationData? location) =>
+      location?.latitude != null && location?.longitude != null;
 
   /// Fetches the user's name from the profile API and caches it so the
   /// greeting renders instantly on the next launch.
@@ -72,6 +132,10 @@ class HomeOffersController extends GetxController {
       log('App banners load failed', error: e.runtimeType, stackTrace: s);
     } finally {
       isBannersLoading.value = false;
+    }
+    if (_reloadWithLocation) {
+      _reloadWithLocation = false;
+      await loadBanners();
     }
   }
 
@@ -114,9 +178,9 @@ class HomeOffersController extends GetxController {
 
   /// `lat`/`long` of the last location fix, or empty when there is none.
   Map<String, String> _currentLocationQuery() {
-    final location = AppConstants.locationData;
+    final location = currentLocation();
     final query = <String, String>{};
-    if (location?.latitude != null && location?.longitude != null) {
+    if (_hasFix(location)) {
       query['lat'] = location!.latitude!.toStringAsFixed(6);
       query['long'] = location.longitude!.toStringAsFixed(6);
     }

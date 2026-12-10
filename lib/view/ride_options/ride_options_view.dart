@@ -15,6 +15,7 @@ import 'package:waiver_user/core/widgets/app_buttons.dart';
 import 'package:waiver_user/core/widgets/app_network_image.dart';
 import 'package:waiver_user/core/widgets/circle_with_icon.dart';
 import 'package:waiver_user/core/widgets/loading_animation.dart';
+import 'package:waiver_user/view/home/widgets/initial_loading_bottomsheet.dart';
 import 'package:waiver_user/core/widgets/text_fields/app_text_form_fields.dart';
 import 'package:waiver_user/helper/validators.dart';
 
@@ -40,8 +41,7 @@ class RideOptionsScreen extends StatelessWidget {
                     children: [
                       Column(
                         children: controller.tripModes
-                            .map((tripMode) =>
-                                TripModeListingOptions(tripMode: tripMode))
+                            .map((tripMode) => TripModeListingOptions(tripMode: tripMode))
                             .toList(),
                       ),
                     ],
@@ -58,6 +58,14 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final home = Get.find<HomeController>();
+    // Same route-trace loader as the home sheet, instead of the old bars.
+    return Obx(() => home.isRideOptionsLoading.value
+        ? const LoadingBottomSheet(message: 'Finding the best fares')
+        : _content(context));
+  }
+
+  Widget _content(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: context.theme.primaryColor,
@@ -68,10 +76,6 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
       ),
       child: GetX<HomeController>(
         builder: (controller) {
-          if (controller.isRideOptionsLoading.value) {
-            return LoadingBarsAnimation();
-          }
-
           final rideOptions = controller.rideOptions;
           final selectedRideOption = controller.selectedRideOption.value;
 
@@ -79,8 +83,7 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
               bottom: true,
               top: false,
               child: ListView(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
                 shrinkWrap: true,
                 children: [
                   Row(
@@ -100,16 +103,14 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
                     Center(
                       child: Text(
                         "Pricing not available",
-                        style: TextStyle(
-                            fontSize: 16.sp, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
                       ),
                     )
                   else
                     Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: rideOptions
-                          .map((rideOption) => RideOptionsListingContainer(
-                              rideOption: rideOption))
+                          .map((rideOption) => RideOptionsListingContainer(rideOption: rideOption))
                           .toList(),
                     ),
                   SizedBox(height: 20.sp),
@@ -120,12 +121,10 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
                         text: "Book Now",
                         width: 160.sp,
                         onTap: () {
-                          final rideOptionsController =
-                              Get.find<RideOptionsController>();
+                          final rideOptionsController = Get.find<RideOptionsController>();
                           rideOptionsController.isSchedule = false;
 
-                          if (selectedRideOption?.type ==
-                              DriverTypes.chauffeur) {
+                          if (selectedRideOption?.type == DriverTypes.chauffeur) {
                             rideOptionsController.getVehicles();
 
                             showModalBottomSheet(
@@ -144,11 +143,9 @@ class ConfirmBookingBottomSheet extends StatelessWidget {
                       SolidButton(
                         text: "Schedule",
                         buttonColor: AppColors.black,
-                        style:
-                            TextStyle(color: AppColors.white, fontSize: 16.sp),
+                        style: TextStyle(color: AppColors.white, fontSize: 16.sp),
                         width: 160.sp,
-                        onTap: () => Get.bottomSheet(SchedulePopUp(),
-                            isScrollControlled: true),
+                        onTap: () => Get.bottomSheet(SchedulePopUp(), isScrollControlled: true),
                       ),
                     ],
                   ),
@@ -167,6 +164,13 @@ class PaymentMethodBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RideOptionsController rideOptionsController = Get.find();
+    final home = Get.find<HomeController>();
+    return Obx(() => home.isRideOptionsLoading.value || rideOptionsController.isRideOptionsLoading.value
+        ? const LoadingBottomSheet(message: 'Loading payment methods')
+        : _content(context, rideOptionsController));
+  }
+
+  Widget _content(BuildContext context, RideOptionsController rideOptionsController) {
     return Container(
       decoration: BoxDecoration(
           color: context.theme.primaryColor,
@@ -174,52 +178,50 @@ class PaymentMethodBottomSheet extends StatelessWidget {
             topLeft: Radius.circular(10.sp),
             topRight: Radius.circular(10.sp),
           )),
-      child: GetX<HomeController>(builder: (controller) {
-        return controller.isRideOptionsLoading.value ||
-                rideOptionsController.isRideOptionsLoading.value
-            ? LoadingBarsAnimation(height: 200)
-            : SafeArea(
-                bottom: true,
-                top: false,
-                child: ListView(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
-                  shrinkWrap: true,
+      // Plain Builder: the loading flag (this sheet's only observable) is now
+      // read by the Obx in build(); each row has its own GetX for selection.
+      child: Builder(builder: (context) {
+        return SafeArea(
+            bottom: true,
+            top: false,
+            child: ListView(
+              padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+              shrinkWrap: true,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        BackArrow(
-                          onTap: () => Get.back(),
-                        ),
-                        Text(
-                          'Payment Methods',
-                          style: context.theme.textTheme.titleLarge,
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(width: 30.w),
-                      ],
+                    BackArrow(
+                      onTap: () => Get.back(),
                     ),
+                    Text(
+                      'Payment Methods',
+                      style: context.theme.textTheme.titleLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(width: 30.w),
+                  ],
+                ),
+                SizedBox(
+                  height: 20.sp,
+                ),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    ...rideOptionsController.paymentOption
+                        .map(
+                          (paymentOption) => PaymentOptionsListingContainer(
+                            paymentOption: paymentOption,
+                          ),
+                        )
+                        .toList(),
                     SizedBox(
                       height: 20.sp,
                     ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        ...rideOptionsController.paymentOption
-                            .map(
-                              (paymentOption) => PaymentOptionsListingContainer(
-                                paymentOption: paymentOption,
-                              ),
-                            )
-                            .toList(),
-                        SizedBox(
-                          height: 20.sp,
-                        ),
-                      ],
-                    ),
                   ],
-                ));
+                ),
+              ],
+            ));
       }),
     );
   }
@@ -274,9 +276,8 @@ class RideOptionsListingContainer extends StatelessWidget {
                     rideOption.name ?? "",
                     style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: controller.selectedRideOption.value == rideOption
-                            ? AppColors.black
-                            : null),
+                        color:
+                            controller.selectedRideOption.value == rideOption ? AppColors.black : null),
                   ),
                   Text(
                     rideOption.subtext ?? "",
@@ -297,18 +298,14 @@ class RideOptionsListingContainer extends StatelessWidget {
                   "₹ " + (rideOption.cost ?? 0).toStringAsFixed(2).toString(),
                   style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: controller.selectedRideOption.value == rideOption
-                          ? AppColors.black
-                          : null),
+                      color: controller.selectedRideOption.value == rideOption ? AppColors.black : null),
                 ),
                 Text(
-                  AppConstants.formatSecondsToHrAndMin(
-                      rideOption.duration ?? 0),
+                  AppConstants.formatSecondsToHrAndMin(rideOption.duration ?? 0),
                   style: TextStyle(
                       fontSize: 12,
-                      color: controller.selectedRideOption.value == rideOption
-                          ? AppColors.black10
-                          : null),
+                      color:
+                          controller.selectedRideOption.value == rideOption ? AppColors.black10 : null),
                 )
               ],
             )
@@ -337,8 +334,7 @@ class PaymentOptionsListingContainer extends StatelessWidget {
             margin: EdgeInsets.only(bottom: 20.sp),
             padding: EdgeInsets.symmetric(vertical: 8.sp, horizontal: 16.sp),
             decoration: BoxDecoration(
-              color: rideOptionsController.selectedPaymentMethod.value ==
-                      paymentOption
+              color: rideOptionsController.selectedPaymentMethod.value == paymentOption
                   ? AppColors.yellow230
                   : context.theme.primaryColor,
               borderRadius: BorderRadius.circular(8),
@@ -350,11 +346,8 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                 SizedBox(
                   width: 43.sp,
                   child: Icon(
-                    paymentOption.name == "Pay Driver"
-                        ? Icons.currency_rupee
-                        : Icons.credit_card,
-                    color: rideOptionsController.selectedPaymentMethod.value ==
-                            paymentOption
+                    paymentOption.name == "Pay Driver" ? Icons.currency_rupee : Icons.credit_card,
+                    color: rideOptionsController.selectedPaymentMethod.value == paymentOption
                         ? Colors.black
                         : null,
                   ),
@@ -367,22 +360,18 @@ class PaymentOptionsListingContainer extends StatelessWidget {
                       paymentOption.name ?? "",
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color:
-                            rideOptionsController.selectedPaymentMethod.value ==
-                                    paymentOption
-                                ? Colors.black
-                                : null,
+                        color: rideOptionsController.selectedPaymentMethod.value == paymentOption
+                            ? Colors.black
+                            : null,
                       ),
                     ),
                     Text(
                       paymentOption.subtext ?? "",
                       style: TextStyle(
                         fontSize: 12,
-                        color:
-                            rideOptionsController.selectedPaymentMethod.value ==
-                                    paymentOption
-                                ? Colors.black
-                                : null,
+                        color: rideOptionsController.selectedPaymentMethod.value == paymentOption
+                            ? Colors.black
+                            : null,
                       ),
                     )
                   ],
@@ -420,8 +409,7 @@ class TripModeListingOptions extends StatelessWidget {
               children: [
                 Text(
                   tripMode.text,
-                  style:
-                      TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
                 ),
                 Text(
                   tripMode.subText,
@@ -434,8 +422,7 @@ class TripModeListingOptions extends StatelessWidget {
                 padding: EdgeInsets.all(2.sp),
                 decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                        color: context.theme.tabBarTheme.indicatorColor!)),
+                    border: Border.all(color: context.theme.tabBarTheme.indicatorColor!)),
                 child: Container(
                   height: 15.sp,
                   width: 15.sp,
@@ -462,17 +449,7 @@ class SelectVehicleBottomSheett extends StatelessWidget {
     return GetX<RideOptionsController>(
       builder: (controller) {
         if (controller.isVehicleLoading.value) {
-          return Container(
-            padding: EdgeInsets.symmetric(vertical: 10.sp, horizontal: 15.sp),
-            decoration: BoxDecoration(
-              color: context.theme.primaryColor,
-              borderRadius: BorderRadius.only(
-                topRight: Radius.circular(10.sp),
-                topLeft: Radius.circular(10.sp),
-              ),
-            ),
-            child: LoadingBarsAnimation(height: 300),
-          );
+          return const LoadingBottomSheet(message: 'Loading your vehicles');
         }
 
         return Container(
@@ -512,8 +489,7 @@ class SelectVehicleBottomSheett extends StatelessWidget {
                 child: controller.vehicles.isEmpty
                     ? Text(
                         "No vehicles available.Add a Vehicle to continue",
-                        style: TextStyle(
-                            fontSize: 13.sp, fontWeight: FontWeight.w300),
+                        style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w300),
                       )
                     : ListView(
                         shrinkWrap: true,
@@ -523,8 +499,7 @@ class SelectVehicleBottomSheett extends StatelessWidget {
                       ),
               ),
               BlackButton(
-                onTap: () => Get.bottomSheet(AddVehicleBottomSheet(),
-                    isScrollControlled: true),
+                onTap: () => Get.bottomSheet(AddVehicleBottomSheet(), isScrollControlled: true),
                 suffixIcon: Icon(
                   Icons.arrow_forward_ios_rounded,
                 ),
@@ -579,8 +554,7 @@ class VehicleListing extends StatelessWidget {
                 padding: EdgeInsets.all(2.sp),
                 decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                        color: context.theme.tabBarTheme.indicatorColor!)),
+                    border: Border.all(color: context.theme.tabBarTheme.indicatorColor!)),
                 child: Container(
                   height: 15.sp,
                   width: 15.sp,
@@ -603,8 +577,7 @@ class VehicleListing extends StatelessWidget {
                 children: [
                   Text(
                     vehicle.name ?? "",
-                    style:
-                        TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
                     softWrap: true,
                   ),
                   Text(
@@ -627,6 +600,13 @@ class AddVehicleBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RideOptionsController rideOptionsController = Get.find();
+    final home = Get.find<HomeController>();
+    return Obx(() => home.isRideOptionsLoading.value || rideOptionsController.isRideOptionsLoading.value
+        ? const LoadingBottomSheet(message: 'Loading payment methods')
+        : _content(context, rideOptionsController));
+  }
+
+  Widget _content(BuildContext context, RideOptionsController rideOptionsController) {
     return Container(
       width: Get.width,
       padding: EdgeInsets.only(
@@ -635,9 +615,8 @@ class AddVehicleBottomSheet extends StatelessWidget {
         top: 24.sp,
         bottom: MediaQuery.paddingOf(context).bottom + 24.sp,
       ),
-      decoration: BoxDecoration(
-          color: context.theme.primaryColor,
-          borderRadius: BorderRadius.circular(10)),
+      decoration:
+          BoxDecoration(color: context.theme.primaryColor, borderRadius: BorderRadius.circular(10)),
       child: Form(
         key: rideOptionsController.addNewVehicleFormKey,
         child: ListView(
@@ -685,8 +664,7 @@ class AddVehicleBottomSheet extends StatelessWidget {
             AppDropDownFormField(
                 placeHolder: "Vehicle Transmission Type",
                 onChange: (vehicleTransmissionType) {
-                  rideOptionsController.selectedTransmission =
-                      vehicleTransmissionType;
+                  rideOptionsController.selectedTransmission = vehicleTransmissionType;
                 },
                 validator: (value) => Validators.isEmpty(value: value?.name),
                 value: rideOptionsController.selectedTransmission,
@@ -781,8 +759,7 @@ class SchedulePopUp extends StatelessWidget {
         rideOptionsController.isSchedule = true;
         rideOptionsController.bookingTime = date;
 
-        if (homeController.selectedRideOption.value?.type ==
-            DriverTypes.chauffeur) {
+        if (homeController.selectedRideOption.value?.type == DriverTypes.chauffeur) {
           rideOptionsController.getVehicles();
           WidgetsBinding.instance.addPostFrameCallback((_) async {
             await showModalBottomSheet(

@@ -6,13 +6,21 @@ import '../../../backend/model/ride_option/ride_options_model.dart';
 import '../../../controller/home/home_controller.dart';
 import '../../../core/colors/app_colors.dart';
 import '../../../core/widgets/app_buttons.dart';
-import '../../../core/widgets/loading_animation.dart';
+import 'initial_loading_bottomsheet.dart';
 
 class PaymentMethodBottomSheet extends StatelessWidget {
   const PaymentMethodBottomSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final home = Get.find<HomeController>();
+    // Same route-trace loader as the home sheet, instead of the old bars.
+    return Obx(() => home.isRideOptionsLoading.value
+        ? const LoadingBottomSheet(message: 'Loading payment methods')
+        : _content(context));
+  }
+
+  Widget _content(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
           color: context.theme.primaryColor,
@@ -20,34 +28,35 @@ class PaymentMethodBottomSheet extends StatelessWidget {
             topLeft: Radius.circular(10.sp),
             topRight: Radius.circular(10.sp),
           )),
-      child: GetX<HomeController>(builder: (controller) {
-        return controller.isRideOptionsLoading.value
-            ? LoadingBarsAnimation()
-            : ListView(
-                padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
-                shrinkWrap: true,
-                children: [
-                  Row(
-                    children: [
-                      BackArrow(onTap: Get.back),
-                    ],
-                  ),
-                  SizedBox(height: 20.sp),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: controller.paymentOption
-                        .map(
-                          (paymentOption) => PaymentOptionsListingContainer(
-                            paymentOption: paymentOption,
-                          ),
-                        )
-                        .toList(),
-                  ),
-                  SizedBox(
-                    height: 20.sp,
-                  ),
-                ],
-              );
+      // Plain Builder: the loading flag (this sheet's only observable) is now
+      // read by the Obx in build(); each row has its own GetX for selection.
+      child: Builder(builder: (context) {
+        final controller = Get.find<HomeController>();
+        return ListView(
+          padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 10.sp),
+          shrinkWrap: true,
+          children: [
+            Row(
+              children: [
+                BackArrow(onTap: Get.back),
+              ],
+            ),
+            SizedBox(height: 20.sp),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: controller.paymentOption
+                  .map(
+                    (paymentOption) => PaymentOptionsListingContainer(
+                      paymentOption: paymentOption,
+                    ),
+                  )
+                  .toList(),
+            ),
+            SizedBox(
+              height: 20.sp,
+            ),
+          ],
+        );
       }),
     );
   }

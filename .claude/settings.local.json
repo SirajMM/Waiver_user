@@ -1,7 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(flutter analyze *)"
+      "Bash(flutter analyze *)",
+      "Bash(pod update *)",
+      "Bash(rm -f Podfile.lock)",
+      "Bash(rm -rf Pods)",
+      "Bash(pod install *)"
     ]
   }
 }
