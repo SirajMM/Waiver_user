@@ -5,16 +5,49 @@ import 'package:get/get.dart';
 
 import '../../../assets/icons.dart';
 import '../../../controller/home/home_controller.dart';
+import '../../../controller/home/home_offers_controller.dart';
 import '../../../core/colors/app_colors.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/circle_with_icon.dart';
 import '../../../core/constrains/get_storage_constants.dart';
 import '../../../helper/router.dart';
+import 'offers_carousel.dart';
 import 'recenter_button.dart';
 import 'price_breakdown_widget.dart';
 
-class RideBottomSheet extends StatelessWidget {
+class RideBottomSheet extends StatefulWidget {
   const RideBottomSheet({super.key});
+
+  @override
+  State<RideBottomSheet> createState() => _RideBottomSheetState();
+}
+
+class _RideBottomSheetState extends State<RideBottomSheet> {
+  final HomeController _home = Get.find<HomeController>();
+  final HomeOffersController _offers = Get.find<HomeOffersController>();
+  late final Worker _rideIdWorker;
+
+  @override
+  void initState() {
+    super.initState();
+    // Section B banners are fetched once per ride, as soon as the ride sheet
+    // appears (even minimised), so they are ready when the user expands it.
+    // The id can arrive after the sheet (ride details load), hence the worker.
+    _offers.loadRideBanners(_home.rideID.value);
+    _rideIdWorker = ever<String>(_home.rideID, _offers.loadRideBanners);
+  }
+
+  @override
+  void dispose() {
+    _rideIdWorker.dispose();
+    super.dispose();
+  }
+
+  /// Ride states that show the "Explore" banners (until the trip ends).
+  static bool _showsBanners(PassengerState state) =>
+      state == PassengerState.waitingForDriver ||
+      state == PassengerState.driverArrived ||
+      state == PassengerState.goingToDestination;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +127,9 @@ class RideBottomSheet extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              // Banners lead the expanded sheet, above the ride status (CR-6.0.34-02).
+                              if (_showsBanners(controller.passengerState.value))
+                                const OffersCarousel.ride(),
                               _buildTopHeader(context, controller),
                               SizedBox(height: 15.sp),
                               _buildDriverInfo(context, controller),

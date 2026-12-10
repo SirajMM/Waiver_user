@@ -130,6 +130,13 @@ class AppBanner {
   /// Not sent by the customer endpoint today; defaults to true when absent.
   final bool isActive;
 
+  /// Raw `redirect_url` from the backend; empty when the banner has no link.
+  /// Use [redirectUri], which validates it, before opening anything.
+  final String redirectUrl;
+
+  /// Longest link we will open; anything longer is treated as bad data.
+  static const int maxRedirectUrlLength = 2048;
+
   const AppBanner({
     required this.id,
     required this.section,
@@ -139,6 +146,7 @@ class AppBanner {
     required this.image,
     required this.imageUrl,
     this.isActive = true,
+    this.redirectUrl = '',
   });
 
   factory AppBanner.fromJson(Map<String, dynamic> json) => AppBanner(
@@ -150,7 +158,20 @@ class AppBanner {
         image: json['image']?.toString() ?? '',
         imageUrl: json['image_url']?.toString() ?? '',
         isActive: json['is_active'] is bool ? json['is_active'] as bool : true,
+        redirectUrl: json['redirect_url']?.toString().trim() ?? '',
       );
+
+  /// The link to open on tap, or null when there is none or it is unsafe.
+  ///
+  /// Only absolute `http`/`https` URLs with a host are allowed, so banner data
+  /// can never trigger `intent:`, `javascript:`, `file:` or similar schemes.
+  Uri? get redirectUri {
+    if (redirectUrl.isEmpty || redirectUrl.length > maxRedirectUrlLength) return null;
+    final uri = Uri.tryParse(redirectUrl);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return null;
+    final scheme = uri.scheme.toLowerCase();
+    return scheme == 'http' || scheme == 'https' ? uri : null;
+  }
 
   /// URL to load: prefers the absolute [imageUrl], falls back to [image]
   /// resolved against the media host.

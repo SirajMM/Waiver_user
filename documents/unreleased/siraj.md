@@ -1,0 +1,255 @@
+---
+type: feature
+area: home
+title: Home banners renamed "Explore", tappable and auto-sliding with faster images; "Explore" banners in the ride sheet during a ride; WhatsApp hint on phone signup; "Sign up" button and optional email on account setup; rides can be scheduled up to 3 days ahead
+authors: [MuhammmadSiraj]
+branch: siraj
+cr: CR-6.0.34-01, CR-6.0.34-02
+after_the_fact: false
+---
+
+## What changed and why
+- **Home "Explore" carousel (section A banners):**
+  - **Heading.** The section title is now "Explore" instead of "Offers for you".
+  - **Tap to open.** If a banner has a `redirect_url`, tapping it opens the link in an
+    in-app browser: a Custom Tab on Android, a Safari view on iOS. Only `http`/`https` links
+    are allowed. Banners with no link, or with an unsafe link, can't be tapped.
+  - **Auto-slide.** The carousel moves to the next banner every 5 seconds and loops forward
+    from the last banner back to the first. It doesn't slide while the user holds a banner,
+    and the 5 seconds start again after release. It never slides with only one banner, and
+    it pauses while another screen covers home.
+  - **Faster images.** Banner images start loading as soon as the banners arrive, are
+    decoded at card size, and are cached on disk. They show right away on later launches.
+  - **Card size.** The card now has the same shape as the banner artwork (1785 × 1050 px),
+    285 × 168 dp instead of 285 × 117, so the whole banner shows. Before, about 30% of
+    its height was cut off at the top and bottom. The home sheet is about 50 dp taller.
+    Upload banners at 1785 × 1050 px, or the same 17 : 10 ratio.
+  - **Look.** Images now fill the card width (`fitWidth`). The loading shimmer is light
+    instead of dark, so it no longer looks like a black box on the yellow home sheet.
+- **Ride sheet "Explore" banners (section B, CR-6.0.34-02):**
+  - While the user waits for the driver, after the driver arrives and during the trip, the
+    expanded ride sheet shows an "Explore" heading with page dots and the section B
+    banners, after the pickup/drop card and before the price and Help.
+  - The cards are 285 × 95 dp, the shape of 3 : 1 artwork (for example 1800 × 600 px),
+    and the next card peeks in. Upload section B banners at 3 : 1.
+  - They behave like the home banners: tap opens the link in the in-app browser, they
+    auto-slide every 5 s, pause while held, and loop.
+  - Hidden in the minimised pill, at "reached destination", and when there are no banners,
+    the request failed or it is still loading (the sheet then looks as before).
+  - Banners are fetched once per ride, with the user's current location, as soon as the
+    ride sheet appears (also when the app is reopened mid-ride). Status changes inside a
+    ride don't fetch again; the next ride does.
+  - The heading and dots take the sheet's text colour, so they read in light and dark
+    theme.
+- **Phone signup screen:** the phone field's placeholder reads "Phone Number (WhatsApp
+  preferred)", which tells users to enter a number that is on WhatsApp. The help text
+  above it is unchanged. A "(WhatsApp number preferred)" suffix was tried there and then
+  removed.
+- **Account setup (register) screen:**
+  - The button at the bottom now reads "Sign up" instead of "Register".
+  - Email is now optional. The field's placeholder reads "Email (Optional)". A blank
+    email no longer blocks sign up. If the user types an email, it must still be valid.
+- **Banner API call:** `getAppBanners` now takes the banner section (A or B) as a required
+  argument. Home asks for section A; the ride sheet asks for section B.
+- **Scheduled rides:** a ride can now be scheduled up to 3 days (72 hours) ahead instead
+  of 2 days (48 hours). The earliest time is unchanged: 3 hours from now. Requested by
+  the developer; small one-line change, so no separate Change Request.
+
+## How it works (logic)
+- `lib/backend/model/app_banner/app_banner_model.dart`
+  - `AppBanner.redirectUrl` is parsed from `redirect_url` and trimmed.
+  - `redirectUri` returns a URI only when the link meets all of these:
+    - it is absolute;
+    - its scheme is `http` or `https`;
+    - its host isn't empty;
+    - it is at most 2,048 characters long.
+
+    Anything else returns `null`.
+- `lib/controller/home/home_offers_controller.dart`
+  - `openBanner(banner)` calls `launchUrl(uri, mode: LaunchMode.inAppBrowserView)`.
+  - A guard stops double taps from opening the link twice.
+  - A failure is logged with the error type only; the URL isn't logged.
+  - `loadBanners` passes `section: AppBannerSection.a`.
+- `lib/view/home/widgets/offers_carousel.dart`
+  - **Endless paging:** `PageView.builder` has no item count. It starts at
+    `loopStartPage(count)`, which is about page 50 rounded up to a multiple of `count`.
+    Page `i` shows banner `i % count`. When a scroll ends below page `count` or above
+    twice the start page, `_recentreIfDrifted` uses `recentredPage` to jump (no
+    animation, after the frame) to the same banner near the start page. The scroll
+    offset therefore stays small. See Bugs fixed for why.
+  - **Auto-slide:**
+    - A `Timer.periodic(5 s)` calls `nextPage`. A tick that comes before the PageView
+      has been laid out (`page` is null, or there isn't exactly one scroll position) is
+      skipped.
+    - A `Listener` counts the fingers that are down. Pointer down cancels the timer. Up or
+      cancel starts a fresh timer.
+    - `TickerMode.getValuesNotifier` pauses the timer while home is covered.
+  - **Images:**
+    - Each card uses `ResizeImage(CachedNetworkImageProvider(url), width: card width ×
+      pixel ratio)`.
+    - The same provider is precached once for each set of banner URLs, so the visible card
+      and the precache share one memory-cache entry.
+    - A `frameBuilder` shows the light shimmer until the first frame.
+  - **Tap target:** a transparent `InkWell` sits over the card only when `redirectUri` isn't
+    null. Its semantics say "button" and keep the label "Offer N".
+- `lib/backend/api/api_services/api_services.dart`
+  - `getAppBanners({required AppBannerSection section, queryParameters})` adds
+    `section=<A|B>` itself.
+- `android/app/src/main/AndroidManifest.xml`
+  - Adds two `<queries>` entries: an `ACTION_VIEW` intent for `https`, and the
+    `CustomTabsService` action.
+  - Android 11+ needs these so `url_launcher` can find a browser.
+- **Ride banners:**
+  - `HomeOffersController` gains `rideBanners`, `isRideBannersLoading`,
+    `currentRideBannerIndex` and `loadRideBanners(rideId)`. It returns at once for an
+    empty id or the ride it already has. Otherwise it clears the old banners and fetches
+    section B. A result is applied only if the ride hasn't changed meanwhile. After a
+    failure, the next call for the same ride tries again.
+  - Both sections now go through one `fetchBanners(section, query)` method (the API
+    call with the 15 s timeout) and one current-location query helper. Tests override
+    `fetchBanners`.
+  - `OffersCarousel` is now shared. `OffersCarousel()` is the home carousel with its
+    exact old values. `OffersCarousel.ride()` reads the ride banners, uses the 3 : 1
+    card, no extra side inset (the sheet already pads 20), the sheet's text colour for
+    the heading and dots, and is hidden while loading.
+  - `RideBottomSheet` is now a `StatefulWidget`. On first build it calls
+    `loadRideBanners(rideID)` and watches `rideID` with a GetX `ever` worker (the id is
+    set when ride details load, which can be after the sheet appears). It adds
+    `OffersCarousel.ride()` at the very top of the expanded sheet (under the drag
+    handle, above the ride status / OTP) in the three states. The ride style has no
+    space above the heading (the handle has its own margin) and 15 below the cards.
+    Nothing else in the sheet changed.
+- `lib/view/login/login_view.dart:94`: placeholder text only.
+- `lib/helper/validators.dart`: new `Validators.isOptionalEmail`. It returns no error for
+  an empty or whitespace-only value; otherwise it runs the existing `isEMail` check on the
+  trimmed value. `isEMail` itself is unchanged.
+- `lib/view/setup_account/setup_account_view.dart`: the email field uses
+  `isOptionalEmail`; button text and email placeholder changed.
+- `lib/controller/setup_account/setup_account_controller.dart`: the email is trimmed
+  before it is sent. A blank email is sent as `"email": ""`, the same way a blank
+  referral code is already sent.
+- `lib/view/home/widgets/offers_carousel.dart`: heading text `'Explore'`.
+- `lib/view/ride_options/ride_options_view.dart` (`SchedulePopUp`): the picker's
+  `maxDateTime` is now `now + 3 days` (was `now + 2 days`). `minDateTime` and
+  `initialDateTime` stay at `now + 3 hours`. The limit is only enforced by the picker.
+
+## Tests added and results
+| ID | Case | Result |
+|---|---|---|
+| BANNER-007 | `redirect_url` is parsed and trimmed; missing or empty gives no link. | ✅ Pass (unit) |
+| BANNER-008 | Only absolute `http`/`https` links are accepted. `javascript:`, `intent:`, `file:`, relative, host-less, non-URL and over-long links are rejected. | ✅ Pass (unit) |
+| HOME-008 | Auto-slides every 5 s and loops from banner 3 to banner 1. | ✅ Pass (widget) |
+| HOME-009 | Holding a banner pauses auto-slide; the full 5 s restarts after release. | ✅ Pass (widget) |
+| HOME-010 | One banner: no auto-slide and no dots. | ✅ Pass (widget) |
+| HOME-011 | A banner with a safe link opens on tap; a banner with an unsafe link isn't tappable. | ✅ Pass (widget) |
+| HOME-012 | The carousel hides when there are no banners. | ✅ Pass (widget) |
+| HOME-015 | The loop starts on banner 1, below page 100. Recentring keeps pages inside the band and maps pages outside it to the same banner near the start. | ✅ Pass (unit) |
+| HOME-016 | At the loop start, the PageView lays out and paints its first card with no exception: widths 320–600 dp, 2–10 banners. | ✅ Pass (widget) |
+| HOME-017 | 60 auto-slides in a row (past the recentre point) keep the right banner and throw no errors. | ✅ Pass (widget) |
+| HOME-018 | On the emulator, the cards render, auto-slide moves pages, and there are no runtime errors after load, after 6 s, or after a swipe. | ✅ Pass (device, Android emulator, debug) |
+| HOME-001 | Home with location on: the "Explore" carousel shows the section A banners for the area. | ⏳ Not run (device) |
+| HOME-013 | Tapping a banner opens a Custom Tab or Safari view; back returns to the same home state. | ⏳ Not run (device) |
+| HOME-014 | Second launch shows banners without a shimmer. Images fill the card width. The shimmer is light on the yellow sheet. | ⏳ Not run (device) |
+| RIDE-001 | Waiting / arrived / on trip: the expanded sheet shows "Explore" and the banners at the top, above the ride status line; the price and Help are still shown. | ✅ Pass (widget, 3 states) |
+| RIDE-002 | No banners in the minimised pill (they are still fetched) or at "reached destination". | ✅ Pass (widget) |
+| RIDE-003 | No section B banners: no "Explore" heading in the ride sheet. | ✅ Pass (widget) |
+| RIDE-004 | `loadRideBanners`: one fetch per ride id, a new ride fetches again, an empty id is ignored, a late result for an old ride is dropped, and the same ride retries after a failure. | ✅ Pass (unit, 4 tests) |
+| RIDE-005 | On a device during a ride: banners auto-slide; tap opens the in-app browser; back returns to the same ride sheet. | ⏳ Not run (needs an active ride) |
+| RIDE-006 | On a device: the map stays usable with the taller sheet on a small phone; minimise and expand still work. | ⏳ Not run (needs an active ride) |
+| LOGIN-002 | The empty phone field shows "Phone Number (WhatsApp preferred)" in full. | ⏳ Not run (device) |
+| SIGNUP-001 | A null, empty or blank email passes validation. | ✅ Pass (unit) |
+| SIGNUP-002 | A valid email (with or without surrounding spaces) passes validation. | ✅ Pass (unit) |
+| SIGNUP-003 | A malformed email shows "Please enter a valid email". | ✅ Pass (unit) |
+| SCHEDULE-001 | The schedule picker allows times from now + 3 h up to now + 72 h, and not beyond. | ⏳ Not run (device) |
+| SCHEDULE-002 | A ride scheduled 2–3 days ahead is accepted by the backend and appears under scheduled rides. | ⏳ Not run (needs backend confirmation) |
+| SIGNUP-004 | New user: the setup screen shows "Sign up" and "Email (Optional)"; signing up with no email succeeds and opens home (or the location screen). | ⏳ Not run (device; needs a backend that accepts an empty email) |
+
+On 2026-12-10, `very_good test` ran `test/validators_test.dart`: 3 of 3 tests passed.
+`flutter analyze` on the changed setup-account and validator files reported no issues.
+
+On 2026-12-10, `very_good test` ran `test/app_banner_model_test.dart` and
+`test/offers_carousel_test.dart`: 18 of 18 tests passed. `flutter analyze` on the changed
+files reported no issues. `./gradlew :app:processDebugMainManifest` passed, and the merged
+manifest contains both new `<queries>` entries. The licence check passed: 39 packages, all
+MIT, BSD-3-Clause or Apache-2.0.
+
+On 2026-12-10, after the ride banners: `very_good test` on `test/ride_banners_test.dart`
+passed 10 of 10. The full suite passed 52 and failed 1. The failure is
+`test/widget_test.dart`, the default Flutter counter template that doesn't match this
+app; it was not changed. The Dart analyzer on `lib` and `test` reported no errors. The
+app hot-restarted on the Android emulator with no runtime errors (idle home screen; no
+ride was active).
+
+On 2026-12-10, a local preview on the emulator (no ride booked): the ride id and the
+"waiting for driver" state were set in the running app's memory only. The ride sheet
+showed "Explore" with 3 dots between the route and the price, it auto-slid, and there
+were no runtime errors. **Problem found:** the 3 section B images on the server are
+1785×1050 (about 1.7:1), the same shape as section A, not the 3:1 the CR expects. In the
+285×95 card only the middle strip shows, and on these images that strip is mostly white,
+so the cards look nearly blank. RIDE-005 is still open until this is settled.
+
+On 2026-12-10, the banners were moved to the top of the ride sheet at the developer's
+request. `very_good test` on `test/ride_banners_test.dart` and
+`test/offers_carousel_test.dart` passed 20 of 20, and the analyzer reported no errors.
+The same local preview on the emulator showed "Explore" and the cards directly under
+the drag handle, with the status line, driver, route, price and Help below. There were no
+runtime errors.
+
+## Bugs fixed
+- The offers carousel didn't slide by itself. It now does (HOME-008).
+- The banner shimmer was dark on the yellow sheet. It's now light.
+- Banners were cut off at the top and bottom, because the card was wider in shape than the
+  artwork. The card now matches the artwork's shape (checked on the emulator).
+- **Auto-slide crash** ("Null check operator used on a null value" in
+  `PageController.nextPage`). The 5 s timer could fire before the PageView had been laid
+  out. The tick is now skipped until it has.
+- **Blank banner cards** (plus null-check errors from the viewport's paint and hit-test).
+  The endless loop started at page `count × 1000`, a scroll offset of about 970,000 px.
+  At that offset, float rounding fails Flutter's sliver precision check, so the page row
+  never finished layout. The assertion only runs in debug builds, but the huge offset was
+  the real fault, so it is fixed for all builds: the loop now starts near page 50 and
+  recentres silently (HOME-015 to HOME-018).
+
+## Notes for users / upgrade steps
+- Developers need **Flutter 3.47 or newer** (Dart 3.13 or newer). After `pub get` with the
+  new dependency, the lockfile minimum went up from Flutter 3.44 / Dart 3.12.
+- No configuration or API change. The backend can now fill `redirect_url` on banners, and
+  the app opens it.
+- Users can now schedule a ride up to 3 days ahead. The backend must accept a
+  `booking_time` up to 72 hours away; this has not been confirmed yet.
+- Users can now finish sign up without an email. The backend's
+  `/api/v1/customer/register/` endpoint must accept an empty `email`; this has not been
+  confirmed yet. Users without an email won't get emailed receipts.
+
+## Technical notes
+- New dependency: `cached_network_image` ^4.1.1 (MIT). It brings in `flutter_cache_manager`,
+  `octo_image`, `rxdart`, `sqflite` and `synchronized`, all under allowed licences.
+- `uuid` moved from 4.5.3 to 4.7.0 during dependency resolution (minor version).
+- `getAppBanners` has a new signature. Its only caller (the home offers controller) has been
+  updated.
+- `test/ride_banners_test.dart` builds the real `RideBottomSheet` with a fake
+  `HomeController` (no map, socket, payment or location start-up) inside a
+  `GetMaterialApp` with the app's light theme, in a wide test window (the test font's
+  square glyphs make the existing price rows wider than real text).
+- Test helper note: `test/offers_carousel_test.dart` uses a fake `HomeOffersController`
+  that skips network calls, and banners with empty image URLs, so the tests never touch
+  the network.
+
+## Suggestions
+- Use `CachedNetworkImage` in the shared `AppNetworkImage` too, for profile and vehicle
+  images.
+- Add click tracking for banners if marketing needs it.
+- Scheduling window: re-check the 3 h / 3 day limits when the user taps Confirm (the
+  picker captures `now` when it opens), and move the limits into named constants or
+  server config. Remove the unused `twoHoursLater` / `twoDaysLater` fields in
+  `BookingController`.
+- Delete or replace `test/widget_test.dart` (the default counter template). It always
+  fails and hides real failures in the full-suite count.
+- `PriceBreakdownWidget` rows overflow on narrow widths or large text sizes; give the
+  labels `Expanded`/`Flexible`.
+- Move the login screen's user-facing text into localisation resources.
+- `lib/backend/api/endpoints/urls.dart` has a Google Maps API key hard-coded in source.
+  Rotate the key, restrict it to the app, and supply it at build time instead.
+- Plan the Android Gradle Plugin upgrade to 9.x and the Kotlin upgrade to 2.3.20 or newer.
+  The Gradle run warned that Flutter will soon drop support for the current versions
+  (AGP 8.13, Kotlin 2.2.20).

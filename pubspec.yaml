@@ -50,6 +50,7 @@ dependencies:
   pdf: ^3.11.3
   path_provider: ^2.1.5
   open_filex: ^4.7.0
+  cached_network_image: ^4.1.1
 
 dev_dependencies:
 

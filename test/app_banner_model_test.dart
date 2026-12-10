@@ -106,6 +106,32 @@ void main() {
       expect(b.slot, 3);
       expect(b.locationId, 7);
     });
+
+    test('BANNER-007 parses redirect_url; empty or missing means no link', () {
+      final linked =
+          AppBanner.fromJson({..._banner(id: '1'), 'redirect_url': ' https://example.test/offer?id=1 '});
+      expect(linked.redirectUrl, 'https://example.test/offer?id=1');
+      expect(linked.redirectUri, Uri.parse('https://example.test/offer?id=1'));
+
+      expect(AppBanner.fromJson({..._banner(id: '2'), 'redirect_url': ''}).redirectUri, isNull);
+      expect(AppBanner.fromJson({..._banner(id: '3'), 'redirect_url': null}).redirectUri, isNull);
+      expect(AppBanner.fromJson(_banner(id: '4')).redirectUri, isNull);
+    });
+
+    test('BANNER-008 redirectUri allows only absolute http/https links', () {
+      Uri? uriFor(String url) =>
+          AppBanner.fromJson({..._banner(id: 'x'), 'redirect_url': url}).redirectUri;
+
+      expect(uriFor('http://example.test/a'), isNotNull);
+      expect(uriFor('HTTPS://example.test/a'), isNotNull);
+      expect(uriFor('javascript:alert(1)'), isNull);
+      expect(uriFor('intent://scan/#Intent;scheme=zxing;end'), isNull);
+      expect(uriFor('file:///data/local/x'), isNull);
+      expect(uriFor('/relative/path'), isNull);
+      expect(uriFor('https://'), isNull);
+      expect(uriFor('not a url'), isNull);
+      expect(uriFor('https://example.test/${'a' * AppBanner.maxRedirectUrlLength}'), isNull);
+    });
   });
 
   group('HomeOffersController.formatFirstName', () {

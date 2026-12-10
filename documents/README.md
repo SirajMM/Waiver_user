@@ -1,0 +1,15 @@
+# Documents
+
+An index of every document in `documents/`.
+
+## v6.0.34 (Alpha)
+| Document | What it is |
+|---|---|
+| [Change Request: Home offers carousel - tap, auto-slide, fast images](v6.0.34/alpha/v6.0.34%20-%20Change%20Request%20(Home%20offers%20carousel%20-%20tap,%20auto-slide,%20fast%20images).md) | CR-6.0.34-01: tap-to-open banner links, 5 s auto-slide with hold-to-pause, faster banner images. |
+| [Change Request: Ride sheet banners - section B](v6.0.34/alpha/v6.0.34%20-%20Change%20Request%20(Ride%20sheet%20banners%20-%20section%20B).md) | CR-6.0.34-02: section B "Explore" banners in the ride bottom sheet while waiting, after the driver arrives and on the trip. |
+
+## Unreleased change notes
+| Note | Branch |
+|---|---|
+| [siraj.md](unreleased/siraj.md) | `siraj` |
+| [feature-home-offers-carousel.md](unreleased/feature-home-offers-carousel.md) | `feature/home-offers-carousel` |

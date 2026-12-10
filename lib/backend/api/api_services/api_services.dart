@@ -413,12 +413,14 @@ class ApiServices extends GetxService {
     }
   }
 
-  /// Fetches location-wise promo banners. [queryParameters] may hold
-  /// `lat`, `long`, `location`, `location_id` and `section` (A/B), all strings.
-  static Future<AppBannersResponseModel> getAppBanners(
-      {required Map<String, String> queryParameters}) async {
+  /// Fetches location-wise promo banners for one [section] (A = home, B = secondary).
+  /// [queryParameters] may hold `lat`, `long`, `location` and `location_id`, all strings.
+  static Future<AppBannersResponseModel> getAppBanners({
+    required AppBannerSection section,
+    Map<String, String> queryParameters = const {},
+  }) async {
     http.Response response = await Interceptor().get(
-      AppUrls.getUri(AppUrls.appBanners, queryParameters),
+      AppUrls.getUri(AppUrls.appBanners, {...queryParameters, 'section': section.code}),
       headers: {'Content-Type': 'application/x-www-form-urlencoded', "Authorization": getToken()},
     );
 
