@@ -1,7 +1,7 @@
 ---
 type: feature
 area: home
-title: Home banners renamed "Explore", tappable and auto-sliding with faster images; "Explore" banners in the ride sheet during a ride; WhatsApp hint on phone signup; "Sign up" button and optional email on account setup; rides can be scheduled up to 3 days ahead
+title: Home banners renamed "Explore", tappable and auto-sliding with faster images; "Explore" banners in the ride sheet during a ride; WhatsApp hint on phone signup; "Sign up" button and optional email on account setup; rides can be scheduled up to 3 days ahead; home banners wait for the location; new route-trace loader in all ride bottom sheets
 authors: [MuhammmadSiraj]
 branch: siraj
 cr: CR-6.0.34-01, CR-6.0.34-02
@@ -41,6 +41,27 @@ after_the_fact: false
     ride don't fetch again; the next ride does.
   - The heading and dots take the sheet's text colour, so they read in light and dark
     theme.
+- **Home banners wait for the location:**
+  - Before, on the first launch the home banner request went out with no location: the
+    app's shared location (`AppConstants.locationData`) was only filled from storage at
+    startup, so on a fresh install it stayed empty for the whole session. This also meant
+    the ride sheet (section B) banners were fetched without a location on a first launch.
+  - Now the shared location is set as soon as the app gets a GPS fix, and home asks for
+    section A banners only once it has that fix.
+  - Safety net: if there is no fix within 10 seconds (location off or denied), home loads
+    banners without a location so the section isn't empty, and loads them again with
+    the location as soon as a fix arrives.
+- **New loader in all ride bottom sheets:** the route-trace loader (`LoadingBottomSheet`,
+  already used on the first sheet) now also shows in:
+  - the ride options / confirm booking sheet ("Finding the best fares");
+  - the payment method sheet when booking ("Loading payment methods");
+  - the select vehicle sheet ("Loading your vehicles");
+  - the trip type sheet ("Loading trip modes");
+  - the end-of-ride payment method sheet ("Loading payment methods").
+
+  The old loading-bars animation is gone from these sheets. Full-screen pages (profile,
+  coupons, FAQ, history and the full ride options screen) still use it; they are not
+  bottom sheets.
 - **Phone signup screen:** the phone field's placeholder reads "Phone Number (WhatsApp
   preferred)", which tells users to enter a number that is on WhatsApp. The help text
   above it is unchanged. A "(WhatsApp number preferred)" suffix was tried there and then
@@ -119,6 +140,20 @@ after_the_fact: false
     handle, above the ride status / OTP) in the three states. The ride style has no
     space above the heading (the handle has its own margin) and 15 below the cards.
     Nothing else in the sheet changed.
+- **Location wait (home banners):**
+  - `HomeController.saveLocationData` now also sets `AppConstants.locationData`, then
+    calls `HomeOffersController.onLocationAvailable()` if that controller is registered.
+  - `HomeOffersController.onInit` calls `loadBannersWhenLocated()`. With a fix (latitude
+    and longitude both set) it loads at once; otherwise it starts a 10 s timer
+    (`locationWaitLimit`) whose callback loads without a location.
+  - `onLocationAvailable()` runs once per controller: it cancels the timer and loads. If
+    the fallback request is still in flight, it marks a reload, and `loadBanners` runs
+    again with the location when that request ends. The timer is cancelled in `onClose`.
+- **Sheet loaders:** each sheet's `build` is an `Obx` on its loading flag that returns
+  `LoadingBottomSheet(message: ...)` or the content. Where the old inner `GetX` no longer
+  read any observable (trip types and payment options are plain lists), it was replaced
+  by a `Builder`, because GetX throws "improper use of a GetX" when its builder reads
+  nothing observable.
 - `lib/view/login/login_view.dart:94`: placeholder text only.
 - `lib/helper/validators.dart`: new `Validators.isOptionalEmail`. It returns no error for
   an empty or whitespace-only value; otherwise it runs the existing `isEMail` check on the
@@ -156,6 +191,15 @@ after_the_fact: false
 | RIDE-004 | `loadRideBanners`: one fetch per ride id, a new ride fetches again, an empty id is ignored, a late result for an old ride is dropped, and the same ride retries after a failure. | ✅ Pass (unit, 4 tests) |
 | RIDE-005 | On a device during a ride: banners auto-slide; tap opens the in-app browser; back returns to the same ride sheet. | ⏳ Not run (needs an active ride) |
 | RIDE-006 | On a device: the map stays usable with the taller sheet on a small phone; minimise and expand still work. | ⏳ Not run (needs an active ride) |
+| HOME-BANNER-LOC-001 | A fix already exists: banners load at once with the location. | ✅ Pass (unit) |
+| HOME-BANNER-LOC-002 | No fix: nothing is requested until the fix arrives, then one request with the location; no extra refetch. | ✅ Pass (unit) |
+| HOME-BANNER-LOC-003 | No fix for 10 s: banners load without a location, then reload once with it when the fix arrives. | ✅ Pass (unit) |
+| HOME-BANNER-LOC-004 | A fix arrives while the fallback request is in flight: one reload with the location after it ends. | ✅ Pass (unit) |
+| HOME-BANNER-LOC-005 | A location callback with no fix is ignored. | ✅ Pass (unit) |
+| HOME-BANNER-LOC-006 | Fresh install (app data cleared): the first banner request carries the location. | ⏳ Not run (device) |
+| SHEET-LOADER-001–005 | Confirm booking, booking payment, select vehicle, trip type and end-of-ride payment sheets show the route-trace loader with their message and no loading bars. | ✅ Pass (widget, 5 tests) |
+| SHEET-LOADER-006 | When trip-type loading ends, the sheet shows its content with no GetX error. | ✅ Pass (widget) |
+| SHEET-LOADER-007 | On a device, each of these sheets shows the new loader while loading. | ⏳ Not run (device) |
 | LOGIN-002 | The empty phone field shows "Phone Number (WhatsApp preferred)" in full. | ⏳ Not run (device) |
 | SIGNUP-001 | A null, empty or blank email passes validation. | ✅ Pass (unit) |
 | SIGNUP-002 | A valid email (with or without surrounding spaces) passes validation. | ✅ Pass (unit) |
@@ -195,7 +239,19 @@ The same local preview on the emulator showed "Explore" and the cards directly u
 the drag handle, with the status line, driver, route, price and Help below. There were no
 runtime errors.
 
+On 2026-12-10, after the location wait and the sheet loaders: `very_good test` on
+`test/home_banners_location_test.dart` and `test/sheet_loaders_test.dart` passed 11 of
+11. The full suite passed 63 and failed 1 (the same `test/widget_test.dart` template).
+The Dart analyzer reported no errors in the changed files. After a hot restart on the
+Android emulator, home showed the greeting and the Explore banners, with no runtime
+errors. The new sheet loaders were not checked on the device, and a true first launch
+(no stored location) was not tried.
+
 ## Bugs fixed
+- **Home banners requested without a location on a first launch** (and section B banners
+  too): the shared location was never set from a live GPS fix. Fixed; see above.
+- **"Improper use of a GetX"** in the trip type and both payment method sheets, found by
+  the new widget tests while moving the loader out. Fixed by using a `Builder`.
 - The offers carousel didn't slide by itself. It now does (HOME-008).
 - The banner shimmer was dark on the yellow sheet. It's now light.
 - Banners were cut off at the top and bottom, because the card was wider in shape than the
