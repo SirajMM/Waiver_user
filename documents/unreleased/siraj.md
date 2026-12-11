@@ -29,9 +29,27 @@ after_the_fact: false
 - **Ride sheet "Explore" banners (section B, CR-6.0.34-02):**
   - While the user waits for the driver, after the driver arrives and during the trip, the
     expanded ride sheet shows an "Explore" heading with page dots and the section B
-    banners, after the pickup/drop card and before the price and Help.
-  - The cards are 285 × 95 dp, the shape of 3 : 1 artwork (for example 1800 × 600 px),
-    and the next card peeks in. Upload section B banners at 3 : 1.
+    banners at the top, right under the drag handle, above the ride status.
+  - The cards are the same as home: 285 × 168 dp, the shape of 1785 × 1050 px artwork
+    (17 : 10), and the next card peeks in. Upload section B banners at 1785 × 1050 px,
+    like section A. (First built as 285 × 95 dp for 3 : 1 artwork; changed on
+    2026-12-12 because the uploaded section B images are 1785 × 1050.)
+- **Ride sheet made shorter (expanded sheet, all ride states):** to make room for the
+  taller banners without pushing Help off screen.
+  - The status title and the ✕ share one row (title left, ✕ right) instead of two rows.
+  - The trip type ("Driver"/"Cab") and the time and distance are one line, for example
+    "Driver · ⏱ 5 min · 🛣 3.2 Km". The trip type is left out when it is empty.
+  - Smaller gaps between sections, and a smaller address box (pin icons 30 → 22, address
+    text 17 → 14, now scaled with the screen like the rest of the sheet).
+  - The fare box is one line, "To pay ₹X ⌄". Tapping it shows Amount and Discount
+    above "To pay" (the arrow flips to ⌃); tapping again hides them. The trip start
+    screen still shows the full breakdown.
+  - The driver's name now uses the whole line up to the rating. It wraps to a second
+    line only when it doesn't fit, and is cut with "…" after two lines. Before, it got
+    only half the free width, so even short names wrapped. The rating sits right after
+    the name and the call button stays on the right.
+  - Nothing was removed. On the emulator the expanded sheet is about 150 dp shorter in
+    total and Help is fully visible.
   - They behave like the home banners: tap opens the link in the in-app browser, they
     auto-slide every 5 s, pause while held, and loop.
   - Hidden in the minimised pill, at "reached destination", and when there are no banners,
@@ -155,9 +173,20 @@ after_the_fact: false
     call with the 15 s timeout) and one current-location query helper. Tests override
     `fetchBanners`.
   - `OffersCarousel` is now shared. `OffersCarousel()` is the home carousel with its
-    exact old values. `OffersCarousel.ride()` reads the ride banners, uses the 3 : 1
-    card, no extra side inset (the sheet already pads 20), the sheet's text colour for
+    exact old values. `OffersCarousel.ride()` reads the ride banners, uses the same
+    17 : 10 card as home, no extra side inset (the sheet already pads 20), the sheet's text colour for
     the heading and dots, and is hidden while loading.
+  - `ride_bottom_sheet.dart`: the waiting-for-driver header is now a `Row` (title +
+    ✕). The trip type and the time/distance row are merged into `_buildTripMetaRow`.
+    Spacers went from 15/5/10/20/20/15 to 10/8/12/12/10, and the gap under the ride
+    carousel from 15 to 10.
+  - `PriceBreakdownWidget` is now a `StatefulWidget` with a `collapsible` flag (default
+    `false`). With `collapsible: true` (ride sheet only) it starts closed and toggles on
+    tap, animated with `AnimatedSize`, and is announced as an expandable button to screen
+    readers. `trip_start_view.dart` uses the default, so that screen is unchanged.
+  - `_buildDriverInfo`: the name `Expanded` next to a `Spacer` split the free width
+    50/50. Now an `Expanded` inner row holds `Flexible(name, maxLines: 2, ellipsis)`,
+    star and rating, then the call button.
   - `HomeController.getRideDetails` sets `rideDrop` (`rideId`, `lat`, `long` parsed from
     `end_location_lat`/`end_location_long`) last, after the other ride fields.
   - `RideBottomSheet` is now a `StatefulWidget`. On first build, and whenever `rideDrop`
@@ -239,6 +268,8 @@ after_the_fact: false
 | RIDE-003 | No section B banners: no "Explore" heading in the ride sheet. | ✅ Pass (widget) |
 | RIDE-004 | `loadRideBanners`: one fetch per ride id, a new ride fetches again, an empty id is ignored, a late result for an old ride is dropped, and the same ride retries after a failure. | ✅ Pass (unit, 4 tests) |
 | RIDE-007 | Ride banners use the drop location: the request sends the drop point, not the current position; with no drop it sends the current position; the sheet waits for the ride details; a drop point from an earlier ride is ignored. | ✅ Pass (unit + widget, 4 tests) |
+| RIDE-008 | Ride sheet fare box: closed shows only "To pay" with ⌄; a tap shows Amount and Discount with ⌃; a second tap hides them. | ✅ Pass (widget) |
+| RIDE-009 | Fare box without `collapsible` (trip start screen): full breakdown, no arrow, a tap changes nothing. | ✅ Pass (widget) |
 | RIDE-005 | On a device during a ride: banners auto-slide; tap opens the in-app browser; back returns to the same ride sheet. | ⏳ Not run (needs an active ride) |
 | RIDE-006 | On a device: the map stays usable with the taller sheet on a small phone; minimise and expand still work. | ⏳ Not run (needs an active ride) |
 | HOME-BANNER-LOC-001 | A fix already exists: banners load at once with the location. | ✅ Pass (unit) |
@@ -298,6 +329,29 @@ request. `very_good test` on `test/ride_banners_test.dart` and
 The same local preview on the emulator showed "Explore" and the cards directly under
 the drag handle, with the status line, driver, route, price and Help below. There were no
 runtime errors.
+
+On 2026-12-12, at the developer's request, the ride cards were changed to the home ratio
+(1785 × 1050) and the expanded sheet was made shorter (see "What changed"). The analyzer
+reported no errors. The full `very_good test` run: 114 passed, 1 failed. The failure is
+the pre-existing `test/widget_test.dart` counter smoke test, which has nothing to do with
+this change. The same local preview on the emulator (no ride booked) showed the section B
+images in full at the home ratio. The sheet's top edge moved down about 200 px (about
+77 dp) and Help was fully visible. Driver, address and fare fields were empty because no
+real ride was loaded. **To recheck:** on the first preview the cards stayed blank for
+about 15 s after the images had loaded, and they appeared only after a swipe. It is not
+yet known whether this was emulator timing or a real bug.
+
+Later on 2026-12-12 the fare box was made collapsible. The analyzer reported no errors.
+The full `very_good test` run: 116 passed, 1 failed (the same pre-existing
+`widget_test.dart` failure); RIDE-008 and RIDE-009 pass. On the emulator preview the
+closed fare box is one line, the sheet top moved down about another 190 px (about
+73 dp), and a tap opened Amount and Discount with the arrow flipped. The amounts were
+empty because no real ride was loaded.
+
+After the driver name change: analyzer clean, full suite 116 passed, 1 failed (same
+pre-existing failure). On the emulator preview a made-up short name stayed on one line
+with the rating right after it, and a long made-up name filled the line up to the
+rating and wrapped to a second line. Not covered by an automated test.
 
 On 2026-12-10, after the location wait and the sheet loaders: `very_good test` on
 `test/home_banners_location_test.dart` and `test/sheet_loaders_test.dart` passed 11 of

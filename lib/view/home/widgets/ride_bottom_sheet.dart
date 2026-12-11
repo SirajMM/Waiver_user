@@ -140,28 +140,13 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
                                 if (_showsBanners(controller.passengerState.value))
                                   const OffersCarousel.ride(),
                                 _buildTopHeader(context, controller),
-                                SizedBox(height: 15.sp),
-                                _buildDriverInfo(context, controller),
-                                SizedBox(height: 5.sp),
-                                if (controller.passengerState.value == PassengerState.waitingForDriver ||
-                                    controller.passengerState.value == PassengerState.driverArrived ||
-                                    controller.passengerState.value == PassengerState.goingToDestination)
-                                  Text("${controller.tripType}", style: TextStyle(fontSize: 14.sp)),
                                 SizedBox(height: 10.sp),
-                                Row(
-                                  children: [
-                                    Icon(Icons.timelapse),
-                                    SizedBox(width: 5),
-                                    Text(controller.duration.value),
-                                    SizedBox(width: 10),
-                                    Icon(Icons.add_road),
-                                    SizedBox(width: 5),
-                                    Text("${controller.distance.value} Km"),
-                                  ],
-                                ),
-                                SizedBox(height: 20.sp),
+                                _buildDriverInfo(context, controller),
+                                SizedBox(height: 8.sp),
+                                _buildTripMetaRow(controller),
+                                SizedBox(height: 12.sp),
                                 _buildLocationSection(context, controller),
-                                SizedBox(height: 20.sp),
+                                SizedBox(height: 12.sp),
                                 _buildFooterSection(context, controller),
                               ],
                             ),
@@ -178,17 +163,18 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
 
   Widget _buildTopHeader(BuildContext context, HomeController controller) {
     if (controller.passengerState.value == PassengerState.waitingForDriver) {
-      return Column(
+      // Title and close share one row so the ✕ doesn't take a line of its own.
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Align(
-            alignment: Alignment.topRight,
-            child: InkWell(onTap: () => Get.toNamed(AppRoutes.getTripHelp()), child: Icon(Icons.clear)),
+          Expanded(
+            child: Text(
+              "Your ${controller.tripType.value} will be arriving soon",
+              style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
+            ),
           ),
-          Text(
-            "Your ${controller.tripType.value} will be arriving soon",
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
-          ),
+          SizedBox(width: 10.sp),
+          InkWell(onTap: () => Get.toNamed(AppRoutes.getTripHelp()), child: Icon(Icons.clear)),
         ],
       );
     } else if (controller.passengerState.value == PassengerState.driverArrived ||
@@ -250,14 +236,30 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
   }
 
   Widget _buildDriverInfo(BuildContext context, HomeController controller) {
+    // The name takes all the width up to the rating and wraps to a second line
+    // only when it doesn't fit. (An Expanded name next to a Spacer got only half
+    // the free width, so short names wrapped early.)
     return Row(
       children: [
         Expanded(
-          child: Text("${controller.driverName}  ", style: TextStyle(fontSize: 20.sp), softWrap: true),
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  controller.driverName.value,
+                  style: TextStyle(fontSize: 20.sp),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              SizedBox(width: 8.sp),
+              Icon(Icons.star, color: AppColors.yellow230, size: 20.sp),
+              SizedBox(width: 6.sp),
+              Text(controller.rating.value, style: TextStyle(fontSize: 20.sp)),
+            ],
+          ),
         ),
-        Icon(Icons.star, color: AppColors.yellow230, size: 20.sp),
-        Text("  ${controller.rating}", style: TextStyle(fontSize: 20.sp)),
-        Spacer(),
+        SizedBox(width: 10.sp),
         GestureDetector(
           onTap: controller.makePhoneCall,
           child: CircleWithIcon(
@@ -267,6 +269,33 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
             child: Icon(Icons.phone, color: AppColors.black, size: 22.sp),
           ),
         ),
+      ],
+    );
+  }
+
+  /// One line with the trip type (while a driver is assigned), ETA and
+  /// distance, e.g. "Driver · ⏱ 5 min · 🛣 3.2 Km". Merged from two rows to
+  /// keep the expanded sheet short.
+  Widget _buildTripMetaRow(HomeController controller) {
+    final state = controller.passengerState.value;
+    final showsTripType = controller.tripType.value.isNotEmpty &&
+        (state == PassengerState.waitingForDriver ||
+            state == PassengerState.driverArrived ||
+            state == PassengerState.goingToDestination);
+    final textStyle = TextStyle(fontSize: 14.sp);
+    return Row(
+      children: [
+        if (showsTripType) ...[
+          Text("${controller.tripType}", style: textStyle),
+          Text("  ·  ", style: textStyle),
+        ],
+        Icon(Icons.timelapse, size: 18.sp),
+        SizedBox(width: 4.sp),
+        Text(controller.duration.value, style: textStyle),
+        SizedBox(width: 10.sp),
+        Icon(Icons.add_road, size: 18.sp),
+        SizedBox(width: 4.sp),
+        Text("${controller.distance.value} Km", style: textStyle),
       ],
     );
   }
@@ -283,9 +312,9 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
         children: [
           Column(
             children: [
-              SvgPicture.asset(AppIcons.currentLocationIcon, height: 30.sp),
+              SvgPicture.asset(AppIcons.currentLocationIcon, height: 22.sp),
               SvgPicture.asset(AppIcons.mapLine),
-              SvgPicture.asset(AppIcons.pinLocationIcon, height: 30.sp),
+              SvgPicture.asset(AppIcons.pinLocationIcon, height: 22.sp),
             ],
           ),
           SizedBox(width: 10.sp),
@@ -296,18 +325,18 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
               children: [
                 Text(
                   controller.startLocation.value,
-                  style: TextStyle(fontSize: 17),
+                  style: TextStyle(fontSize: 14.sp),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Container(
-                  margin: EdgeInsets.symmetric(vertical: 10.sp),
+                  margin: EdgeInsets.symmetric(vertical: 6.sp),
                   height: 1.sp,
                   color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5),
                 ),
                 Text(
                   controller.endLocation.value,
-                  style: TextStyle(fontSize: 17),
+                  style: TextStyle(fontSize: 14.sp),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -328,8 +357,10 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
           amount: controller.amount.value,
           discount: controller.discountAmount.value,
           totalPayable: controller.totalPayable.value,
+          // One "To pay" line; amount and discount on tap, to keep the sheet short.
+          collapsible: true,
         ),
-        SizedBox(height: 15.sp),
+        SizedBox(height: 10.sp),
         YellowButton(onTap: controller.launchWhatsApp, text: "Help"),
       ],
     );

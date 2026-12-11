@@ -43,11 +43,11 @@ enum _CarouselStyle {
   // Card aspect = the home artwork's (uploaded at 1785 x 1050 px), so the
   // whole image shows. The design's 560 x 230 card cut ~30% off its height.
   home(cardAspect: 1050 / 1785, sideInset: 15, topGap: 16, headerGap: 13, bottomGap: 0, isRide: false),
-  // Ride artwork is a 3:1 strip (285 x 95 card). The ride sheet already pads
-  // its content by 20, so no extra inset. It sits at the top of the sheet,
-  // right under the drag handle (which has its own margin), so the space
-  // goes below it instead of above.
-  ride(cardAspect: 1 / 3, sideInset: 0, topGap: 0, headerGap: 10, bottomGap: 15, isRide: true);
+  // Same card as home (section B is uploaded at the same 1785 x 1050 size).
+  // The ride sheet already pads its content by 20, so no extra inset. It sits
+  // at the top of the sheet, right under the drag handle (which has its own
+  // margin), so the space goes below it instead of above.
+  ride(cardAspect: 1050 / 1785, sideInset: 0, topGap: 0, headerGap: 10, bottomGap: 10, isRide: true);
 
   const _CarouselStyle({
     required this.cardAspect,
