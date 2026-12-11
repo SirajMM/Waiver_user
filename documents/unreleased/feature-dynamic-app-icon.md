@@ -16,10 +16,23 @@ ship with the app: `christmas`, `new_year_eve`, `new_year`. Any problem with the
 unsupported schema) falls back to the normal icon. Startup is never delayed and the
 feature never crashes the app.
 
+The config supports **schema v2**, a list of up to 20 events. The whole season
+(Christmas → New Year's Eve → New Year) is published once. Each device switches on
+its own clock at each start date, even offline, so nobody has to republish at
+midnight. Back-to-back events have no gap. Schema v1 (one event) still works.
+
 ## How it works (logic)
 - **Dart core, `lib/core/app_icon/`:**
   - `AppIconConfig.resolve` is a pure function. It takes the flag, the raw JSON, the
     current UTC time and the known icons, and returns the target icon plus the reason.
+  - Schema v2 rules (CR D14):
+    - An event with an unknown icon is skipped; the others still work.
+    - One bad date rejects the whole config (default icon), so a typo can't show the
+      wrong icon.
+    - When events overlap, the one that started latest wins; ties go to the earlier
+      entry. So with back-to-back events (end = next start) the next event wins at
+      the shared instant.
+    - Size cap 8 KB (was 4 KB), at most 20 events.
   - `AppIconManager` is a GetX service that runs a sync:
     - at start (after `runApp`, not awaited);
     - on resume;
@@ -50,11 +63,13 @@ Full list: `documents/v6.0.34/alpha/v6.0.34 - Alpha Test Cases.md`. Test-code ID
 
 | ID | Case | Result |
 |---|---|---|
-| APPICON-001 – 007 | Config parsing and resolution: valid, flag off, missing, malformed, over 4 KB, bad schema, disabled, unknown icon, invalid/non-UTC/reversed dates, not started, expired, inclusive bounds (U01–U16) | ✅ |
+| APPICON-001 – 007 | Config parsing and resolution: valid, flag off, missing, malformed, over the size cap, bad schema, disabled, unknown icon, invalid/non-UTC/reversed dates, not started, expired, inclusive bounds (U01–U16) | ✅ |
 | APPICON-008 – 015 | Manager: change and store after success, already active, concurrent syncs join, failure not retried for 24 h, offline cache, 12 h fetch throttle, deferred/unsupported store nothing, never throws, icon missing natively (U20–U31) | ✅ |
 | APPICON-016 | Android: foreground defers, pause applies once (U32–U35) | ✅ |
 | APPICON-017 | MethodChannel error mapping (U40–U45) | ✅ |
-| | **Dart: 38 passed, 0 failed** (`very_good test test/app_icon`) | ✅ |
+| APPICON-034 – 037 | Schema v2: season timing, midnight hand-over with no gap, overlap and tie rules, reasons between events, unknown icon skipped, bad date rejects all, malformed lists, 20 events fit the cap (U46–U54) | ✅ |
+| APPICON-038 | Manager walks a v2 season offline from one cached config (U55) | ✅ |
+| | **Dart: 48 passed, 0 failed** (`very_good test test/app_icon`, 2026-12-12) | ✅ |
 | APPICON-018 | Android JUnit alias switch logic (K01–K09) | ✅ 9/9 |
 | APPICON-019 – 021 | API 35 emulator via `flutter drive`: icons listed, same-icon no-op, unknown icon rejected (D01, D03, D04) | ✅ 3 passed, 1 skipped |
 | APPICON-022 | Full switch cycle (D02), iOS only | ⏭ skipped on Android by design (D13); iOS not run |
@@ -62,6 +77,7 @@ Full list: `documents/v6.0.34/alpha/v6.0.34 - Alpha Test Cases.md`. Test-code ID
 | APPICON-026 | iOS XCTest (I01–I05) | ⏭ no iOS simulator runtime on this Mac |
 | APPICON-027 | iOS build: Swift compiles (arm64 + x86_64), built plist has `CFBundleAlternateIcons` with the 3 sets, primary `AppIcon` unchanged | ✅ compile and asset steps; ⚠ final link failed on `Pods_Runner` not found (CocoaPods environment), no app bundle |
 | APPICON-028 | iOS manual switch and system alert | ⏭ |
+| APPICON-039 | Device: v2 season published once, device clock moved into each event | ⏭ needs a Firebase test condition |
 | APPICON-029 – 033 | Parity: launch via `LauncherDefault` ✅, `MainActivity` unchanged ✅, notification tap ⏭, `force_update` unchanged ✅ (review), iOS primary icon ✅ | 4 ✅ 1 ⏭ |
 
 ## Bugs fixed
@@ -83,13 +99,18 @@ Full list: `documents/v6.0.34/alpha/v6.0.34 - Alpha Test Cases.md`. Test-code ID
 - **iOS:** the system shows "You have changed the icon for Waiver". This cannot be
   turned off.
 - **Operators:** see `documents/v6.0.34/alpha/v6.0.34 - Dynamic App Icon - Firebase Setup.md`
-  for the parameters, the UTC dates and the event schedule.
+  for the parameters, the UTC dates and the event schedule. Use schema v2 and publish
+  the whole season at least a day before the first event.
+- **When the icon changes:** the app decides when it starts, resumes or (Android)
+  goes to the background. A phone where the app is never opened keeps its current
+  icon until the next open. Neither Android nor iOS lets the app change its icon
+  without running.
 - **Developers:** `flutter run` starts the app through `LauncherDefault`. If a test
   device is left on an event icon, uninstall the debug app before running again.
 
 ## Technical notes
 - **Remote Config parameters:** `dynamic_app_icon_enabled` (bool),
-  `dynamic_app_icon_config` (JSON, schema v1). The module does not change the shared
+  `dynamic_app_icon_config` (JSON, schema v1 or v2). The module does not change the shared
   Remote Config settings or defaults.
 - **New test-only dependency:** `junit:junit:4.13.2` (EPL-1.0, approved, not shipped).
   No new runtime dependencies.
@@ -112,6 +133,8 @@ Full list: `documents/v6.0.34/alpha/v6.0.34 - Alpha Test Cases.md`. Test-code ID
   `MyHttpOverrides`, then remove it.
 - `test/widget_test.dart` is the unchanged Flutter counter template and always fails.
   Replace or delete it.
-- Schema v2 with a list of events, so several events can be scheduled at once.
+- Android only: a scheduled background switch (AlarmManager + boot receiver) at each
+  event start, so the icon changes even if the app isn't opened that day. Not possible
+  on iOS.
 - Alert someone when an icon switch fails repeatedly (e.g. Crashlytics non-fatal). Not
   set up.

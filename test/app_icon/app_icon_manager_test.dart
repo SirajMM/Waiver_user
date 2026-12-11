@@ -123,6 +123,44 @@ void main() {
     expect(service.calls, ['default']);
   });
 
+  test('APPICON-U55 v2 schedule: one published config walks through the whole season offline', () async {
+    remote.cached = AppIconRemoteValues(
+      enabled: true,
+      rawConfig: jsonEncode({
+        'schema_version': 2,
+        'enabled': true,
+        'default_icon': 'default',
+        'events': [
+          {
+            'icon': 'christmas',
+            'start_date': '2026-12-23T18:30:00Z',
+            'end_date': '2026-12-26T18:29:59Z'
+          },
+          {
+            'icon': 'new_year_eve',
+            'start_date': '2026-12-30T18:30:00Z',
+            'end_date': '2026-12-31T18:30:00Z'
+          },
+          {'icon': 'new_year', 'start_date': '2026-12-31T18:30:00Z', 'end_date': '2027-01-07T18:29:59Z'},
+        ],
+      }),
+    );
+    // No network for the whole season: the schedule downloaded once is enough.
+    remote.fetchError = Exception('offline');
+    for (final step in <(DateTime, String)>[
+      (DateTime.utc(2026, 12, 25), 'christmas'),
+      (DateTime.utc(2026, 12, 28), 'default'),
+      (DateTime.utc(2026, 12, 31, 12), 'new_year_eve'),
+      (DateTime.utc(2026, 12, 31, 18, 30), 'new_year'),
+      (DateTime.utc(2027, 1, 8), 'default'),
+    ]) {
+      now = step.$1;
+      await manager.sync();
+      expect(service.current, step.$2, reason: '${step.$1}');
+    }
+    expect(service.calls, ['christmas', 'default', 'new_year_eve', 'new_year', 'default']);
+  });
+
   test('APPICON-U23 concurrent syncs share one run', () async {
     remote.cached = on();
     service.gate = Completer<void>();

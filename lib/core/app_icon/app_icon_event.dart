@@ -1,8 +1,7 @@
 /// One scheduled icon: show [iconId] from [startUtc] (inclusive) to [endUtc]
 /// (inclusive).
 ///
-/// Schema v1 holds a single event. A future schema can hold a list with priorities
-/// and reuse this type.
+/// Schema v1 holds a single event; schema v2 holds a list (see `AppIconConfig`).
 class AppIconEvent {
   /// Creates an event. Dates are converted to UTC.
   AppIconEvent({required this.iconId, required DateTime start, required DateTime end})
