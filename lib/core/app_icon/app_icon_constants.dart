@@ -17,12 +17,17 @@ abstract final class AppIconConstants {
   /// Remote Config JSON string with the event schedule. See `AppIconConfig`.
   static const String remoteConfigKey = 'dynamic_app_icon_config';
 
-  /// Only schema this build understands. Other versions fall back to the default
-  /// icon, so a future v2 config can't be misread by this build.
-  static const int supportedSchemaVersion = 1;
+  /// Schemas this build understands: v1 (one event) and v2 (a list of events).
+  /// Other versions fall back to the default icon, so a future schema can't be
+  /// misread by this build.
+  static const Set<int> supportedSchemaVersions = {1, 2};
 
-  /// Larger values are rejected before JSON decoding (a v1 config is ~200 bytes).
-  static const int maxConfigLength = 4096;
+  /// Larger values are rejected before JSON decoding. A v1 config is ~200 bytes; a
+  /// v2 config with [maxEvents] pretty-printed events stays well under this.
+  static const int maxConfigLength = 8192;
+
+  /// Most events a v2 config may list (about a year of festivals).
+  static const int maxEvents = 20;
 
   /// Logical id of the primary icon on both platforms.
   static const String defaultIconId = 'default';

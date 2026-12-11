@@ -25,7 +25,9 @@ Flutter app for Waiver riders (Android and iOS). Documents live in [`documents/`
 The launcher icon can switch to a bundled event icon (`christmas`, `new_year_eve`,
 `new_year`). Two Firebase Remote Config parameters control it:
 `dynamic_app_icon_enabled` and `dynamic_app_icon_config`. Any problem falls back to the
-normal icon.
+normal icon. With schema v2 the whole season (a list of events) is published once and
+each phone switches on its own clock; the switch happens when the app is opened,
+resumed or (Android) sent to the background.
 
 - How to schedule an event:
   [Firebase setup guide](documents/v6.0.34/alpha/v6.0.34%20-%20Dynamic%20App%20Icon%20-%20Firebase%20Setup.md).
