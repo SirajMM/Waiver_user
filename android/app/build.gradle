@@ -52,6 +52,10 @@ android {
     }
 }
 
+dependencies {
+    // Test-only (EPL-1.0, approved in CR-6.0.34-04): JVM tests for LauncherAliasSwitcher.
+    testImplementation 'junit:junit:4.13.2'
+}
 
 flutter {
     source '../..'

@@ -790,9 +790,8 @@ class HomeController extends GetxController
     final isDarkMode = box.read(BoxKeys.darkMode) == "1";
     final controller = await googleMapController.future;
 
-    final stylePath = isDarkMode
-        ? 'assets/map_theme/dark_theme.json'
-        : 'assets/map_theme/light_theme.json';
+    final stylePath =
+        isDarkMode ? 'assets/map_theme/dark_theme.json' : 'assets/map_theme/light_theme.json';
 
     final style = await rootBundle.loadString(stylePath);
     await controller.setMapStyle(style);
@@ -1089,7 +1088,12 @@ class HomeController extends GetxController
     try {
       final remoteConfig = FirebaseRemoteConfig.instance;
       await remoteConfig.setConfigSettings(
-        RemoteConfigSettings(minimumFetchInterval: Duration.zero, fetchTimeout: Duration(seconds: 10)),
+        // Zero interval only while developing; Firebase throttles release apps that fetch on
+        // every launch. One hour keeps a newly set force_update reasonably quick to arrive.
+        RemoteConfigSettings(
+          minimumFetchInterval: kDebugMode ? Duration.zero : const Duration(hours: 1),
+          fetchTimeout: const Duration(seconds: 10),
+        ),
       );
       await remoteConfig.fetchAndActivate();
       final isForceUpdate = remoteConfig.getBool("force_update");
@@ -1158,8 +1162,7 @@ class HomeController extends GetxController
     final dLat = _degToRad(lat2 - lat1);
     final dLon = _degToRad(lon2 - lon1);
 
-    final a =
-        (sin(dLat / 2) * sin(dLat / 2)) +
+    final a = (sin(dLat / 2) * sin(dLat / 2)) +
         cos(_degToRad(lat1)) * cos(_degToRad(lat2)) * (sin(dLon / 2) * sin(dLon / 2));
 
     final c = 2 * asin(sqrt(a));
