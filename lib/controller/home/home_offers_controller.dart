@@ -141,19 +141,24 @@ class HomeOffersController extends GetxController {
 
   /// Loads the ride sheet banners (section B) for [rideId], once per ride.
   ///
-  /// Uses the user's current position, like [loadBanners]. Calling it again
-  /// for the same ride does nothing, so the cards never change mid-ride; a
-  /// new ride id clears the old banners and fetches again. After a failure
-  /// the next call for the same ride retries. A response that arrives after
-  /// another ride has started is dropped.
-  Future<void> loadRideBanners(String rideId) async {
+  /// Uses the ride's drop point ([dropLat], [dropLong]), so the offers are
+  /// for where the user is going. When the ride has no drop coordinates it
+  /// falls back to the user's current position. Calling it again for the
+  /// same ride does nothing, so the cards never change mid-ride; a new ride
+  /// id clears the old banners and fetches again. After a failure the next
+  /// call for the same ride retries. A response that arrives after another
+  /// ride has started is dropped.
+  Future<void> loadRideBanners(String rideId, {double? dropLat, double? dropLong}) async {
     if (rideId.isEmpty || rideId == _rideBannersFor) return;
     _rideBannersFor = rideId;
     rideBanners.clear();
     currentRideBannerIndex.value = 0;
     isRideBannersLoading.value = true;
     try {
-      final response = await fetchBanners(AppBannerSection.b, _currentLocationQuery());
+      final query = dropLat != null && dropLong != null
+          ? _query(dropLat, dropLong)
+          : _currentLocationQuery();
+      final response = await fetchBanners(AppBannerSection.b, query);
       if (_rideBannersFor != rideId) return;
       rideBanners.assignAll(response.data.sectionB);
     } catch (e, s) {
@@ -170,22 +175,21 @@ class HomeOffersController extends GetxController {
   /// stay off the network.
   @protected
   @visibleForTesting
-  Future<AppBannersResponseModel> fetchBanners(
-    AppBannerSection section,
-    Map<String, String> query,
-  ) =>
+  Future<AppBannersResponseModel> fetchBanners(AppBannerSection section, Map<String, String> query) =>
       ApiServices.getAppBanners(section: section, queryParameters: query).timeout(_timeout);
 
   /// `lat`/`long` of the last location fix, or empty when there is none.
   Map<String, String> _currentLocationQuery() {
     final location = currentLocation();
-    final query = <String, String>{};
-    if (_hasFix(location)) {
-      query['lat'] = location!.latitude!.toStringAsFixed(6);
-      query['long'] = location.longitude!.toStringAsFixed(6);
-    }
-    return query;
+    if (!_hasFix(location)) return {};
+    return _query(location!.latitude!, location.longitude!);
   }
+
+  /// The `lat`/`long` query the banner API expects (6 decimals, about 10 cm).
+  static Map<String, String> _query(double lat, double long) => {
+    'lat': lat.toStringAsFixed(6),
+    'long': long.toStringAsFixed(6),
+  };
 
   /// Opens the banner's link in an in-app browser (Custom Tab / Safari view).
   ///

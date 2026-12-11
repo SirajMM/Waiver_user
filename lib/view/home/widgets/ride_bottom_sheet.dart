@@ -25,22 +25,30 @@ class RideBottomSheet extends StatefulWidget {
 class _RideBottomSheetState extends State<RideBottomSheet> {
   final HomeController _home = Get.find<HomeController>();
   final HomeOffersController _offers = Get.find<HomeOffersController>();
-  late final Worker _rideIdWorker;
+  late final Worker _rideDropWorker;
 
   @override
   void initState() {
     super.initState();
-    // Section B banners are fetched once per ride, as soon as the ride sheet
-    // appears (even minimised), so they are ready when the user expands it.
-    // The id can arrive after the sheet (ride details load), hence the worker.
-    _offers.loadRideBanners(_home.rideID.value);
-    _rideIdWorker = ever<String>(_home.rideID, _offers.loadRideBanners);
+    // Section B banners are fetched once per ride, for the ride's drop point,
+    // as soon as the ride sheet appears (even minimised), so they are ready
+    // when the user expands it. The drop point comes with the ride details,
+    // which can load after the sheet appears, hence the worker.
+    _loadRideBanners(_home.rideDrop.value);
+    _rideDropWorker = ever(_home.rideDrop, _loadRideBanners);
   }
 
   @override
   void dispose() {
-    _rideIdWorker.dispose();
+    _rideDropWorker.dispose();
     super.dispose();
+  }
+
+  void _loadRideBanners(({String rideId, double? lat, double? long})? drop) {
+    // A drop point left over from an earlier ride is ignored: the new ride's
+    // details will set a fresh one.
+    if (drop == null || drop.rideId != _home.rideID.value) return;
+    _offers.loadRideBanners(drop.rideId, dropLat: drop.lat, dropLong: drop.long);
   }
 
   /// Ride states that show the "Explore" banners (until the trip ends).
@@ -57,110 +65,112 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
         children: [
           SizedBox(height: 10.sp),
           Recenter(),
-          GetX<HomeController>(builder: (controller) {
-            final isMinimized = controller.isRideSheetMinimized.value;
+          GetX<HomeController>(
+            builder: (controller) {
+              final isMinimized = controller.isRideSheetMinimized.value;
 
-            return GestureDetector(
-              onVerticalDragEnd: (details) {
-                if (details.primaryVelocity! > 0 && !isMinimized) {
-                  controller.toggleRideSheet(); // Swipe down to minimize
-                } else if (details.primaryVelocity! < 0 && isMinimized) {
-                  controller.toggleRideSheet(); // Swipe up to expand
-                }
-              },
-              onTap: () {
-                if (isMinimized) {
-                  controller.toggleRideSheet();
-                }
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                width: isMinimized ? Get.width * 0.9 : Get.width,
-                margin: isMinimized ? EdgeInsets.only(bottom: 20.sp) : EdgeInsets.zero,
-                padding: EdgeInsets.only(
-                  left: 20.sp,
-                  right: 20.sp,
-                  top: isMinimized ? 15.sp : 20.sp,
-                  bottom: isMinimized ? 15.sp : 20.sp,
-                ),
-                decoration: BoxDecoration(
-                  color: context.theme.primaryColor,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.black.withValues(alpha: .15),
-                      offset: Offset(0, 4),
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                    )
-                  ],
-                  borderRadius: isMinimized
-                      ? BorderRadius.circular(30.sp)
-                      : BorderRadius.vertical(top: Radius.circular(15.sp)),
-                ),
-                child: AnimatedSize(
+              return GestureDetector(
+                onVerticalDragEnd: (details) {
+                  if (details.primaryVelocity! > 0 && !isMinimized) {
+                    controller.toggleRideSheet(); // Swipe down to minimize
+                  } else if (details.primaryVelocity! < 0 && isMinimized) {
+                    controller.toggleRideSheet(); // Swipe up to expand
+                  }
+                },
+                onTap: () {
+                  if (isMinimized) {
+                    controller.toggleRideSheet();
+                  }
+                },
+                child: AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeOutCubic,
-                  alignment: Alignment.bottomCenter,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (child, animation) =>
-                        FadeTransition(opacity: animation, child: child),
-                    child: isMinimized
-                        ? _buildPillContent(context, controller)
-                        : Column(
-                            key: const ValueKey('expanded_sheet'),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Center(
-                                child: GestureDetector(
-                                  onTap: controller.toggleRideSheet,
-                                  child: Container(
-                                    width: 40.sp,
-                                    height: 5.sp,
-                                    margin: EdgeInsets.only(bottom: 15.sp),
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.withValues(alpha: 0.5),
-                                      borderRadius: BorderRadius.circular(10.sp),
+                  width: isMinimized ? Get.width * 0.9 : Get.width,
+                  margin: isMinimized ? EdgeInsets.only(bottom: 20.sp) : EdgeInsets.zero,
+                  padding: EdgeInsets.only(
+                    left: 20.sp,
+                    right: 20.sp,
+                    top: isMinimized ? 15.sp : 20.sp,
+                    bottom: isMinimized ? 15.sp : 20.sp,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.theme.primaryColor,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.black.withValues(alpha: .15),
+                        offset: Offset(0, 4),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                    borderRadius: isMinimized
+                        ? BorderRadius.circular(30.sp)
+                        : BorderRadius.vertical(top: Radius.circular(15.sp)),
+                  ),
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.bottomCenter,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      transitionBuilder: (child, animation) =>
+                          FadeTransition(opacity: animation, child: child),
+                      child: isMinimized
+                          ? _buildPillContent(context, controller)
+                          : Column(
+                              key: const ValueKey('expanded_sheet'),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Center(
+                                  child: GestureDetector(
+                                    onTap: controller.toggleRideSheet,
+                                    child: Container(
+                                      width: 40.sp,
+                                      height: 5.sp,
+                                      margin: EdgeInsets.only(bottom: 15.sp),
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.withValues(alpha: 0.5),
+                                        borderRadius: BorderRadius.circular(10.sp),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              // Banners lead the expanded sheet, above the ride status (CR-6.0.34-02).
-                              if (_showsBanners(controller.passengerState.value))
-                                const OffersCarousel.ride(),
-                              _buildTopHeader(context, controller),
-                              SizedBox(height: 15.sp),
-                              _buildDriverInfo(context, controller),
-                              SizedBox(height: 5.sp),
-                              if (controller.passengerState.value == PassengerState.waitingForDriver ||
-                                  controller.passengerState.value == PassengerState.driverArrived ||
-                                  controller.passengerState.value == PassengerState.goingToDestination)
-                                Text("${controller.tripType}", style: TextStyle(fontSize: 14.sp)),
-                              SizedBox(height: 10.sp),
-                              Row(
-                                children: [
-                                  Icon(Icons.timelapse),
-                                  SizedBox(width: 5),
-                                  Text(controller.duration.value),
-                                  SizedBox(width: 10),
-                                  Icon(Icons.add_road),
-                                  SizedBox(width: 5),
-                                  Text("${controller.distance.value} Km")
-                                ],
-                              ),
-                              SizedBox(height: 20.sp),
-                              _buildLocationSection(context, controller),
-                              SizedBox(height: 20.sp),
-                              _buildFooterSection(context, controller),
-                            ],
-                          ),
+                                // Banners lead the expanded sheet, above the ride status (CR-6.0.34-02).
+                                if (_showsBanners(controller.passengerState.value))
+                                  const OffersCarousel.ride(),
+                                _buildTopHeader(context, controller),
+                                SizedBox(height: 15.sp),
+                                _buildDriverInfo(context, controller),
+                                SizedBox(height: 5.sp),
+                                if (controller.passengerState.value == PassengerState.waitingForDriver ||
+                                    controller.passengerState.value == PassengerState.driverArrived ||
+                                    controller.passengerState.value == PassengerState.goingToDestination)
+                                  Text("${controller.tripType}", style: TextStyle(fontSize: 14.sp)),
+                                SizedBox(height: 10.sp),
+                                Row(
+                                  children: [
+                                    Icon(Icons.timelapse),
+                                    SizedBox(width: 5),
+                                    Text(controller.duration.value),
+                                    SizedBox(width: 10),
+                                    Icon(Icons.add_road),
+                                    SizedBox(width: 5),
+                                    Text("${controller.distance.value} Km"),
+                                  ],
+                                ),
+                                SizedBox(height: 20.sp),
+                                _buildLocationSection(context, controller),
+                                SizedBox(height: 20.sp),
+                                _buildFooterSection(context, controller),
+                              ],
+                            ),
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
+              );
+            },
+          ),
         ],
       ),
     );
@@ -172,10 +182,7 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
         children: [
           Align(
             alignment: Alignment.topRight,
-            child: InkWell(
-              onTap: () => Get.toNamed(AppRoutes.getTripHelp()),
-              child: Icon(Icons.clear),
-            ),
+            child: InkWell(onTap: () => Get.toNamed(AppRoutes.getTripHelp()), child: Icon(Icons.clear)),
           ),
           Text(
             "Your ${controller.tripType.value} will be arriving soon",
@@ -201,27 +208,31 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
             children: controller.otp
                 .toString()
                 .split("")
-                .map((e) => Container(
-                      margin: EdgeInsets.symmetric(horizontal: 2.sp),
-                      alignment: Alignment.center,
-                      width: 20.sp,
-                      height: 25.sp,
-                      decoration: BoxDecoration(
+                .map(
+                  (e) => Container(
+                    margin: EdgeInsets.symmetric(horizontal: 2.sp),
+                    alignment: Alignment.center,
+                    width: 20.sp,
+                    height: 25.sp,
+                    decoration: BoxDecoration(
+                      color: controller.passengerState.value == PassengerState.driverArrived
+                          ? AppColors.yellow230
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(5.sp),
+                      border: Border.all(
+                        color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5),
+                      ),
+                    ),
+                    child: Text(
+                      e,
+                      style: TextStyle(
                         color: controller.passengerState.value == PassengerState.driverArrived
-                            ? AppColors.yellow230
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(5.sp),
-                        border: Border.all(
-                            color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
+                            ? AppColors.black
+                            : null,
                       ),
-                      child: Text(
-                        e,
-                        style: TextStyle(
-                            color: controller.passengerState.value == PassengerState.driverArrived
-                                ? AppColors.black
-                                : null),
-                      ),
-                    ))
+                    ),
+                  ),
+                )
                 .toList(),
           ),
         ],
@@ -242,17 +253,10 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            "${controller.driverName}  ",
-            style: TextStyle(fontSize: 20.sp),
-            softWrap: true,
-          ),
+          child: Text("${controller.driverName}  ", style: TextStyle(fontSize: 20.sp), softWrap: true),
         ),
         Icon(Icons.star, color: AppColors.yellow230, size: 20.sp),
-        Text(
-          "  ${controller.rating}",
-          style: TextStyle(fontSize: 20.sp),
-        ),
+        Text("  ${controller.rating}", style: TextStyle(fontSize: 20.sp)),
         Spacer(),
         GestureDetector(
           onTap: controller.makePhoneCall,
@@ -272,9 +276,7 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
       padding: EdgeInsets.all(10.sp),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10.sp),
-        border: Border.all(
-          color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5),
-        ),
+        border: Border.all(color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -328,10 +330,7 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
           totalPayable: controller.totalPayable.value,
         ),
         SizedBox(height: 15.sp),
-        YellowButton(
-          onTap: controller.launchWhatsApp,
-          text: "Help",
-        ),
+        YellowButton(onTap: controller.launchWhatsApp, text: "Help"),
       ],
     );
   }
@@ -373,19 +372,13 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
                       (controller.driverName.isNotEmpty) ? controller.driverName.value : "Driver",
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                     ),
                     Text(
                       statusText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: Colors.grey.shade600,
-                      ),
+                      style: TextStyle(fontSize: 13.sp, color: Colors.grey.shade600),
                     ),
                   ],
                 ),
@@ -412,27 +405,29 @@ class _RideBottomSheetState extends State<RideBottomSheet> {
                 children: controller.otp
                     .toString()
                     .split("")
-                    .map((e) => Container(
-                          margin: EdgeInsets.symmetric(horizontal: 1.sp),
-                          alignment: Alignment.center,
-                          width: 18.sp,
-                          height: 22.sp,
-                          decoration: BoxDecoration(
-                            color: AppColors.yellow230,
-                            borderRadius: BorderRadius.circular(4.sp),
-                            border: Border.all(
-                              color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5),
-                            ),
+                    .map(
+                      (e) => Container(
+                        margin: EdgeInsets.symmetric(horizontal: 1.sp),
+                        alignment: Alignment.center,
+                        width: 18.sp,
+                        height: 22.sp,
+                        decoration: BoxDecoration(
+                          color: AppColors.yellow230,
+                          borderRadius: BorderRadius.circular(4.sp),
+                          border: Border.all(
+                            color: context.theme.tabBarTheme.indicatorColor!.withValues(alpha: .5),
                           ),
-                          child: Text(
-                            e,
-                            style: TextStyle(
-                              color: AppColors.black,
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.bold,
-                            ),
+                        ),
+                        child: Text(
+                          e,
+                          style: TextStyle(
+                            color: AppColors.black,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.bold,
                           ),
-                        ))
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
             ],

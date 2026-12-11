@@ -1,10 +1,10 @@
 ---
 type: feature
 area: home
-title: Home banners renamed "Explore", tappable and auto-sliding with faster images; "Explore" banners in the ride sheet during a ride; WhatsApp hint on phone signup; "Sign up" button and optional email on account setup; rides can be scheduled up to 3 days ahead; home banners wait for the location; new route-trace loader in all ride bottom sheets
+title: Home banners renamed "Explore", tappable and auto-sliding with faster images; "Explore" banners in the ride sheet during a ride; WhatsApp hint on phone signup; "Sign up" button and optional email on account setup; rides can be scheduled up to 3 days ahead; home banners wait for the location; new route-trace loader in all ride bottom sheets; alert sound when a driver accepts the ride; "Chauffeur" / "Waiver Pod" renamed "Driver" / "Cab"
 authors: [MuhammmadSiraj]
 branch: siraj
-cr: CR-6.0.34-01, CR-6.0.34-02
+cr: CR-6.0.34-01, CR-6.0.34-02, CR-6.0.34-03
 after_the_fact: false
 ---
 
@@ -36,9 +36,11 @@ after_the_fact: false
     auto-slide every 5 s, pause while held, and loop.
   - Hidden in the minimised pill, at "reached destination", and when there are no banners,
     the request failed or it is still loading (the sheet then looks as before).
-  - Banners are fetched once per ride, with the user's current location, as soon as the
-    ride sheet appears (also when the app is reopened mid-ride). Status changes inside a
-    ride don't fetch again; the next ride does.
+  - Banners are fetched once per ride, for the ride's **drop location**, as soon as the
+    ride details have loaded (also when the app is reopened mid-ride). If the ride has no
+    drop coordinates, the user's current location is used instead. Status changes inside
+    a ride don't fetch again; the next ride does. (First built with the current location;
+    changed to the drop location at the developer's request.)
   - The heading and dots take the sheet's text colour, so they read in light and dark
     theme.
 - **Home banners wait for the location:**
@@ -62,6 +64,28 @@ after_the_fact: false
   The old loading-bars animation is gone from these sheets. Full-screen pages (profile,
   coupons, FAQ, history and the full ride options screen) still use it; they are not
   bottom sheets.
+- **Driver accepted sound (CR-6.0.34-03):** when a driver accepts the ride (the `ACD`
+  push that switches the sheet to "Waiting for driver"), the app plays a short alert
+  (about 2.7 s) once, with a short vibration.
+  - Android: played on the **alarm** volume, so it is heard in silent / vibrate mode and
+    with media volume at 0. Music playing at the time is lowered, not stopped.
+  - iOS: plays over the silent switch while the app is open.
+  - Plays at most once per ride. No sound when the app is reopened during a ride that
+    was already accepted.
+  - Android notifications: the `ACD` notification now uses a silent channel while the
+    app plays the sound itself (no old chime on top). When Android has closed the app,
+    the background handler posts it on a new channel with this sound (at notification
+    volume, so silent mode applies there).
+  - Sound: "new notification 030" by Universfield (Pixabay Content License), approved.
+- **"Chauffeur" / "Waiver Pod" renamed everywhere users see them:** "Chauffeur" now
+  reads "Driver", and "Waiver Pod" (the cab option) reads "Cab":
+  - trip modes sheet (`RideOptionsController.tripTypes`);
+  - home trip type and ride details (`HomeController.tripTypes`, `getRideDetails`);
+  - driver search popup ("searching for a nearby Driver / Cab");
+  - My Rides list and favourites ("Driver" / "Cab");
+  - the PDF receipt subtitle under the driver's name ("Chauffeur Driver" → "Driver").
+
+  Text only: the codes sent to the backend (`CHR` / driver) and the icons are unchanged.
 - **Phone signup screen:** the phone field's placeholder reads "Phone Number (WhatsApp
   preferred)", which tells users to enter a number that is on WhatsApp. The help text
   above it is unchanged. A "(WhatsApp number preferred)" suffix was tried there and then
@@ -122,9 +146,10 @@ after_the_fact: false
   - Android 11+ needs these so `url_launcher` can find a browser.
 - **Ride banners:**
   - `HomeOffersController` gains `rideBanners`, `isRideBannersLoading`,
-    `currentRideBannerIndex` and `loadRideBanners(rideId)`. It returns at once for an
-    empty id or the ride it already has. Otherwise it clears the old banners and fetches
-    section B. A result is applied only if the ride hasn't changed meanwhile. After a
+    `currentRideBannerIndex` and `loadRideBanners(rideId, dropLat:, dropLong:)`. It
+    returns at once for an empty id or the ride it already has. Otherwise it clears the
+    old banners and fetches section B with the drop point (or the current location when
+    there is no drop point). A result is applied only if the ride hasn't changed meanwhile. After a
     failure, the next call for the same ride tries again.
   - Both sections now go through one `fetchBanners(section, query)` method (the API
     call with the 15 s timeout) and one current-location query helper. Tests override
@@ -133,9 +158,12 @@ after_the_fact: false
     exact old values. `OffersCarousel.ride()` reads the ride banners, uses the 3 : 1
     card, no extra side inset (the sheet already pads 20), the sheet's text colour for
     the heading and dots, and is hidden while loading.
-  - `RideBottomSheet` is now a `StatefulWidget`. On first build it calls
-    `loadRideBanners(rideID)` and watches `rideID` with a GetX `ever` worker (the id is
-    set when ride details load, which can be after the sheet appears). It adds
+  - `HomeController.getRideDetails` sets `rideDrop` (`rideId`, `lat`, `long` parsed from
+    `end_location_lat`/`end_location_long`) last, after the other ride fields.
+  - `RideBottomSheet` is now a `StatefulWidget`. On first build, and whenever `rideDrop`
+    changes (GetX `ever` worker; ride details can load after the sheet appears), it
+    calls `loadRideBanners` with the drop point, but only when `rideDrop` belongs to
+    the current `rideID`, so a drop point left from an earlier ride is ignored. It adds
     `OffersCarousel.ride()` at the very top of the expanded sheet (under the drag
     handle, above the ride status / OTP) in the three states. The ride style has no
     space above the heading (the handle has its own margin) and 15 below the cards.
@@ -154,6 +182,27 @@ after_the_fact: false
   read any observable (trip types and payment options are plain lists), it was replaced
   by a `Builder`, because GetX throws "improper use of a GetX" when its builder reads
   nothing observable.
+- **Driver accepted sound:**
+  - `lib/backend/notification_service/ride_accepted_alert.dart` (new):
+    `RideAcceptedAlert.playFor(rideId)` skips an empty id or the last played id,
+    vibrates (`HapticFeedback.vibrate`), then plays `assets/sounds/ride_accepted.mp3`
+    through `audioplayers` with `AudioContext(android: alarm usage, sonification,
+    transient-may-duck focus; iOS: playback category, duckOthers)`. Vibration and
+    playback each have their own `try`, so one failing doesn't stop the other; errors
+    are logged by type only. The player is behind an `AlertPlayer` interface for tests.
+  - `NotificationService.showNotification`, `case "ACD"`: after the sheet is set to
+    `waitingForDriver`, calls `RideAcceptedAlert.playFor(rideId)` (not awaited). All
+    three delivery paths (foreground `onMessage`, the background-to-main receive port,
+    `onMessageOpenedApp`) go through here, so one call covers them.
+  - `NotificationService._init` registers `ride_accepted_channel` (sound
+    `resource://raw/ride_accepted`) and `ride_status_quiet_channel` (no sound, no
+    vibration). New keys, because Android can't change an existing channel's sound.
+  - `channelKeyFor(status, foreground:)` picks the channel: `ACD` in the app → quiet
+    channel; `ACD` from the background isolate (app closed) → sound channel; every other
+    status → `high_importance_channel` as before.
+  - Sound files: `assets/sounds/ride_accepted.mp3` (registered in `pubspec.yaml`) and
+    `android/app/src/main/res/raw/ride_accepted.mp3`, plus `res/raw/keep.xml` so resource
+    shrinking keeps it (it is only referenced by name from Dart).
 - `lib/view/login/login_view.dart:94`: placeholder text only.
 - `lib/helper/validators.dart`: new `Validators.isOptionalEmail`. It returns no error for
   an empty or whitespace-only value; otherwise it runs the existing `isEMail` check on the
@@ -189,6 +238,7 @@ after_the_fact: false
 | RIDE-002 | No banners in the minimised pill (they are still fetched) or at "reached destination". | ✅ Pass (widget) |
 | RIDE-003 | No section B banners: no "Explore" heading in the ride sheet. | ✅ Pass (widget) |
 | RIDE-004 | `loadRideBanners`: one fetch per ride id, a new ride fetches again, an empty id is ignored, a late result for an old ride is dropped, and the same ride retries after a failure. | ✅ Pass (unit, 4 tests) |
+| RIDE-007 | Ride banners use the drop location: the request sends the drop point, not the current position; with no drop it sends the current position; the sheet waits for the ride details; a drop point from an earlier ride is ignored. | ✅ Pass (unit + widget, 4 tests) |
 | RIDE-005 | On a device during a ride: banners auto-slide; tap opens the in-app browser; back returns to the same ride sheet. | ⏳ Not run (needs an active ride) |
 | RIDE-006 | On a device: the map stays usable with the taller sheet on a small phone; minimise and expand still work. | ⏳ Not run (needs an active ride) |
 | HOME-BANNER-LOC-001 | A fix already exists: banners load at once with the location. | ✅ Pass (unit) |
@@ -206,6 +256,16 @@ after_the_fact: false
 | SIGNUP-003 | A malformed email shows "Please enter a valid email". | ✅ Pass (unit) |
 | SCHEDULE-001 | The schedule picker allows times from now + 3 h up to now + 72 h, and not beyond. | ⏳ Not run (device) |
 | SCHEDULE-002 | A ride scheduled 2–3 days ahead is accepted by the backend and appears under scheduled rides. | ⏳ Not run (needs backend confirmation) |
+| SOUND-001 | First accept for a ride plays the sound once and vibrates. | ✅ Pass (unit) |
+| SOUND-002 | Same ride id doesn't replay; a new ride plays; an empty id plays nothing. | ✅ Pass (unit, 2 tests) |
+| SOUND-003 | Player uses alarm usage / sonification / transient-may-duck on Android and playback + duckOthers on iOS. | ✅ Pass (unit) |
+| SOUND-004 | A playback error is swallowed; a failing vibration still plays the sound. | ✅ Pass (unit, 2 tests) |
+| SOUND-010 | Channel choice: `ACD` in the app → quiet channel, `ACD` with the app closed → sound channel, other statuses → existing channel. | ✅ Pass (unit, 3 tests) |
+| SOUND-005 | Android, silent mode, app open: driver accepts → sound once + vibration, sheet shows "Waiting for driver". | ⏳ Not run (device, real ride) |
+| SOUND-006 | Android, silent mode, app in background: sound once, one notification, no old chime. | ⏳ Not run (device, real ride) |
+| SOUND-007 | Android, app swiped away: notification with the new sound. | ⏳ Not run (device, real ride) |
+| SOUND-008 | iOS, silent switch on, app open: sound plays. | ⏳ Not run (iOS device) |
+| SOUND-009 | Reopen the app during an accepted ride: no sound. | ⏳ Not run (device) |
 | SIGNUP-004 | New user: the setup screen shows "Sign up" and "Email (Optional)"; signing up with no email succeeds and opens home (or the location screen). | ⏳ Not run (device; needs a backend that accepts an empty email) |
 
 On 2026-12-10, `very_good test` ran `test/validators_test.dart`: 3 of 3 tests passed.
@@ -247,6 +307,20 @@ Android emulator, home showed the greeting and the Explore banners, with no runt
 errors. The new sheet loaders were not checked on the device, and a true first launch
 (no stored location) was not tried.
 
+On 2026-12-11, after switching the ride banners to the drop location: `very_good test`
+on the ride banner, home banner location and carousel tests passed 29 of 29. The full
+suite passed 67 and failed 1 (the same `test/widget_test.dart` template). The Dart
+analyzer reported no errors in the changed files. Not checked on a device: the emulator
+was closed and no real ride was booked.
+
+On 2026-12-12, after the driver accepted sound and the label renames: `very_good test`
+on the full suite passed 76 and failed 1 (the same `test/widget_test.dart` template);
+the 9 new tests are in `test/ride_accepted_alert_test.dart`. The Dart analyzer reported
+no errors in the changed files. The licence check passed (40 direct packages: MIT,
+Apache-2.0, BSD-3-Clause). Not checked on a device: no emulator was running and no real
+ride was booked, so the sound itself, silent mode and the notification channels are
+unverified.
+
 ## Bugs fixed
 - **Home banners requested without a location on a first launch** (and section B banners
   too): the shared location was never set from a live GPS fix. Fixed; see above.
@@ -281,6 +355,13 @@ errors. The new sheet loaders were not checked on the device, and a true first l
 - New dependency: `cached_network_image` ^4.1.1 (MIT). It brings in `flutter_cache_manager`,
   `octo_image`, `rxdart`, `sqflite` and `synchronized`, all under allowed licences.
 - `uuid` moved from 4.5.3 to 4.7.0 during dependency resolution (minor version).
+- New dependency: `audioplayers` ^6.8.1 (MIT, publisher blue-fire.xyz), with its
+  platform packages (same publisher, MIT).
+- The IDE's formatter re-wrapped long lines in `home_controller.dart`,
+  `ride_options_controller.dart` and `ride_bottom_sheet.dart`; that part of the diff is
+  layout only.
+- The new Android channels are created when the app starts (`NotificationService._init`).
+  An `ACD` push always follows a booking made in the app, so the channels exist by then.
 - `getAppBanners` has a new signature. Its only caller (the home offers controller) has been
   updated.
 - `test/ride_banners_test.dart` builds the real `RideBottomSheet` with a fake
@@ -292,6 +373,11 @@ errors. The new sheet loaders were not checked on the device, and a true first l
   the network.
 
 ## Suggestions
+- Backend, for the accepted sound: (Q1) set `"sound": "ride_accepted.caf"` in the APNs
+  payload of the `ACD` push and add the `.caf` to the iOS bundle, so iOS plays it in
+  the background too; (Q2) send `ACD` to Android as data-only, or set
+  `android.notification.channel_id = "ride_accepted_channel"`.
+- Offer a setting to turn the accepted sound off, if users ask for it.
 - Use `CachedNetworkImage` in the shared `AppNetworkImage` too, for profile and vehicle
   images.
 - Add click tracking for banners if marketing needs it.

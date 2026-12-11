@@ -94,7 +94,7 @@ Future<File> _generatePdf(Result item) async {
                           pw.Text(item.driver ?? 'Driver',
                               style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
                           pw.SizedBox(height: 3),
-                          pw.Text('Chauffeur Driver', style: pw.TextStyle(fontSize: 9, color: gray)),
+                          pw.Text('Driver', style: pw.TextStyle(fontSize: 9, color: gray)),
                         ],
                       ),
                     ),

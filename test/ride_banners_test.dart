@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:location/location.dart';
 import 'package:waiver_user/backend/api/api_services/api_services.dart';
 import 'package:waiver_user/backend/model/app_banner/app_banner_model.dart';
 import 'package:waiver_user/backend/parser/home/home_parser.dart';
@@ -14,24 +15,29 @@ import 'package:waiver_user/core/theme/app_theme.dart';
 import 'package:waiver_user/view/home/widgets/ride_bottom_sheet.dart';
 
 /// Offers controller with no start-up network calls. Section B requests are
-/// answered from [responses] (keyed by call order) or held open with a
-/// [Completer] so tests control when they finish.
+/// answered from [sectionB] or held open with a [Completer] so tests control
+/// when they finish. Every query sent is recorded in [queries].
 class _FakeOffersController extends HomeOffersController {
   final List<AppBannerSection> fetchedSections = [];
+  final List<Map<String, String>> queries = [];
   final List<Completer<AppBannersResponseModel>> pending = [];
   List<AppBanner> sectionB = [];
   bool holdResponses = false;
+
+  /// The user's current position (synthetic), used when a ride has no drop.
+  LocationData? fix;
 
   @override
   // ignore: must_call_super
   void onInit() {}
 
   @override
-  Future<AppBannersResponseModel> fetchBanners(
-    AppBannerSection section,
-    Map<String, String> query,
-  ) {
+  LocationData? currentLocation() => fix;
+
+  @override
+  Future<AppBannersResponseModel> fetchBanners(AppBannerSection section, Map<String, String> query) {
     fetchedSections.add(section);
+    queries.add(query);
     if (holdResponses) {
       final completer = Completer<AppBannersResponseModel>();
       pending.add(completer);
@@ -44,7 +50,9 @@ class _FakeOffersController extends HomeOffersController {
 /// Home controller with no map, socket, payment or location start-up work.
 class _FakeHomeController extends HomeController {
   _FakeHomeController()
-      : super(parser: HomeParser(apiService: ApiServices(appBaseUrl: 'https://example.invalid')));
+    : super(
+        parser: HomeParser(apiService: ApiServices(appBaseUrl: 'https://example.invalid')),
+      );
 
   @override
   // ignore: must_call_super
@@ -60,36 +68,49 @@ class _FakeHomeController extends HomeController {
 }
 
 AppBannersResponseModel _response(List<AppBanner> sectionB) => AppBannersResponseModel(
-      status: 200,
-      message: 'ok',
-      data: AppBannersData(sectionA: const [], sectionB: sectionB),
-    );
+  status: 200,
+  message: 'ok',
+  data: AppBannersData(sectionA: const [], sectionB: sectionB),
+);
 
 // Synthetic banners; empty image URLs keep the tests off the network.
 AppBanner _banner(int slot) => AppBanner(
-      id: 'r$slot',
-      section: AppBannerSection.b,
-      slot: slot,
-      locationId: 1,
-      locationName: 'testcity',
-      image: '',
-      imageUrl: '',
-      redirectUrl: '',
-    );
+  id: 'r$slot',
+  section: AppBannerSection.b,
+  slot: slot,
+  locationId: 1,
+  locationName: 'testcity',
+  image: '',
+  imageUrl: '',
+  redirectUrl: '',
+);
+
+// Synthetic coordinates: a drop point and a different current position.
+const _dropLat = 11.25;
+const _dropLong = 75.75;
+const _dropQuery = {'lat': '11.250000', 'long': '75.750000'};
+final _currentFix = LocationData.fromMap({'latitude': 10.5, 'longitude': 76.25});
+const _currentQuery = {'lat': '10.500000', 'long': '76.250000'};
 
 Future<(_FakeHomeController, _FakeOffersController)> _pumpSheet(
   WidgetTester tester, {
   required PassengerState state,
   List<AppBanner> banners = const [],
   bool minimised = false,
+  bool detailsLoaded = true,
 }) async {
   final home = Get.put<HomeController>(_FakeHomeController()) as _FakeHomeController;
   final offers = Get.put<HomeOffersController>(_FakeOffersController()) as _FakeOffersController;
-  offers.sectionB = banners;
+  offers
+    ..sectionB = banners
+    ..fix = _currentFix;
   home
     ..rideID.value = 'ride-1'
     ..passengerState.value = state
     ..isRideSheetMinimized.value = minimised;
+  if (detailsLoaded) {
+    home.rideDrop.value = (rideId: 'ride-1', lat: _dropLat, long: _dropLong);
+  }
   // A wide, tall window: the sheet takes Get.width (the window), and the
   // test font's square glyphs make the existing price rows wider than real
   // text would.
@@ -103,7 +124,9 @@ Future<(_FakeHomeController, _FakeOffersController)> _pumpSheet(
       // GetMaterialApp: the sheet sizes itself with Get.width.
       builder: (_, __) => GetMaterialApp(
         theme: AppTheme.lightTheme, // the sheet reads app-specific theme colours
-        home: const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: RideBottomSheet())),
+        home: const Scaffold(
+          body: Align(alignment: Alignment.bottomCenter, child: RideBottomSheet()),
+        ),
       ),
     ),
   );
@@ -213,6 +236,45 @@ void main() {
       await offers.loadRideBanners('ride-1');
       expect(offers.fetchedSections, hasLength(2));
       expect(offers.rideBanners.map((b) => b.id), ['r1']);
+    });
+  });
+
+  group('RIDE-007 banners use the drop location', () {
+    test('sends the drop point, not the current position', () async {
+      final offers = _FakeOffersController()..fix = _currentFix;
+      await offers.loadRideBanners('ride-1', dropLat: _dropLat, dropLong: _dropLong);
+      expect(offers.queries, [_dropQuery]);
+    });
+
+    test('falls back to the current position when the ride has no drop', () async {
+      final offers = _FakeOffersController()..fix = _currentFix;
+      await offers.loadRideBanners('ride-1');
+      expect(offers.queries, [_currentQuery]);
+    });
+
+    testWidgets('the sheet waits for the ride details, then sends the drop point', (tester) async {
+      final (home, offers) = await _pumpSheet(
+        tester,
+        state: PassengerState.waitingForDriver,
+        banners: [_banner(1)],
+        detailsLoaded: false,
+      );
+      expect(offers.queries, isEmpty);
+
+      home.rideDrop.value = (rideId: 'ride-1', lat: _dropLat, long: _dropLong);
+      await tester.pump();
+      expect(offers.queries, [_dropQuery]);
+    });
+
+    testWidgets('a drop point from an earlier ride is ignored', (tester) async {
+      final (home, offers) = await _pumpSheet(
+        tester,
+        state: PassengerState.waitingForDriver,
+        detailsLoaded: false,
+      );
+      home.rideDrop.value = (rideId: 'ride-0', lat: 1.0, long: 2.0);
+      await tester.pump();
+      expect(offers.queries, isEmpty);
     });
   });
 }

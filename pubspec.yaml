@@ -51,6 +51,7 @@ dependencies:
   path_provider: ^2.1.5
   open_filex: ^4.7.0
   cached_network_image: ^4.1.1
+  audioplayers: ^6.8.1
 
 dev_dependencies:
 
@@ -78,6 +79,7 @@ flutter:
     - assets/icons/
     - assets/map_theme/
     - assets/lottie/
+    - assets/sounds/
 #
 #   An image asset can refer to one or more resolution-specific "variants", see
 #   https://flutter.dev/to/resolution-aware-images

@@ -102,8 +102,8 @@ class _OrderConfirmBodyState extends State<OrderConfirmBody> {
             ),
             child: Text(
               controller.showRetryButton.value
-                  ? "Try again ! No ${widget.isChauffeur ? 'Chauffeur' : 'Driver'} found nearby."
-                  : "Please hold! We are searching for a nearby ${widget.isChauffeur ? 'Chauffeur' : 'Driver'} for you.",
+                  ? "Try again ! No ${widget.isChauffeur ? 'Driver' : 'Cab'} found nearby."
+                  : "Please hold! We are searching for a nearby ${widget.isChauffeur ? 'Driver' : 'Cab'} for you.",
               key: ValueKey(controller.showRetryButton.value),
               style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600),
               textAlign: TextAlign.center,

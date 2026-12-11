@@ -124,7 +124,7 @@ class FavoriteDriverWidget extends StatelessWidget {
                       style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
                     ),
                     Text(
-                      item.driverType == DriverTypes.chauffeur ? 'Chauffeur' : 'Driver',
+                      item.driverType == DriverTypes.chauffeur ? 'Driver' : 'Cab',
                       style: TextStyle(
                           fontSize: 12.sp, color: AppColors.grey122, fontWeight: FontWeight.w400),
                     ),

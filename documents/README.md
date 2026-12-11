@@ -7,6 +7,7 @@ An index of every document in `documents/`.
 |---|---|
 | [Change Request: Home offers carousel - tap, auto-slide, fast images](v6.0.34/alpha/v6.0.34%20-%20Change%20Request%20(Home%20offers%20carousel%20-%20tap,%20auto-slide,%20fast%20images).md) | CR-6.0.34-01: tap-to-open banner links, 5 s auto-slide with hold-to-pause, faster banner images. |
 | [Change Request: Ride sheet banners - section B](v6.0.34/alpha/v6.0.34%20-%20Change%20Request%20(Ride%20sheet%20banners%20-%20section%20B).md) | CR-6.0.34-02: section B "Explore" banners in the ride bottom sheet while waiting, after the driver arrives and on the trip. |
+| [Change Request: Ride accepted sound](v6.0.34/alpha/v6.0.34%20-%20Change%20Request%20(Ride%20accepted%20sound).md) | CR-6.0.34-03: alert sound (alarm volume, plays in silent mode) and vibration when a driver accepts the ride. |
 
 ## Unreleased change notes
 | Note | Branch |

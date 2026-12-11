@@ -67,7 +67,7 @@ class MyRideWidget extends StatelessWidget {
                         children: [
                           _TypePill(
                             label:
-                                '${item.driverType == DriverTypes.chauffeur ? 'Chauffeur' : 'Driver'} · ${item.rideType == "ONE" ? "One way" : "Round trip"}',
+                                '${item.driverType == DriverTypes.chauffeur ? 'Driver' : 'Cab'} · ${item.rideType == "ONE" ? "One way" : "Round trip"}',
                           ),
                           SizedBox(width: 1.sp),
                           Icon(Icons.star_rate_rounded, color: AppColors.yellow, size: 14.sp),

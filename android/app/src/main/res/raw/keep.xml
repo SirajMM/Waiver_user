@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ride_accepted is referenced only by name from Dart (notification channel
+     sound), so resource shrinking must not remove it. CR-6.0.34-03. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/ride_accepted" />
